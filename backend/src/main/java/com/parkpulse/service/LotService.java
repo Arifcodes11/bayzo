@@ -74,8 +74,8 @@ public class LotService {
 
     @Transactional(readOnly = true)
     public List<LotResponse> listLots(String search, String area) {
-        String searchParam = (search == null || search.isBlank()) ? null : search.trim();
-        String areaParam = (area == null || area.isBlank()) ? null : area.trim();
+        String searchParam = (search == null || search.isBlank()) ? "" : search.trim();
+        String areaParam = (area == null || area.isBlank()) ? "" : area.trim();
         return lotRepository.search(searchParam, areaParam).stream()
                 .map(lot -> {
                     List<ParkingSlot> slots =

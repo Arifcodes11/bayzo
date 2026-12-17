@@ -9,12 +9,14 @@ import java.util.List;
 
 public interface ParkingLotRepository extends JpaRepository<ParkingLot, Long> {
 
+    // Empty string means "no filter". (Nullable params break on PostgreSQL:
+    // the driver types a null bind as bytea and LOWER(bytea) does not exist.)
     @Query("""
             SELECT l FROM ParkingLot l
-            WHERE (:search IS NULL OR LOWER(l.name) LIKE LOWER(CONCAT('%', :search, '%'))
+            WHERE (:search = '' OR LOWER(l.name) LIKE LOWER(CONCAT('%', :search, '%'))
                    OR LOWER(l.area) LIKE LOWER(CONCAT('%', :search, '%'))
                    OR LOWER(l.address) LIKE LOWER(CONCAT('%', :search, '%')))
-              AND (:area IS NULL OR LOWER(l.area) = LOWER(:area))
+              AND (:area = '' OR LOWER(l.area) = LOWER(:area))
             ORDER BY l.rating DESC, l.id ASC
             """)
     List<ParkingLot> search(@Param("search") String search, @Param("area") String area);

@@ -52,6 +52,7 @@ parkpulse:
   kafka-bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:}
   kafka-username: ${KAFKA_USERNAME:}
   kafka-password: ${KAFKA_PASSWORD:}
+  kafka-ca-cert: ${KAFKA_CA_CERT:}
   kafka-topic: ${KAFKA_TOPIC:parkpulse.booking-events}
 
 logging:

@@ -18,6 +18,13 @@ import org.springframework.kafka.core.DefaultKafkaProducerFactory;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.kafka.core.ProducerFactory;
 
+import java.io.ByteArrayInputStream;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.nio.charset.StandardCharsets;
+import java.security.KeyStore;
+import java.security.cert.CertificateFactory;
+import java.security.cert.X509Certificate;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -37,14 +44,49 @@ public class KafkaConfig {
     private final String bootstrapServers;
     private final String username;
     private final String password;
+    private final String caCertPem;
 
     public KafkaConfig(@Value("${parkpulse.kafka-bootstrap-servers}") String bootstrapServers,
                        @Value("${parkpulse.kafka-username:}") String username,
-                       @Value("${parkpulse.kafka-password:}") String password) {
+                       @Value("${parkpulse.kafka-password:}") String password,
+                       @Value("${parkpulse.kafka-ca-cert:}") String caCertPem) {
         this.bootstrapServers = bootstrapServers;
         this.username = username;
         this.password = password;
+        this.caCertPem = caCertPem;
         log.info("Kafka configured with bootstrap servers {}", bootstrapServers);
+    }
+
+    /**
+     * Aiven signs broker certificates with a project CA that the JVM does not
+     * trust by default (PKIX path building failed). When KAFKA_CA_CERT holds
+     * that CA's PEM, build a PKCS12 truststore from it at startup.
+     */
+    private void applyTruststore(Map<String, Object> props) {
+        if (caCertPem == null || caCertPem.isBlank()) {
+            return;
+        }
+        try {
+            String pem = caCertPem.replace("\\n", "\n");
+            CertificateFactory cf = CertificateFactory.getInstance("X.509");
+            X509Certificate cert = (X509Certificate) cf.generateCertificate(
+                    new ByteArrayInputStream(pem.getBytes(StandardCharsets.UTF_8)));
+            KeyStore truststore = KeyStore.getInstance("PKCS12");
+            truststore.load(null, null);
+            truststore.setCertificateEntry("aiven-ca", cert);
+            File file = File.createTempFile("parkpulse-kafka-truststore", ".p12");
+            file.deleteOnExit();
+            char[] storePassword = "parkpulse".toCharArray();
+            try (FileOutputStream out = new FileOutputStream(file)) {
+                truststore.store(out, storePassword);
+            }
+            props.put("ssl.truststore.location", file.getAbsolutePath());
+            props.put("ssl.truststore.password", new String(storePassword));
+            props.put("ssl.truststore.type", "PKCS12");
+            log.info("Kafka TLS truststore built from KAFKA_CA_CERT");
+        } catch (Exception e) {
+            log.warn("Could not build Kafka truststore from KAFKA_CA_CERT: {}", e.getMessage());
+        }
     }
 
     private void applySasl(Map<String, Object> props) {
@@ -70,6 +112,7 @@ public class KafkaConfig {
         props.put(ProducerConfig.REQUEST_TIMEOUT_MS_CONFIG, 5000);
         props.put(ProducerConfig.DELIVERY_TIMEOUT_MS_CONFIG, 10000);
         applySasl(props);
+        applyTruststore(props);
         return new DefaultKafkaProducerFactory<>(props);
     }
 
@@ -88,6 +131,7 @@ public class KafkaConfig {
         props.put(ConsumerConfig.AUTO_OFFSET_RESET_CONFIG, "latest");
         props.put(ConsumerConfig.ENABLE_AUTO_COMMIT_CONFIG, true);
         applySasl(props);
+        applyTruststore(props);
         return new DefaultKafkaConsumerFactory<>(props);
     }
 

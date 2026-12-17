@@ -90,7 +90,7 @@ Full interactive docs at `/swagger-ui.html` on the backend.
 
 - **Neon** PostgreSQL (Singapore) → `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`
 - **Upstash** Redis (Mumbai) → `REDIS_URL`
-- **Aiven** Kafka free tier → `KAFKA_BOOTSTRAP_SERVERS`, `KAFKA_USERNAME`, `KAFKA_PASSWORD`
+- **Aiven** Kafka free tier → `KAFKA_BOOTSTRAP_SERVERS`, `KAFKA_USERNAME`, `KAFKA_PASSWORD`, `KAFKA_CA_CERT` (project CA PEM)
 - **Render** free Docker web service (`render.yaml` blueprint included, JVM tuned to `-Xmx320m`)
 - **Vercel** Hobby for the frontend (`VITE_API_URL` points at the Render backend)
 

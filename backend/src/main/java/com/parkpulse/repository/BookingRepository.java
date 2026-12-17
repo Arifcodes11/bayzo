@@ -28,7 +28,7 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
               AND b.status IN :statuses
               AND b.startTime < :end
               AND b.endTime > :start
-              AND (:excludeId IS NULL OR b.id <> :excludeId)
+              AND b.id <> COALESCE(:excludeId, -1)
             """)
     boolean existsOverlapping(@Param("slotId") Long slotId,
                               @Param("statuses") Collection<BookingStatus> statuses,

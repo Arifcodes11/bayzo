@@ -92,6 +92,7 @@ times are ISO-8601 `Instant`s.
 | `REDIS_URL` | no | Upstash `rediss://default:<password>@<host>:6379`. Without it, holds use an in-memory store |
 | `KAFKA_BOOTSTRAP_SERVERS` | no | Aiven `host:port`. Without it, booking events are only logged |
 | `KAFKA_USERNAME` / `KAFKA_PASSWORD` | no | Enables SASL_SSL + SCRAM-SHA-256 (Aiven) |
+| `KAFKA_CA_CERT` | no | Aiven project CA certificate (PEM). Required for TLS trust with Aiven; a truststore is built from it at startup |
 | `PORT` | no | Provided by Render; defaults to 8080 |
 
 See `.env.example`. Never commit real secrets.
