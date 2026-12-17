@@ -7,6 +7,11 @@ and **Mohammad Rehan** ([@rehan474](https://github.com/rehan474), collaborator).
 
 By participating you agree to our [Code of Conduct](CODE_OF_CONDUCT.md).
 
+> **Read first:** [docs/PRINCIPLES.md](docs/PRINCIPLES.md) — the engineering
+> principles (SOLID, DRY, KISS, YAGNI, layered architecture, secure by design,
+> testing pyramid, accessibility, performance and free-tier constraints) that
+> every change is reviewed against.
+
 ---
 
 ## 1. Branching model
@@ -65,7 +70,8 @@ docs: document UPI confirmation flow
    (see [`.github/workflows/ci.yml`](.github/workflows/ci.yml)).
 5. **Code review:** at least one approval from a code owner
    ([`.github/CODEOWNERS`](.github/CODEOWNERS)) — Arif or Rehan.
-   The author never approves their own PR. Address every review comment
+   The author never approves their own PR. Reviewers check the change against
+   [docs/PRINCIPLES.md](docs/PRINCIPLES.md). Address every review comment
    or explain why not; re-request review after changes.
 6. Squash-merge with a Conventional Commit title. Update
    [CHANGELOG.md](CHANGELOG.md) under *Unreleased* in the same PR.

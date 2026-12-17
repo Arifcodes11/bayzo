@@ -87,7 +87,7 @@ public class SecurityConfig {
         // Origin *patterns* so entries like https://*.vercel.app work.
         config.setAllowedOriginPatterns(corsOrigins);
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
-        config.setAllowedHeaders(List.of("*"));
+        config.setAllowedHeaders(List.of("Authorization", "Content-Type"));
         config.setExposedHeaders(List.of("Authorization"));
         config.setAllowCredentials(true);
         config.setMaxAge(3600L);

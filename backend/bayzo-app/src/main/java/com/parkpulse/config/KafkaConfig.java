@@ -76,7 +76,9 @@ public class KafkaConfig {
             truststore.setCertificateEntry("aiven-ca", cert);
             File file = File.createTempFile("parkpulse-kafka-truststore", ".p12");
             file.deleteOnExit();
-            char[] storePassword = "parkpulse".toCharArray();
+            // Not a secret: password for the throwaway truststore file built
+            // above from the public CA cert; it never leaves this process.
+            char[] storePassword = "bayzo-truststore".toCharArray();
             try (FileOutputStream out = new FileOutputStream(file)) {
                 truststore.store(out, storePassword);
             }

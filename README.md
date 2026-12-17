@@ -324,6 +324,7 @@ pull requests and CI on every change.
 
 | Guide | What it covers |
 |---|---|
+| [docs/PRINCIPLES.md](docs/PRINCIPLES.md) | Development principles: SOLID, DRY, KISS, YAGNI, security, testing, a11y, performance |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Branching, commits, PR process, code review, style |
 | [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) | Local setup, env vars, demo accounts, testing |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | System design, modules, data flow |
