@@ -34,9 +34,9 @@ parking lots (with real coordinates) plus the demo accounts below. API at
 
 | Role   | Email                | Password  |
 |--------|----------------------|-----------|
-| Driver | demo@parkpulse.app   | Demo@123  |
+| Driver | demo@bayzo.app   | Demo@123  |
 | Owner  | owner@bayzo.app      | Owner@123 |
-| Admin  | admin@parkpulse.app  | Admin@123 |
+| Admin  | admin@bayzo.app  | Admin@123 |
 
 The demo owner owns the seeded Koramangala deck. New signups get role
 `DRIVER` by default, or `OWNER` with `"role":"OWNER"`; `ADMIN` can never

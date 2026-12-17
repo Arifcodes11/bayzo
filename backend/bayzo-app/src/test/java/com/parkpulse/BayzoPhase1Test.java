@@ -191,7 +191,7 @@ class BayzoPhase1Test {
                 .andExpect(status().isForbidden());
 
         // Admin approves -> live lot with G-01.. bays
-        String adminToken = login("admin@parkpulse.app", "Admin@123");
+        String adminToken = login("admin@bayzo.app", "Admin@123");
         MvcResult approved = mockMvc.perform(
                         post("/api/admin/deck-applications/" + applicationId + "/approve")
                                 .header("Authorization", "Bearer " + adminToken))

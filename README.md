@@ -7,11 +7,11 @@ Built by [Mohammed Arif](https://github.com/Arifcodes11) — Java Backend Develo
 [![Java](https://img.shields.io/badge/Java-8%20%7C%2011%20%7C%2017-orange)](https://github.com/Arifcodes11/bayzo)
 [![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.3-green)](https://spring.io/projects/spring-boot)
 [![React](https://img.shields.io/badge/React-TypeScript-blue)](https://react.dev)
-[![Live](https://img.shields.io/badge/Live-bayzo-yellow)](https://parkpulse-seven.vercel.app)
+[![Live](https://img.shields.io/badge/Live-bayzo-yellow)](https://bayzo-seven.vercel.app)
 
-- 🌐 **Live app:** https://parkpulse-seven.vercel.app
-- ⚙️ **API health:** https://parkpulse-api-p78b.onrender.com/api/health
-- 📖 **API docs (Swagger):** https://parkpulse-api-p78b.onrender.com/swagger-ui.html
+- 🌐 **Live app:** https://bayzo-seven.vercel.app
+- ⚙️ **API health:** https://bayzo-api.onrender.com/api/health
+- 📖 **API docs (Swagger):** https://bayzo-api.onrender.com/swagger-ui.html
 - 💻 **Source:** https://github.com/Arifcodes11/bayzo
 
 > Free-tier note: the backend sleeps after ~15 idle minutes; the first request can take ~1 minute to wake it. The frontend shows a waking banner with preview data meanwhile.
@@ -20,9 +20,9 @@ Built by [Mohammed Arif](https://github.com/Arifcodes11) — Java Backend Develo
 
 | Role | Email | Password |
 |---|---|---|
-| Driver | `demo@parkpulse.app` | `Demo@123` |
+| Driver | `demo@bayzo.app` | `Demo@123` |
 | Owner | `owner@bayzo.app` | `Owner@123` |
-| Admin | `admin@parkpulse.app` | `Admin@123` |
+| Admin | `admin@bayzo.app` | `Admin@123` |
 
 ## Why this project
 

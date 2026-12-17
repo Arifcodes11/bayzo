@@ -337,7 +337,7 @@ export default function App() {
                 )}
                 <li><InstallButton className="footer-install" /></li>
                 <li>
-                  <a href="https://github.com/Arifcodes11/parkpulse" target="_blank" rel="noreferrer">Source on GitHub</a>
+                  <a href="https://github.com/Arifcodes11/bayzo" target="_blank" rel="noreferrer">Source on GitHub</a>
                 </li>
               </ul>
             </div>
@@ -346,7 +346,7 @@ export default function App() {
             <span>© 2026 Bayzo · Bengaluru, India</span>
             <span>
               Built by <b>Mohammed Arif</b> ·{' '}
-              <a href="https://github.com/Arifcodes11/parkpulse" target="_blank" rel="noreferrer">github.com/Arifcodes11/parkpulse</a>
+              <a href="https://github.com/Arifcodes11/bayzo" target="_blank" rel="noreferrer">github.com/Arifcodes11/bayzo</a>
             </span>
           </div>
         </div>

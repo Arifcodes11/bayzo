@@ -153,18 +153,18 @@ export default function Auth() {
           <div className="demo-box">
             <p className="demo-title">Demo accounts — one click</p>
             <div className="demo-btns">
-              <button type="button" className="btn btn-outline" disabled={busy} onClick={() => demoLogin('demo@parkpulse.app', 'Demo@123')}>
+              <button type="button" className="btn btn-outline" disabled={busy} onClick={() => demoLogin('demo@bayzo.app', 'Demo@123')}>
                 Demo driver
               </button>
               <button type="button" className="btn btn-outline" disabled={busy} onClick={() => demoLogin('owner@bayzo.app', 'Owner@123')}>
                 Demo owner
               </button>
-              <button type="button" className="btn btn-outline" disabled={busy} onClick={() => demoLogin('admin@parkpulse.app', 'Admin@123')}>
+              <button type="button" className="btn btn-outline" disabled={busy} onClick={() => demoLogin('admin@bayzo.app', 'Admin@123')}>
                 Demo admin
               </button>
             </div>
             <p className="demo-creds">
-              demo@parkpulse.app / Demo@123 · owner@bayzo.app / Owner@123 · admin@parkpulse.app / Admin@123
+              demo@bayzo.app / Demo@123 · owner@bayzo.app / Owner@123 · admin@bayzo.app / Admin@123
             </p>
           </div>
         </div>

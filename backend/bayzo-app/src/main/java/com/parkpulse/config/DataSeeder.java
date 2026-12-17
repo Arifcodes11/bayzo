@@ -66,15 +66,15 @@ public class DataSeeder implements CommandLineRunner {
     }
 
     private void seedUsers() {
-        if (!userRepository.existsByEmailIgnoreCase("demo@parkpulse.app")) {
-            userRepository.save(new User("Demo Driver", "demo@parkpulse.app",
+        if (!userRepository.existsByEmailIgnoreCase("demo@bayzo.app")) {
+            userRepository.save(new User("Demo Driver", "demo@bayzo.app",
                     passwordEncoder.encode("Demo@123"), "+91 98765 43210", Role.USER));
-            log.info("Seeded demo user demo@parkpulse.app");
+            log.info("Seeded demo user demo@bayzo.app");
         }
-        if (!userRepository.existsByEmailIgnoreCase("admin@parkpulse.app")) {
-            userRepository.save(new User("Bayzo Admin", "admin@parkpulse.app",
+        if (!userRepository.existsByEmailIgnoreCase("admin@bayzo.app")) {
+            userRepository.save(new User("Bayzo Admin", "admin@bayzo.app",
                     passwordEncoder.encode("Admin@123"), "+91 90000 00000", Role.ADMIN));
-            log.info("Seeded admin user admin@parkpulse.app");
+            log.info("Seeded admin user admin@bayzo.app");
         }
         if (!userRepository.existsByEmailIgnoreCase("owner@bayzo.app")) {
             userRepository.save(new User("Demo Owner", "owner@bayzo.app",

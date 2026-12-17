@@ -143,12 +143,12 @@ class ParkPulseApiTest {
         // Seeded demo + admin accounts can log in
         mockMvc.perform(post("/api/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"email\":\"demo@parkpulse.app\",\"password\":\"Demo@123\"}"))
+                        .content("{\"email\":\"demo@bayzo.app\",\"password\":\"Demo@123\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.user.role").value("USER"));
         mockMvc.perform(post("/api/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"email\":\"admin@parkpulse.app\",\"password\":\"Admin@123\"}"))
+                        .content("{\"email\":\"admin@bayzo.app\",\"password\":\"Admin@123\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.user.role").value("ADMIN"));
     }
@@ -279,7 +279,7 @@ class ParkPulseApiTest {
 
         MvcResult login = mockMvc.perform(post("/api/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"email\":\"admin@parkpulse.app\",\"password\":\"Admin@123\"}"))
+                        .content("{\"email\":\"admin@bayzo.app\",\"password\":\"Admin@123\"}"))
                 .andExpect(status().isOk())
                 .andReturn();
         String adminToken = objectMapper
