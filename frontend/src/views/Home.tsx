@@ -1,8 +1,11 @@
-import { Suspense, lazy, useMemo, useState } from 'react';
+import { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import { useApp } from '../context';
 import { AREAS } from '../data';
 import { scrollToSection } from '../hooks';
-import type { Lot } from '../types';
+import { api } from '../api';
+import { Photo } from '../components/Photo';
+import { areaImage, deckImage, HERO_IMAGE } from '../images';
+import type { AiRecommendation, Lot } from '../types';
 import { formatINR } from '../utils';
 import {
   AreaArt, ClockIcon, CountUp, ErrorBoundary, PinIcon, Reveal, SearchIcon, Stars, ThreeLoading,
@@ -12,6 +15,9 @@ import {
 // out of the initial bundle and a chunk failure never blanks the page).
 const CityMap3D = lazy(() => import('../three/CityMap3D'));
 
+// Real street map (Leaflet + OSM/CartoDB) — lazy chunk, never blocks paint.
+const RealMap = lazy(() => import('../components/RealMap'));
+
 function defaultArriving(): string {
   const now = new Date();
   now.setMinutes(0, 0, 0);
@@ -20,11 +26,24 @@ function defaultArriving(): string {
 }
 
 export default function Home({ lots, isLive }: { lots: Lot[]; isLive: boolean }) {
-  const { navigate, user } = useApp();
+  const { navigate, user, serverOnline } = useApp();
   const [search, setSearch] = useState('');
   const [area, setArea] = useState('All');
   const [arriving, setArriving] = useState(defaultArriving);
   const [mapUnavailable, setMapUnavailable] = useState(false);
+  const [aiPicks, setAiPicks] = useState<AiRecommendation[]>([]);
+
+  // AI recommendations: best-effort — the row simply hides on any error
+  // (e.g. while the free-tier backend is still waking).
+  useEffect(() => {
+    let cancelled = false;
+    api.aiRecommendations(area === 'All' ? '' : area)
+      .then((data) => {
+        if (!cancelled) setAiPicks(Array.isArray(data) ? data.slice(0, 3) : []);
+      })
+      .catch(() => { if (!cancelled) setAiPicks([]); });
+    return () => { cancelled = true; };
+  }, [area, serverOnline]);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -128,6 +147,11 @@ export default function Home({ lots, isLive }: { lots: Lot[]; isLive: boolean })
                 <SearchIcon /> Search parking
               </button>
             </form>
+
+            <div className="hero-photo-strip" aria-hidden="true">
+              <Photo src={HERO_IMAGE} alt="" area="MG Road" seed={3} eager
+                badge={<span className="photo-badge">Bengaluru, parked smarter</span>} />
+            </div>
           </div>
 
           <div className="hero-visual">
@@ -209,7 +233,7 @@ export default function Home({ lots, isLive }: { lots: Lot[]; isLive: boolean })
                 aria-pressed={area === tile.name}
               >
                 <span className="area-art" aria-hidden="true">
-                  <AreaArt area={tile.name} seed={tile.seed} />
+                  <Photo src={areaImage(tile.name)} alt="" area={tile.name} seed={tile.seed} />
                 </span>
                 <span className="area-foot">
                   <span className="area-name">{tile.name}</span>
@@ -220,6 +244,104 @@ export default function Home({ lots, isLive }: { lots: Lot[]; isLive: boolean })
           ))}
         </div>
       </section>
+
+      {/* ------------------------------------------------------ live map */}
+      <section className="section wrap live-map-section" id="live-map">
+        <Reveal>
+          <div className="section-head section-head-row">
+            <div>
+              <p className="kicker">Live map</p>
+              <h2>Every deck, on the real streets</h2>
+              <p>Yellow pins show bays free right now. Tap a pin for price and booking.</p>
+            </div>
+            <span className="free-pill free-pill-lg">
+              <i aria-hidden="true" />
+              {lots.reduce((sum, l) => sum + l.availableSlots, 0)} bays free across Bengaluru
+            </span>
+          </div>
+        </Reveal>
+        <Reveal delay={60}>
+          <ErrorBoundary
+            fallback={(
+              <div className="real-map-fallback" role="status">
+                <p><b>Street map unavailable right now.</b></p>
+                <p>All decks below are still bookable.</p>
+              </div>
+            )}
+          >
+            <Suspense fallback={<div className="real-map-loading real-map-suspense" role="status">Loading live street map…</div>}>
+              <RealMap lots={lots} onSelectLot={(lotId: number) => navigate({ name: 'lot', id: lotId })} />
+            </Suspense>
+          </ErrorBoundary>
+        </Reveal>
+      </section>
+
+      {/* ------------------------------------------------------- AI picks */}
+      {aiPicks.length > 0 && (
+        <section className="section wrap ai-picks-section" id="ai-picks">
+          <Reveal>
+            <div className="section-head">
+              <p className="kicker">Bayzo AI</p>
+              <h2>AI picks for you</h2>
+              <p>Ranked live by price, free bays, rating and how quiet each deck is expected to be.</p>
+            </div>
+          </Reveal>
+          <div className="lot-grid">
+            {aiPicks.map((pick, idx) => {
+              const lot: Lot = pick.lot ?? pick;
+              const score = typeof pick.score === 'number'
+                ? Math.round(pick.score <= 1 ? pick.score * 100 : pick.score)
+                : null;
+              return (
+                <Reveal key={lot.id} delay={idx * 100}>
+                  <article className="lot-card ai-pick-card">
+                    <div className="lot-art">
+                      <Photo src={deckImage(lot)} alt={`${lot.name} parking deck in ${lot.area}`}
+                        area={lot.area} seed={lot.id}
+                        badge={(
+                          <>
+                            <span className="area-chip">{lot.area}</span>
+                            {score !== null && <span className="ai-score-badge">✦ {score} match</span>}
+                          </>
+                        )} />
+                    </div>
+                    <div className="lot-body">
+                      <div className="lot-top">
+                        <div>
+                          <h3>{lot.name}</h3>
+                          <p className="lot-addr"><PinIcon />{lot.address}</p>
+                        </div>
+                        <div className="price-tag">
+                          <b>{formatINR(lot.pricePerHour)}</b>
+                          <span>/hr</span>
+                        </div>
+                      </div>
+                      {pick.reasons && pick.reasons.length > 0 && (
+                        <ul className="ai-reasons">
+                          {pick.reasons.slice(0, 3).map((r) => <li key={r}>{r}</li>)}
+                        </ul>
+                      )}
+                      <div className="lot-meta-row">
+                        <span className={`free-pill${lot.availableSlots === 0 ? ' full' : ''}`}>
+                          <i aria-hidden="true" />
+                          {lot.availableSlots} of {lot.totalSlots} free
+                        </span>
+                        <span className="lot-rating">
+                          <Stars rating={lot.rating} /> <b>{lot.rating.toFixed(1)}</b>
+                        </span>
+                      </div>
+                      <button type="button" className="btn btn-yellow lot-book"
+                        onClick={() => navigate({ name: 'lot', id: lot.id })}>
+                        Book a bay
+                      </button>
+                    </div>
+                  </article>
+                </Reveal>
+              );
+            })}
+          </div>
+        </section>
+      )}
 
       {/* --------------------------------------------------------- decks */}
       <section className="section wrap decks-section" id="find-parking">
@@ -281,9 +403,10 @@ export default function Home({ lots, isLive }: { lots: Lot[]; isLive: boolean })
             {filtered.map((lot, idx) => (
               <Reveal key={lot.id} delay={(idx % 3) * 100}>
                 <article className="lot-card">
-                  <div className="lot-art" aria-hidden="true">
-                    <AreaArt area={lot.area} seed={lot.id} />
-                    <span className="area-chip">{lot.area}</span>
+                  <div className="lot-art">
+                    <Photo src={deckImage(lot)} alt={`${lot.name} parking deck in ${lot.area}`}
+                      area={lot.area} seed={lot.id}
+                      badge={<span className="area-chip">{lot.area}</span>} />
                   </div>
                   <div className="lot-body">
                     <div className="lot-top">
@@ -343,7 +466,7 @@ export default function Home({ lots, isLive }: { lots: Lot[]; isLive: boolean })
               {
                 num: '2',
                 title: 'Confirm and get your pass',
-                body: 'Add your vehicle number and hours. Your booking is confirmed instantly with a QR pass in My Bookings.',
+                body: 'Add your vehicle number and hours, pay by UPI QR (GPay, PhonePe, Paytm), and your QR pass is ready in My Bookings.',
               },
               {
                 num: '3',
@@ -425,6 +548,9 @@ export default function Home({ lots, isLive }: { lots: Lot[]; isLive: boolean })
 
       {/* ----------------------------------------------------------- CTA */}
       <section className="cta" id="list-your-space">
+        <div className="cta-photo" aria-hidden="true">
+          <Photo src={areaImage('Koramangala')} alt="" area="Koramangala" seed={1} />
+        </div>
         <div className="wrap cta-inner">
           <Reveal>
             <div>
@@ -436,7 +562,11 @@ export default function Home({ lots, isLive }: { lots: Lot[]; isLive: boolean })
             <button
               type="button"
               className="btn btn-black cta-btn"
-              onClick={() => navigate(user?.role === 'ADMIN' ? { name: 'admin' } : { name: 'auth' })}
+              onClick={() => navigate(
+                user?.role === 'OWNER' || user?.role === 'ADMIN'
+                  ? { name: 'list-space' }
+                  : user ? { name: 'list-space' } : { name: 'auth' },
+              )}
             >
               List your space
             </button>

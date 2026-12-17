@@ -4,14 +4,17 @@ import { api, ApiError } from '../api';
 import { useApp } from '../context';
 import type { Booking } from '../types';
 import { formatDateTime, formatINR, statusClass } from '../utils';
+import PaymentModal from '../components/PaymentModal';
 import { ConfirmDialog } from '../components/ui';
 
-const CANCELLABLE = ['CONFIRMED', 'ACTIVE', 'BOOKED'];
+const CANCELLABLE = ['CONFIRMED', 'ACTIVE', 'BOOKED', 'PENDING_PAYMENT'];
 const EXTENDABLE = ['CONFIRMED', 'ACTIVE', 'BOOKED', 'CHECKED_IN'];
 const READY = ['CONFIRMED', 'ACTIVE', 'BOOKED'];
 
 function statusPill(status: string): { label: string; cls: string } {
   switch (status) {
+    case 'PENDING_PAYMENT':
+      return { label: 'Payment pending', cls: 'status-pending_payment' };
     case 'CONFIRMED':
     case 'ACTIVE':
     case 'BOOKED':
@@ -34,6 +37,7 @@ export default function Bookings() {
   const [error, setError] = useState('');
   const [busyId, setBusyId] = useState<number | null>(null);
   const [pendingCancel, setPendingCancel] = useState<Booking | null>(null);
+  const [paying, setPaying] = useState<Booking | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -66,8 +70,15 @@ export default function Bookings() {
     setBusyId(booking.id);
     try {
       if (action === 'cancel') {
-        await api.cancelBooking(booking.id);
-        toast(`Booking ${booking.bookingCode} cancelled.`, 'success');
+        const cancelled = await api.cancelBooking(booking.id);
+        const refund = cancelled?.refundStatus || cancelled?.payment?.refundStatus;
+        const refundAmount = cancelled?.refundAmount ?? cancelled?.payment?.refundAmount;
+        toast(
+          refund
+            ? `Booking ${booking.bookingCode} cancelled. Refund ${refund.replace(/_/g, ' ').toLowerCase()}${refundAmount ? ` — ${formatINR(refundAmount)} to your UPI` : ''}.`
+            : `Booking ${booking.bookingCode} cancelled.`,
+          'success',
+        );
       } else {
         await api.extendBooking(booking.id, 1);
         toast(`Extended ${booking.bookingCode} by 1 hour. Relax, no rush.`, 'success');
@@ -123,6 +134,23 @@ export default function Bookings() {
                   </span>
                   {READY.includes(b.status) && <span className="pass-ready-note">Your bay is ready</span>}
                 </div>
+                {(b.paymentStatus || b.status === 'PENDING_PAYMENT' || b.refundStatus || b.payment?.refundStatus) && (
+                  <div className="pass-payment-row">
+                    {(b.paymentStatus || b.status === 'PENDING_PAYMENT') && (
+                      <span className={`${statusClass(b.paymentStatus || 'PENDING')} payment-chip`}>
+                        {b.paymentStatus === 'PAID' ? '✓ PAID' : (b.paymentStatus || 'PENDING').replace(/_/g, ' ')}
+                      </span>
+                    )}
+                    {(b.refundStatus || b.payment?.refundStatus) && (
+                      <span className={`${statusClass(b.refundStatus || b.payment?.refundStatus || '')} payment-chip`}>
+                        Refund {(b.refundStatus || b.payment?.refundStatus || '').replace(/_/g, ' ')}
+                        {(b.refundAmount ?? b.payment?.refundAmount)
+                          ? ` · ${formatINR(b.refundAmount ?? b.payment?.refundAmount ?? 0)}`
+                          : ''}
+                      </span>
+                    )}
+                  </div>
+                )}
                 <div className="pass-head">
                   <div>
                     <h3>{b.lotName}</h3>
@@ -138,6 +166,9 @@ export default function Bookings() {
                     <QRCodeSVG value={b.qrPayload || b.bookingCode} size={148} bgColor="#ffffff" fgColor="#111111" />
                   </div>
                   <p className="pass-code">{b.bookingCode}</p>
+                  {b.status === 'PENDING_PAYMENT' && (
+                    <p className="pass-pending-note">Complete UPI payment to activate this QR pass.</p>
+                  )}
                   <div className="pass-perforation" aria-hidden="true" />
                   <div className="pass-details">
                     <div><span>Vehicle</span><b className="mono">{b.vehicleNumber}</b></div>
@@ -145,8 +176,13 @@ export default function Bookings() {
                     <div><span>From</span><b>{formatDateTime(b.startTime)}</b></div>
                     <div><span>Until</span><b>{formatDateTime(b.endTime)}</b></div>
                   </div>
-                  {(EXTENDABLE.includes(b.status) || CANCELLABLE.includes(b.status)) && (
+                  {(b.status === 'PENDING_PAYMENT' || EXTENDABLE.includes(b.status) || CANCELLABLE.includes(b.status)) && (
                     <div className="pass-actions">
+                      {b.status === 'PENDING_PAYMENT' && (
+                        <button type="button" className="btn btn-yellow" onClick={() => setPaying(b)}>
+                          Pay now · {formatINR(b.amount)}
+                        </button>
+                      )}
                       {EXTENDABLE.includes(b.status) && (
                         <button type="button" className="btn btn-yellow" disabled={busyId === b.id} onClick={() => void act(b, 'extend')}>
                           {busyId === b.id ? 'Working…' : 'Extend time'}
@@ -166,11 +202,23 @@ export default function Bookings() {
         </div>
       )}
 
+      {paying && (
+        <PaymentModal
+          booking={paying}
+          payment={paying.payment ?? null}
+          onClose={() => setPaying(null)}
+          onPaid={() => {
+            setPaying(null);
+            void load();
+          }}
+        />
+      )}
+
       {pendingCancel && (
         <ConfirmDialog
           danger
           title="Cancel this booking?"
-          message={`Booking ${pendingCancel.bookingCode} at ${pendingCancel.lotName} (bay ${pendingCancel.slotCode}) will be cancelled and the bay released for other drivers. This can't be undone.`}
+          message={`Booking ${pendingCancel.bookingCode} at ${pendingCancel.lotName} (bay ${pendingCancel.slotCode}) will be cancelled and the bay released for other drivers.${pendingCancel.paymentStatus === 'PAID' ? ' Your payment will be refunded to your UPI.' : ''} This can't be undone.`}
           confirmLabel="Yes, cancel booking"
           cancelLabel="Keep my bay"
           busy={busyId === pendingCancel.id}

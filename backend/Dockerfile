@@ -1,12 +1,19 @@
 # ---------- Build stage ----------
+# Multi-module Maven build (build context = backend/):
+#   bayzo-rules (Java 8) + bayzo-notify (Java 11) + bayzo-app (Java 17)
 FROM maven:3.9-eclipse-temurin-17 AS build
 WORKDIR /app
 
-# Cache dependencies first
+# Cache dependencies first (parent + module POMs only)
 COPY pom.xml .
-RUN mvn -q -B dependency:go-offline
+COPY bayzo-rules/pom.xml bayzo-rules/pom.xml
+COPY bayzo-notify/pom.xml bayzo-notify/pom.xml
+COPY bayzo-app/pom.xml bayzo-app/pom.xml
+RUN mvn -q -B dependency:go-offline || true
 
-COPY src ./src
+COPY bayzo-rules/src bayzo-rules/src
+COPY bayzo-notify/src bayzo-notify/src
+COPY bayzo-app/src bayzo-app/src
 RUN mvn -q -B package -DskipTests
 
 # ---------- Runtime stage ----------
@@ -16,7 +23,7 @@ WORKDIR /app
 RUN addgroup -S parkpulse && adduser -S parkpulse -G parkpulse
 USER parkpulse
 
-COPY --from=build /app/target/parkpulse-backend.jar app.jar
+COPY --from=build /app/bayzo-app/target/bayzo-app.jar app.jar
 
 # Tuned for Render's free 512 MB instance
 ENV JAVA_OPTS="-Xmx320m -XX:+UseSerialGC -XX:MaxMetaspaceSize=128m"

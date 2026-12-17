@@ -4,12 +4,17 @@ import { AppContext } from './context';
 import { FALLBACK_LOTS } from './data';
 import { scrollToSection } from './hooks';
 import type { Lot, User, View } from './types';
+import AiAssistant from './components/AiAssistant';
+import InstallButton from './components/InstallButton';
+import NotificationsBell from './components/NotificationsBell';
 import { LogoMark, LogoWord } from './components/ui';
 import Home from './views/Home';
 import LotDetail from './views/LotDetail';
 import Auth from './views/Auth';
 import Bookings from './views/Bookings';
 import Admin from './views/Admin';
+import Gate from './views/Gate';
+import { ListSpace, OwnerDashboard } from './views/Owner';
 
 interface Toast { id: number; message: string; kind: 'success' | 'error' | 'info' }
 
@@ -29,6 +34,9 @@ function viewFromHash(): View {
   if (hash === 'auth') return { name: 'auth' };
   if (hash === 'bookings') return { name: 'bookings' };
   if (hash === 'admin') return { name: 'admin' };
+  if (hash === 'list-space') return { name: 'list-space' };
+  if (hash === 'owner') return { name: 'owner' };
+  if (hash === 'gate') return { name: 'gate' };
   return { name: 'home' };
 }
 
@@ -38,6 +46,9 @@ function hashFor(view: View): string {
     case 'auth': return '#/auth';
     case 'bookings': return '#/bookings';
     case 'admin': return '#/admin';
+    case 'list-space': return '#/list-space';
+    case 'owner': return '#/owner';
+    case 'gate': return '#/gate';
     default: return '#/';
   }
 }
@@ -74,7 +85,7 @@ export default function App() {
   const themeMounted = useRef(false);
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#111111');
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#FFC700');
     // Only persist an explicit toggle, not the OS-derived first paint.
     if (!themeMounted.current) { themeMounted.current = true; return; }
     try { localStorage.setItem('parkpulse_theme', theme); } catch { /* ignore */ }
@@ -172,6 +183,7 @@ export default function App() {
   );
 
   const isAdmin = user?.role === 'ADMIN';
+  const isOwner = user?.role === 'OWNER';
 
   return (
     <AppContext.Provider value={ctx}>
@@ -193,15 +205,28 @@ export default function App() {
             <button type="button" className="nav-link" onClick={() => goSection('find-parking')}>Find parking</button>
             <button type="button" className="nav-link" onClick={() => goSection('areas')}>Areas</button>
             <button type="button" className="nav-link" onClick={() => goSection('how-it-works')}>How it works</button>
-            <button type="button" className="nav-link" onClick={() => goSection('list-your-space')}>List your space</button>
+            <button type="button" className={`nav-link${view.name === 'list-space' ? ' active' : ''}`}
+              onClick={() => navigate(user ? { name: 'list-space' } : { name: 'auth' })}>
+              List your space
+            </button>
             {user && (
               <button type="button" className={`nav-link${view.name === 'bookings' ? ' active' : ''}`} onClick={() => navigate({ name: 'bookings' })}>
                 My bookings
               </button>
             )}
+            {isOwner && (
+              <button type="button" className={`nav-link${view.name === 'owner' ? ' active' : ''}`} onClick={() => navigate({ name: 'owner' })}>
+                Owner dashboard
+              </button>
+            )}
+            {(isOwner || isAdmin) && (
+              <button type="button" className={`nav-link${view.name === 'gate' ? ' active' : ''}`} onClick={() => navigate({ name: 'gate' })}>
+                Gate scanner
+              </button>
+            )}
             {isAdmin && (
               <button type="button" className={`nav-link${view.name === 'admin' ? ' active' : ''}`} onClick={() => navigate({ name: 'admin' })}>
-                Owner console
+                Admin console
               </button>
             )}
           </nav>
@@ -214,12 +239,15 @@ export default function App() {
               </svg>
               Bengaluru
             </span>
+            <InstallButton className="btn btn-yellow btn-sm nav-install" />
+            {user && <NotificationsBell />}
             {user ? (
               <>
                 <span className="user-pill" title={user.email}>
                   <span className="avatar" aria-hidden="true">{user.name.charAt(0).toUpperCase()}</span>
                   {user.name.split(' ')[0]}
-                  {isAdmin && <span className="role-tag">OWNER</span>}
+                  {isAdmin && <span className="role-tag">ADMIN</span>}
+                  {isOwner && <span className="role-tag">OWNER</span>}
                 </span>
                 <button type="button" className="nav-link nav-logout" onClick={logout}>Log out</button>
               </>
@@ -255,6 +283,9 @@ export default function App() {
         {view.name === 'auth' && <Auth />}
         {view.name === 'bookings' && <Bookings />}
         {view.name === 'admin' && <Admin lots={lots} refreshLots={() => void refreshLots()} />}
+        {view.name === 'list-space' && <ListSpace />}
+        {view.name === 'owner' && <OwnerDashboard />}
+        {view.name === 'gate' && <Gate />}
       </main>
 
       <footer>
@@ -295,12 +326,16 @@ export default function App() {
             <div className="footer-col">
               <h4>Business</h4>
               <ul>
-                <li><button type="button" onClick={() => goSection('list-your-space')}>List your space</button></li>
+                <li><button type="button" onClick={() => navigate(user ? { name: 'list-space' } : { name: 'auth' })}>List your space</button></li>
                 <li>
-                  <button type="button" onClick={() => navigate(isAdmin ? { name: 'admin' } : { name: 'auth' })}>
-                    Owner console
+                  <button type="button" onClick={() => navigate(isAdmin ? { name: 'admin' } : isOwner ? { name: 'owner' } : { name: 'auth' })}>
+                    {isAdmin ? 'Admin console' : 'Owner dashboard'}
                   </button>
                 </li>
+                {(isOwner || isAdmin) && (
+                  <li><button type="button" onClick={() => navigate({ name: 'gate' })}>Gate scanner</button></li>
+                )}
+                <li><InstallButton className="footer-install" /></li>
                 <li>
                   <a href="https://github.com/Arifcodes11/parkpulse" target="_blank" rel="noreferrer">Source on GitHub</a>
                 </li>
@@ -316,6 +351,8 @@ export default function App() {
           </div>
         </div>
       </footer>
+
+      <AiAssistant lots={lots} />
 
       <div className="toasts" aria-live="polite">
         {toasts.map((t) => (

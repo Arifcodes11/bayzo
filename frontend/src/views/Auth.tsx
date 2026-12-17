@@ -2,7 +2,9 @@ import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { api, ApiError } from '../api';
 import { useApp } from '../context';
+import { Photo } from '../components/Photo';
 import { LogoMark } from '../components/ui';
+import { HERO_IMAGE } from '../images';
 
 type Mode = 'login' | 'signup';
 
@@ -15,6 +17,7 @@ export default function Auth() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [role, setRole] = useState<'DRIVER' | 'OWNER'>('DRIVER');
 
   const submit = async (e?: FormEvent, override?: { email: string; password: string }) => {
     e?.preventDefault();
@@ -36,11 +39,15 @@ export default function Auth() {
     setBusy(true);
     try {
       const res = mode === 'signup' && !override
-        ? await api.signup(name.trim(), em, pw, phone.trim() || undefined)
+        ? await api.signup(name.trim(), em, pw, phone.trim() || undefined, role)
         : await api.login(em, pw);
       onAuth(res.token, res.user);
       toast(`Welcome${mode === 'signup' && !override ? ' to Bayzo' : ' back'}, ${res.user.name.split(' ')[0]}!`, 'success');
-      navigate(res.user.role === 'ADMIN' ? { name: 'admin' } : { name: 'home' });
+      navigate(
+        res.user.role === 'ADMIN' ? { name: 'admin' }
+          : res.user.role === 'OWNER' ? { name: 'owner' }
+            : { name: 'home' },
+      );
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Something went wrong. Please try again.');
     } finally {
@@ -59,6 +66,9 @@ export default function Auth() {
     <div className="wrap view-enter">
       <div className="auth-shell">
         <div className="auth-art">
+          <div className="auth-photo" aria-hidden="true">
+            <Photo src={HERO_IMAGE} alt="" area="MG Road" seed={3} />
+          </div>
           <div>
             <LogoMark size={54} />
             <h2>Your bay is <em>already waiting</em> somewhere in Bengaluru.</h2>
@@ -82,7 +92,7 @@ export default function Auth() {
             </button>
           </div>
 
-          <h1>{mode === 'login' ? 'Welcome back, driver' : 'Create your account'}</h1>
+          <h1>{mode === 'login' ? 'Welcome back' : role === 'OWNER' ? 'Create your owner account' : 'Create your account'}</h1>
           <p className="sub">
             {mode === 'login' ? 'Log in to hold bays and view your QR passes.' : 'Free forever. Your first hold is 20 seconds away.'}
             {!serverOnline && ' The Bayzo server is waking up — login will work the moment it responds.'}
@@ -93,6 +103,21 @@ export default function Auth() {
           <form onSubmit={(e) => void submit(e)} noValidate>
             {mode === 'signup' && (
               <>
+                <div className="field">
+                  <label id="auth-role-label">I am joining as</label>
+                  <div className="role-toggle" role="group" aria-labelledby="auth-role-label">
+                    <button type="button" className={role === 'DRIVER' ? 'active' : ''}
+                      aria-pressed={role === 'DRIVER'} onClick={() => setRole('DRIVER')}>
+                      🚗 Driver
+                      <small>Book bays &amp; QR passes</small>
+                    </button>
+                    <button type="button" className={role === 'OWNER' ? 'active' : ''}
+                      aria-pressed={role === 'OWNER'} onClick={() => setRole('OWNER')}>
+                      🅿 Deck owner
+                      <small>List &amp; earn from bays</small>
+                    </button>
+                  </div>
+                </div>
                 <div className="field">
                   <label htmlFor="auth-name">Full name</label>
                   <input id="auth-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Mohammed Arif" autoComplete="name" />
@@ -131,12 +156,15 @@ export default function Auth() {
               <button type="button" className="btn btn-outline" disabled={busy} onClick={() => demoLogin('demo@parkpulse.app', 'Demo@123')}>
                 Demo driver
               </button>
-              <button type="button" className="btn btn-outline" disabled={busy} onClick={() => demoLogin('admin@parkpulse.app', 'Admin@123')}>
+              <button type="button" className="btn btn-outline" disabled={busy} onClick={() => demoLogin('owner@bayzo.app', 'Owner@123')}>
                 Demo owner
+              </button>
+              <button type="button" className="btn btn-outline" disabled={busy} onClick={() => demoLogin('admin@parkpulse.app', 'Admin@123')}>
+                Demo admin
               </button>
             </div>
             <p className="demo-creds">
-              demo@parkpulse.app / Demo@123 · admin@parkpulse.app / Admin@123
+              demo@parkpulse.app / Demo@123 · owner@bayzo.app / Owner@123 · admin@parkpulse.app / Admin@123
             </p>
           </div>
         </div>

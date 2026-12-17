@@ -3,7 +3,9 @@ import type { FormEvent } from 'react';
 import { api, ApiError } from '../api';
 import { useApp } from '../context';
 import { AREAS } from '../data';
-import type { AdminStats, Booking, Lot } from '../types';
+import { Photo } from '../components/Photo';
+import { deckImage } from '../images';
+import type { AdminPayment, AdminStats, Booking, DeckApplication, Lot } from '../types';
 import { formatDateTime, formatINR, statusClass, statusLabel } from '../utils';
 import { CountUp, Reveal } from '../components/ui';
 
@@ -17,6 +19,11 @@ export default function Admin({ lots, refreshLots }: { lots: Lot[]; refreshLots:
   const [lotForm, setLotForm] = useState({ name: '', area: 'Koramangala', address: '', pricePerHour: '50', amenities: 'CCTV, Covered' });
   const [slotForm, setSlotForm] = useState({ lotId: '', code: '', floor: 'G', type: 'CAR' });
   const [formBusy, setFormBusy] = useState(false);
+  const [tab, setTab] = useState<'overview' | 'approvals' | 'payments'>('overview');
+  const [applications, setApplications] = useState<DeckApplication[] | null>(null);
+  const [payments, setPayments] = useState<AdminPayment[] | null>(null);
+  const [tabError, setTabError] = useState('');
+  const [reviewBusyId, setReviewBusyId] = useState<number | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -31,6 +38,58 @@ export default function Admin({ lots, refreshLots }: { lots: Lot[]; refreshLots:
   }, [toast]);
 
   useEffect(() => { if (user?.role === 'ADMIN') void load(); }, [user, load]);
+
+  const loadApprovals = useCallback(async () => {
+    try {
+      const data = await api.deckApplications();
+      setApplications(Array.isArray(data) ? data : []);
+      setTabError('');
+    } catch (err) {
+      setApplications([]);
+      setTabError(err instanceof ApiError ? err.message : 'Could not load deck applications.');
+    }
+  }, []);
+
+  const loadPayments = useCallback(async () => {
+    try {
+      const data = await api.adminPayments();
+      setPayments(Array.isArray(data) ? data : []);
+      setTabError('');
+    } catch (err) {
+      setPayments([]);
+      setTabError(err instanceof ApiError ? err.message : 'Could not load payments.');
+    }
+  }, []);
+
+  useEffect(() => {
+    if (user?.role !== 'ADMIN') return;
+    if (tab === 'approvals' && applications === null) void loadApprovals();
+    if (tab === 'payments' && payments === null) void loadPayments();
+  }, [tab, user, applications, payments, loadApprovals, loadPayments]);
+
+  const review = async (app: DeckApplication, action: 'approve' | 'reject') => {
+    setReviewBusyId(app.id);
+    try {
+      if (action === 'approve') {
+        await api.approveDeck(app.id);
+        toast(`“${app.name}” approved — it is now live for drivers.`, 'success');
+      } else {
+        await api.rejectDeck(app.id);
+        toast(`“${app.name}” rejected. The owner has been notified.`, 'info');
+      }
+      setApplications((prev) => (prev ?? []).map((a) => (
+        a.id === app.id
+          ? { ...a, status: action === 'approve' ? 'APPROVED' : 'REJECTED', approvalStatus: action === 'approve' ? 'APPROVED' : 'REJECTED' }
+          : a
+      )));
+      refreshLots();
+      void load();
+    } catch (err) {
+      toast(err instanceof ApiError ? err.message : 'That review action failed.', 'error');
+    } finally {
+      setReviewBusyId(null);
+    }
+  };
 
   if (!user || user.role !== 'ADMIN') {
     return (
@@ -125,8 +184,138 @@ export default function Admin({ lots, refreshLots }: { lots: Lot[]; refreshLots:
           <h2>Bayzo operations</h2>
           <p>Occupancy, revenue and gate control across every deck you run on Bayzo.</p>
         </div>
-        <button type="button" className="btn btn-outline" onClick={() => void load()}>↻ Refresh</button>
+        <span style={{ display: 'flex', gap: '.6rem', flexWrap: 'wrap' }}>
+          <button type="button" className="btn btn-black" onClick={() => navigate({ name: 'gate' })}>Gate scanner</button>
+          <button type="button" className="btn btn-outline" onClick={() => {
+            void load();
+            if (tab === 'approvals') void loadApprovals();
+            if (tab === 'payments') void loadPayments();
+          }}>↻ Refresh</button>
+        </span>
       </div>
+
+      <div className="admin-tabs" role="tablist" aria-label="Admin console sections">
+        {([
+          ['overview', 'Overview'],
+          ['approvals', `Approvals${applications ? ` (${applications.filter((a) => ['PENDING', 'PENDING_APPROVAL'].includes((a.approvalStatus || a.status || 'PENDING').toUpperCase())).length} pending)` : ''}`],
+          ['payments', 'Payments'],
+        ] as const).map(([key, label]) => (
+          <button
+            key={key}
+            type="button"
+            role="tab"
+            aria-selected={tab === key}
+            className={`admin-tab${tab === key ? ' active' : ''}`}
+            onClick={() => setTab(key)}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
+      {tab === 'approvals' && (
+        <section className="panel" aria-label="Deck applications">
+          <h3 style={{ fontSize: '1.2rem', marginBottom: '0.6rem' }}>Deck applications</h3>
+          {applications === null ? (
+            <p role="status" style={{ color: 'var(--muted)', padding: '1rem 0' }}>Loading applications…</p>
+          ) : applications.length === 0 ? (
+            <p style={{ color: 'var(--muted)', padding: '1rem 0' }}>
+              {tabError || 'No deck applications yet. Owner submissions land here for review.'}
+            </p>
+          ) : (
+            <div className="approval-grid">
+              {applications.map((app) => {
+                const status = app.approvalStatus || app.status || 'PENDING';
+                const pending = ['PENDING', 'PENDING_APPROVAL'].includes(status.toUpperCase());
+                return (
+                  <article className="approval-card" key={app.id}>
+                    <div className="approval-photo">
+                      <Photo src={deckImage(app)} alt={`${app.name} parking deck`} area={app.area} seed={app.id}
+                        badge={<span className="area-chip">{app.area}</span>} />
+                    </div>
+                    <div className="approval-body">
+                      <div className="lot-top">
+                        <div>
+                          <h3>{app.name}</h3>
+                          <p className="lot-addr">{app.address}</p>
+                        </div>
+                        <span className={statusClass(status)}>{statusLabel(status)}</span>
+                      </div>
+                      <p className="hint">
+                        {formatINR(app.pricePerHour)}/hr · {app.totalBays ?? app.totalSlots ?? '—'} bays
+                        {app.evBays ? ` · ${app.evBays} EV` : ''}
+                        {app.ownerName || app.ownerEmail ? ` · by ${app.ownerName || app.ownerEmail}` : ''}
+                        {app.createdAt ? ` · ${formatDateTime(app.createdAt)}` : ''}
+                      </p>
+                      {app.amenities && app.amenities.length > 0 && (
+                        <div className="tags">{app.amenities.map((a) => <span className="tag" key={a}>{a}</span>)}</div>
+                      )}
+                      {pending && (
+                        <div className="pass-actions">
+                          <button type="button" className="btn btn-yellow" disabled={reviewBusyId === app.id}
+                            onClick={() => void review(app, 'approve')}>
+                            {reviewBusyId === app.id ? 'Working…' : 'Approve & go live'}
+                          </button>
+                          <button type="button" className="btn btn-outline-dark" disabled={reviewBusyId === app.id}
+                            onClick={() => void review(app, 'reject')}>
+                            Reject
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          )}
+        </section>
+      )}
+
+      {tab === 'payments' && (
+        <section className="panel" aria-label="Payments">
+          <h3 style={{ fontSize: '1.2rem', marginBottom: '0.6rem' }}>UPI payments</h3>
+          {payments === null ? (
+            <p role="status" style={{ color: 'var(--muted)', padding: '1rem 0' }}>Loading payments…</p>
+          ) : payments.length === 0 ? (
+            <p style={{ color: 'var(--muted)', padding: '1rem 0' }}>
+              {tabError || 'No payments yet. Driver UPI payments and refunds appear here.'}
+            </p>
+          ) : (
+            <div className="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Booking</th><th>Driver / Deck</th><th>Amount</th><th>Status</th><th>UTR</th><th>Refund</th><th>When</th></tr>
+                </thead>
+                <tbody>
+                  {payments.map((pay, i) => {
+                    const status = pay.paymentStatus || pay.status || '—';
+                    return (
+                      <tr key={pay.id ?? pay.bookingId ?? i}>
+                        <td>
+                          <span className="mono" style={{ fontWeight: 700 }}>{pay.bookingCode || (pay.bookingId ? `#${pay.bookingId}` : '—')}</span>
+                          {pay.demoMode && <div className="cell-sub">Demo UPI</div>}
+                        </td>
+                        <td>{pay.userName || pay.userEmail || '—'}<div className="cell-sub">{pay.lotName || ''}</div></td>
+                        <td className="mono">{pay.amount !== undefined ? formatINR(pay.amount) : '—'}</td>
+                        <td><span className={statusClass(status)}>{statusLabel(status)}</span></td>
+                        <td className="mono">{pay.utr || '—'}</td>
+                        <td>
+                          {pay.refundStatus
+                            ? <span className={statusClass(pay.refundStatus)}>{statusLabel(pay.refundStatus)}{pay.refundAmount ? ` · ${formatINR(pay.refundAmount)}` : ''}</span>
+                            : '—'}
+                        </td>
+                        <td>{pay.createdAt ? formatDateTime(pay.createdAt) : '—'}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+      )}
+
+      {tab === 'overview' && (<>
 
       {loading && !stats ? (
         <div className="stat-grid" aria-busy="true">
@@ -271,6 +460,7 @@ export default function Admin({ lots, refreshLots }: { lots: Lot[]; refreshLots:
           </section>
         </div>
       </div>
+      </>)}
     </div>
   );
 }

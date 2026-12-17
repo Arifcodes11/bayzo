@@ -9,7 +9,13 @@
     <meta property="og:title" content="Bayzo — Park before you arrive" />
     <meta property="og:description" content="Live parking bays across Bengaluru. Hold a bay, get a QR pass, skip the circling." />
     <meta property="og:type" content="website" />
-    <meta name="theme-color" content="#111111" />
+    <meta name="theme-color" content="#FFC700" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/icons/icon-192.png" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Bayzo" />
     <script>
       // Set theme before first paint: saved choice wins, else OS preference, else light.
       (function () {
@@ -21,7 +27,7 @@
         } catch (e) { /* private mode: stay light */ }
         document.documentElement.setAttribute('data-theme', theme);
         var meta = document.querySelector('meta[name="theme-color"]');
-        if (meta) meta.setAttribute('content', '#111111');
+        if (meta) meta.setAttribute('content', '#FFC700');
       })();
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />

@@ -1,15 +1,104 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { api, ApiError } from '../api';
 import { useApp } from '../context';
-import { FALLBACK_LOTS, fallbackLotDetail } from '../data';
-import type { Hold, LotDetail as LotDetailType, Slot } from '../types';
+import { FALLBACK_LOTS, fallbackLotDetail, lotCoords } from '../data';
+import PaymentModal from '../components/PaymentModal';
+import { Photo } from '../components/Photo';
+import { deckImage } from '../images';
+import type { Booking, DemandForecast, Hold, LotDetail as LotDetailType, PaymentInfo, Slot } from '../types';
 import { formatINR } from '../utils';
 import {
-  AreaArt, BikeIcon, BoltIcon, CarIcon, ClockIcon, ErrorBoundary, PinIcon, Stars, ThreeLoading,
+  BikeIcon, BoltIcon, CarIcon, ClockIcon, ErrorBoundary, PinIcon, Stars, ThreeLoading,
 } from '../components/ui';
 
 // 3D deck view (parallel-owned module; lazily loaded, 2D fallback below).
 const Deck3D = lazy(() => import('../three/Deck3D'));
+const RealMap = lazy(() => import('../components/RealMap'));
+
+function hourLabel(hour: number | string): string {
+  const h = typeof hour === 'number' ? hour : Number.parseInt(String(hour), 10);
+  if (!Number.isFinite(h)) return String(hour);
+  const hh = ((h % 24) + 24) % 24;
+  const suffix = hh >= 12 ? 'PM' : 'AM';
+  const twelve = hh % 12 === 0 ? 12 : hh % 12;
+  return `${twelve} ${suffix}`;
+}
+
+function DemandPanel({ lotId, pricePerHour }: { lotId: number; pricePerHour: number }) {
+  const { serverOnline } = useApp();
+  const [demand, setDemand] = useState<DemandForecast | null>(null);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    api.aiDemand(lotId)
+      .then((d) => { if (!cancelled) { setDemand(d); setFailed(false); } })
+      .catch(() => { if (!cancelled) setFailed(true); });
+    return () => { cancelled = true; };
+  }, [lotId, serverOnline]);
+
+  if (!demand || !Array.isArray(demand.forecast) || demand.forecast.length === 0) {
+    // AI degrades to a quiet note — booking is unaffected, layout holds.
+    return (
+      <section className="panel demand-panel" aria-label="AI demand forecast">
+        <p className="kicker">Bayzo AI</p>
+        <h2>Next 12 hours at this deck</h2>
+        <p className="demand-hint" role="status">
+          {failed
+            ? 'Demand forecast is unavailable while the server wakes — live bay counts above are still accurate.'
+            : 'Forecasting how busy this deck will be…'}
+        </p>
+      </section>
+    );
+  }
+  const points = demand.forecast.slice(0, 12);
+  const max = Math.max(...points.map((pt) => pt.demandScore), 1);
+  const multiplier = demand.suggestedPriceMultiplier;
+  return (
+    <section className="panel demand-panel" aria-label="AI demand forecast">
+      <div className="demand-head">
+        <div>
+          <p className="kicker">Bayzo AI</p>
+          <h2>Next 12 hours at this deck</h2>
+        </div>
+        {demand.bestHour !== undefined && (
+          <span className="free-pill free-pill-lg"><i aria-hidden="true" />Quietest around {hourLabel(demand.bestHour)}</span>
+        )}
+      </div>
+      <div className="demand-bars" role="img"
+        aria-label={`Demand forecast: peak around ${demand.peakHour !== undefined ? hourLabel(demand.peakHour) : 'later'}, quietest around ${demand.bestHour !== undefined ? hourLabel(demand.bestHour) : 'soon'}`}>
+        {points.map((pt, i) => {
+          const pct = Math.max(6, Math.round((pt.demandScore / max) * 100));
+          const label = pt.label || (pct >= 75 ? 'Busy' : pct >= 45 ? 'Moderate' : 'Quiet');
+          const busy = /busy|peak|high/i.test(label);
+          const quiet = /quiet|low/i.test(label);
+          return (
+            <div className="demand-bar-col" key={`${pt.hour}-${i}`}
+              title={`${hourLabel(pt.hour)} — ${label}${pt.expectedFreeBays !== undefined ? `, ~${pt.expectedFreeBays} bays free` : ''}`}>
+              <span className={`demand-label${busy ? ' is-busy' : quiet ? ' is-quiet' : ''}`}>{label}</span>
+              <span className="demand-track">
+                <span className={`demand-fill${busy ? ' is-busy' : quiet ? ' is-quiet' : ''}`} style={{ height: `${pct}%` }} />
+              </span>
+              <span className="demand-hour">{hourLabel(pt.hour)}</span>
+              {pt.expectedFreeBays !== undefined && (
+                <span className="demand-free">~{pt.expectedFreeBays} free</span>
+              )}
+            </div>
+          );
+        })}
+      </div>
+      <p className="demand-hint">
+        {demand.peakHour !== undefined && <>Peak demand around <b>{hourLabel(demand.peakHour)}</b>. </>}
+        {demand.bestHour !== undefined && <>Best time to arrive: <b>{hourLabel(demand.bestHour)}</b>. </>}
+        {typeof multiplier === 'number' && multiplier !== 1 && (
+          multiplier > 1
+            ? <>Prices may rise toward <b>{formatINR(Math.round(pricePerHour * multiplier))}/hr</b> at peak — booking now locks {formatINR(pricePerHour)}/hr.</>
+            : <>Off-peak pricing could dip toward <b>{formatINR(Math.round(pricePerHour * multiplier))}/hr</b>.</>
+        )}
+      </p>
+    </section>
+  );
+}
 
 function SlotIcon({ slot, mine }: { slot: Slot; mine: boolean }) {
   if (slot.status === 'OCCUPIED') return <CarIcon color="#d95f4b" />;
@@ -55,6 +144,8 @@ export default function LotDetail({ id }: { id: number }) {
   const [viewMode, setViewMode] = useState<'3d' | '2d'>('3d');
   const [deckUnavailable, setDeckUnavailable] = useState(false);
   const [floorPick, setFloorPick] = useState<string | null>(null);
+  const [paymentBooking, setPaymentBooking] = useState<Booking | null>(null);
+  const [paymentInfo, setPaymentInfo] = useState<PaymentInfo | null>(null);
   const holdRef = useRef<Hold | null>(null);
   holdRef.current = hold;
 
@@ -167,11 +258,21 @@ export default function LotDetail({ id }: { id: number }) {
     const end = new Date(start.getTime() + duration * 60 * 60 * 1000);
     setConfirming(true);
     try {
-      const booking = await api.createBooking(selected.id, plate, start.toISOString(), end.toISOString());
-      toast(`Booked! ${booking.bookingCode} — your QR pass is ready in My Bookings.`, 'success');
+      const { booking, payment } = await api.createBooking(selected.id, plate, start.toISOString(), end.toISOString());
       setHold(null);
       setSelected(null);
-      navigate({ name: 'bookings' });
+      void load();
+      const needsPayment = booking.status === 'PENDING_PAYMENT'
+        || booking.paymentStatus === 'PENDING'
+        || Boolean(payment?.upiIntent);
+      if (needsPayment) {
+        toast(`Bay reserved — ${booking.bookingCode}. Complete UPI payment to confirm.`, 'info');
+        setPaymentInfo(payment ?? booking.payment ?? null);
+        setPaymentBooking(booking);
+      } else {
+        toast(`Booked! ${booking.bookingCode} — your QR pass is ready in My Bookings.`, 'success');
+        navigate({ name: 'bookings' });
+      }
     } catch (err) {
       toast(err instanceof ApiError ? err.message : 'Booking failed. Please try again.', 'error');
       void load();
@@ -217,8 +318,10 @@ export default function LotDetail({ id }: { id: number }) {
       </nav>
 
       <div className="detail-head">
-        <div className="detail-art" aria-hidden="true">
-          <AreaArt area={lot.area} seed={lot.id} />
+        <div className="detail-art">
+          <Photo src={deckImage(lot)} alt={`${lot.name} parking deck in ${lot.area}`}
+            area={lot.area} seed={lot.id} eager
+            badge={<span className="area-chip">{lot.area}</span>} />
         </div>
         <div className="detail-info">
           <span className={`free-pill free-pill-lg${lot.availableSlots === 0 ? ' full' : ''}`}>
@@ -236,7 +339,51 @@ export default function LotDetail({ id }: { id: number }) {
             <span aria-hidden="true">·</span>
             <b className="detail-price">{formatINR(lot.pricePerHour)}</b> per hour
           </p>
+          {(() => {
+            const coords = lotCoords(lot);
+            return coords ? (
+              <p className="detail-directions">
+                <a
+                  className="btn btn-outline btn-sm"
+                  href={`https://www.google.com/maps/dir/?api=1&destination=${coords.latitude},${coords.longitude}`}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  ◎ Get directions
+                </a>
+                <span className="hint mono">{coords.latitude.toFixed(4)}, {coords.longitude.toFixed(4)}</span>
+              </p>
+            ) : null;
+          })()}
         </div>
+      </div>
+
+      <div className="detail-map-row">
+        <section className="panel detail-map-panel" aria-label={`Street map for ${lot.name}`}>
+          <div className="demand-head">
+            <div>
+              <p className="kicker">Find the entrance</p>
+              <h2>{lot.area} on the map</h2>
+            </div>
+            {(() => {
+              const coords = lotCoords(lot);
+              return coords ? (
+                <a className="btn btn-black btn-sm"
+                  href={`https://www.google.com/maps/dir/?api=1&destination=${coords.latitude},${coords.longitude}`}
+                  target="_blank" rel="noreferrer">
+                  Get directions →
+                </a>
+              ) : null;
+            })()}
+          </div>
+          <ErrorBoundary fallback={<div className="real-map-fallback" role="status"><p>Street map unavailable — use Get directions above.</p></div>}>
+            <Suspense fallback={<div className="real-map-loading real-map-suspense" role="status">Loading street map…</div>}>
+              <RealMap lots={[lot]} single className="real-map-mini"
+                ariaLabel={`Street map showing ${lot.name}, ${lot.address}`} />
+            </Suspense>
+          </ErrorBoundary>
+        </section>
+        <DemandPanel lotId={lot.id} pricePerHour={lot.pricePerHour} />
       </div>
 
       <div className="detail-layout">
@@ -413,7 +560,7 @@ export default function LotDetail({ id }: { id: number }) {
           <div className="price-lines">
             <div><span>{formatINR(lot.pricePerHour)} × {duration} hour{duration > 1 ? 's' : ''}</span><span>{formatINR(total)}</span></div>
             <div><span>Bay hold</span><span className="price-free">FREE</span></div>
-            <div className="total"><span>Total to pay at exit</span><b>{formatINR(total)}</b></div>
+            <div className="total"><span>Total · pay by UPI</span><b>{formatINR(total)}</b></div>
           </div>
 
           {user ? (
@@ -425,16 +572,31 @@ export default function LotDetail({ id }: { id: number }) {
             >
               {confirming
                 ? <><span className="spinner spinner-dark" /> Confirming…</>
-                : hold ? 'Confirm and get QR pass' : 'Hold a bay to continue'}
+                : hold ? 'Confirm & pay by UPI' : 'Hold a bay to continue'}
             </button>
           ) : (
             <button type="button" className="btn btn-yellow booking-cta" onClick={() => navigate({ name: 'auth' })}>
               Log in to book this bay
             </button>
           )}
-          <p className="cancel-note">Free cancellation until your arrival time.</p>
+          <p className="cancel-note">Free cancellation until your arrival time · paid bookings are refunded to UPI.</p>
         </aside>
       </div>
+
+      {paymentBooking && (
+        <PaymentModal
+          booking={paymentBooking}
+          payment={paymentInfo}
+          onClose={() => {
+            setPaymentBooking(null);
+            navigate({ name: 'bookings' });
+          }}
+          onPaid={() => {
+            setPaymentBooking(null);
+            navigate({ name: 'bookings' });
+          }}
+        />
+      )}
     </div>
   );
 }

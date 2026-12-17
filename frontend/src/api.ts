@@ -1,4 +1,8 @@
-import type { AdminStats, AuthResponse, Booking, Hold, Lot, LotDetail, User } from './types';
+import type {
+  AdminPayment, AdminStats, AiChatResponse, AiRecommendation, AppNotification, AuthResponse,
+  Booking, BookingCreateResponse, DeckApplication, DemandForecast, GateScanResult, Hold, Lot,
+  LotDetail, OwnerDeck, PaymentInfo, User,
+} from './types';
 
 export const API_URL: string = (import.meta.env.VITE_API_URL as string | undefined) || 'http://localhost:8080';
 
@@ -62,7 +66,9 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
     throw new ApiError(message, res.status);
   }
   if (res.status === 204) return undefined as T;
-  return (await res.json()) as T;
+  const text = await res.text();
+  if (!text) return undefined as T;
+  try { return JSON.parse(text) as T; } catch { return undefined as T; }
 }
 
 export async function pingHealth(timeoutMs = 8000): Promise<boolean> {
@@ -79,10 +85,10 @@ export async function pingHealth(timeoutMs = 8000): Promise<boolean> {
 }
 
 export const api = {
-  signup: (name: string, email: string, password: string, phone?: string) =>
+  signup: (name: string, email: string, password: string, phone?: string, role: 'DRIVER' | 'OWNER' = 'DRIVER') =>
     request<AuthResponse>('/api/auth/signup', {
       method: 'POST',
-      body: JSON.stringify({ name, email, password, ...(phone ? { phone } : {}) }),
+      body: JSON.stringify({ name, email, password, role, ...(phone ? { phone } : {}) }),
     }),
   login: (email: string, password: string) =>
     request<AuthResponse>('/api/auth/login', { method: 'POST', body: JSON.stringify({ email, password }) }),
@@ -97,11 +103,37 @@ export const api = {
   lot: (id: number) => request<LotDetail>(`/api/lots/${id}`),
   hold: (slotId: number) =>
     request<Hold>('/api/bookings/hold', { method: 'POST', body: JSON.stringify({ slotId }) }),
-  createBooking: (slotId: number, vehicleNumber: string, startTime: string, endTime: string) =>
-    request<Booking>('/api/bookings', {
+  createBooking: async (
+    slotId: number, vehicleNumber: string, startTime: string, endTime: string,
+  ): Promise<BookingCreateResponse> => {
+    // Contract: { booking, payment }. Tolerate a flat booking (older
+    // backend) or a booking with an embedded payment field.
+    const raw = await request<BookingCreateResponse & Booking>('/api/bookings', {
       method: 'POST',
       body: JSON.stringify({ slotId, vehicleNumber, startTime, endTime }),
-    }),
+    });
+    if (raw && typeof raw === 'object' && 'booking' in raw && raw.booking) {
+      return { booking: raw.booking, payment: raw.payment ?? raw.booking.payment ?? null };
+    }
+    const booking = raw as Booking;
+    return { booking, payment: booking.payment ?? null };
+  },
+  confirmPayment: async (bookingId: number, utr: string): Promise<Booking> => {
+    const raw = await request<Booking & { booking?: Booking }>(`/api/payments/${bookingId}/confirm`, {
+      method: 'POST',
+      body: JSON.stringify({ utr }),
+    });
+    return raw?.booking ?? raw;
+  },
+  /** Best-effort refetch of a payment intent for a pending booking. */
+  paymentFor: async (bookingId: number): Promise<PaymentInfo | null> => {
+    try {
+      const raw = await request<PaymentInfo & { payment?: PaymentInfo }>(`/api/payments/${bookingId}`);
+      return raw?.payment ?? raw ?? null;
+    } catch {
+      return null;
+    }
+  },
   myBookings: () => request<Booking[]>('/api/bookings/my'),
   cancelBooking: (id: number) => request<Booking>(`/api/bookings/${id}/cancel`, { method: 'POST' }),
   extendBooking: (id: number, extraHours: number) =>
@@ -114,4 +146,43 @@ export const api = {
     request<Lot>('/api/admin/lots', { method: 'POST', body: JSON.stringify(payload) }),
   createSlot: (lotId: number, payload: { code: string; floor: string; type: string }) =>
     request<unknown>(`/api/admin/lots/${lotId}/slots`, { method: 'POST', body: JSON.stringify(payload) }),
+
+  /* ---- Phase 1: owner onboarding ---- */
+  createOwnerDeck: (payload: {
+    name: string; area: string; address: string; latitude: number; longitude: number;
+    pricePerHour: number; amenities: string[]; totalBays: number; evBays: number; photoUrl?: string;
+  }) => request<OwnerDeck>('/api/owner/decks', { method: 'POST', body: JSON.stringify(payload) }),
+  ownerDecks: () => request<OwnerDeck[]>('/api/owner/decks'),
+  ownerBookings: () => request<Booking[]>('/api/owner/bookings'),
+
+  /* ---- Phase 1: admin approvals + payments ---- */
+  deckApplications: () => request<DeckApplication[]>('/api/admin/deck-applications'),
+  approveDeck: (id: number) =>
+    request<DeckApplication>(`/api/admin/deck-applications/${id}/approve`, { method: 'POST' }),
+  rejectDeck: (id: number) =>
+    request<DeckApplication>(`/api/admin/deck-applications/${id}/reject`, { method: 'POST' }),
+  adminPayments: () => request<AdminPayment[]>('/api/admin/payments'),
+
+  /* ---- Phase 1: gate scanner ---- */
+  gateScan: (qrPayload: string) =>
+    request<GateScanResult>('/api/gate/scan', { method: 'POST', body: JSON.stringify({ qrPayload }) }),
+
+  /* ---- Phase 1: notifications ---- */
+  notifications: () => request<AppNotification[]>('/api/notifications/my'),
+  markNotificationRead: (id: number) =>
+    request<unknown>(`/api/notifications/${id}/read`, { method: 'POST' }),
+  markAllNotificationsRead: () =>
+    request<unknown>('/api/notifications/read-all', { method: 'POST' }),
+
+  /* ---- Phase 1: AI ---- */
+  aiChat: (message: string) =>
+    request<AiChatResponse>('/api/ai/chat', { method: 'POST', body: JSON.stringify({ message }) }),
+  aiRecommendations: (area = '', maxPrice?: number) => {
+    const q = new URLSearchParams();
+    if (area && area !== 'All') q.set('area', area);
+    if (maxPrice) q.set('maxPrice', String(maxPrice));
+    const qs = q.toString();
+    return request<AiRecommendation[]>(`/api/ai/recommendations${qs ? `?${qs}` : ''}`);
+  },
+  aiDemand: (lotId: number) => request<DemandForecast>(`/api/ai/demand/${lotId}`),
 };

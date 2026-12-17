@@ -2,6 +2,28 @@ import type { Lot, LotDetail, Slot, SlotStatus, SlotType } from './types';
 
 export const AREAS = ['All', 'Koramangala', 'Indiranagar', 'MG Road', 'Whitefield', 'HSR Layout', 'Electronic City'];
 
+export const AREA_COORDS: Record<string, { latitude: number; longitude: number }> = {
+  'MG Road': { latitude: 12.9758, longitude: 77.6063 },
+  Koramangala: { latitude: 12.9352, longitude: 77.6245 },
+  Indiranagar: { latitude: 12.9784, longitude: 77.6408 },
+  Whitefield: { latitude: 12.9698, longitude: 77.75 },
+  'HSR Layout': { latitude: 12.9116, longitude: 77.6412 },
+  'Electronic City': { latitude: 12.8452, longitude: 77.6602 },
+};
+
+/** Real coordinates for a lot: API values first, then the known area centre. */
+export function lotCoords(lot: { latitude?: number | null; longitude?: number | null; area?: string; name?: string }): { latitude: number; longitude: number } | null {
+  if (typeof lot.latitude === 'number' && typeof lot.longitude === 'number'
+    && Number.isFinite(lot.latitude) && Number.isFinite(lot.longitude)) {
+    return { latitude: lot.latitude, longitude: lot.longitude };
+  }
+  const key = Object.keys(AREA_COORDS).find(
+    (a) => a.toLowerCase() === (lot.area || '').toLowerCase()
+      || (lot.name || '').toLowerCase().includes(a.toLowerCase()),
+  );
+  return key ? AREA_COORDS[key] : null;
+}
+
 /** Sample lots rendered instantly while the free-tier Java server wakes.
  *  Replaced by live API data the moment it responds. */
 export const FALLBACK_LOTS: Lot[] = [
@@ -16,6 +38,8 @@ export const FALLBACK_LOTS: Lot[] = [
     rating: 4.7,
     amenities: ['EV Charging', 'CCTV', 'Covered', '24×7'],
     openHours: '24×7',
+    latitude: 12.9352,
+    longitude: 77.6245,
   },
   {
     id: 2,
@@ -28,6 +52,8 @@ export const FALLBACK_LOTS: Lot[] = [
     rating: 4.5,
     amenities: ['Covered', 'Valet', 'CCTV'],
     openHours: '6 AM – 12 AM',
+    latitude: 12.9784,
+    longitude: 77.6408,
   },
   {
     id: 3,
@@ -40,6 +66,8 @@ export const FALLBACK_LOTS: Lot[] = [
     rating: 4.8,
     amenities: ['EV Charging', 'Covered', 'CCTV', '24×7'],
     openHours: '24×7',
+    latitude: 12.9758,
+    longitude: 77.6063,
   },
   {
     id: 4,
@@ -52,6 +80,8 @@ export const FALLBACK_LOTS: Lot[] = [
     rating: 4.6,
     amenities: ['EV Charging', 'Covered', 'Security'],
     openHours: '5 AM – 11 PM',
+    latitude: 12.9698,
+    longitude: 77.75,
   },
   {
     id: 5,
@@ -64,6 +94,8 @@ export const FALLBACK_LOTS: Lot[] = [
     rating: 4.4,
     amenities: ['CCTV', 'Bike Zone', 'Covered'],
     openHours: '6 AM – 11 PM',
+    latitude: 12.9116,
+    longitude: 77.6412,
   },
   {
     id: 6,
@@ -76,6 +108,8 @@ export const FALLBACK_LOTS: Lot[] = [
     rating: 4.5,
     amenities: ['EV Charging', '24×7', 'Security', 'CCTV'],
     openHours: '24×7',
+    latitude: 12.8452,
+    longitude: 77.6602,
   },
 ];
 

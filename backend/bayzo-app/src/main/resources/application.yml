@@ -1,0 +1,93 @@
+spring:
+  application:
+    name: ParkPulse
+  # Default profile: zero-config H2 so `mvn spring-boot:run` just works.
+  datasource:
+    url: jdbc:h2:mem:parkpulse;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    username: sa
+    password: ""
+    driver-class-name: org.h2.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  h2:
+    console:
+      enabled: false
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+
+server:
+  port: ${PORT:8080}
+  tomcat:
+    threads:
+      max: 50
+    accept-count: 20
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+  api-docs:
+    path: /v3/api-docs
+
+parkpulse:
+  jwt-secret: ${JWT_SECRET:parkpulse-dev-secret-change-me-in-production-0123456789}
+  jwt-expiration-ms: ${JWT_EXPIRATION_MS:86400000}
+  cors-origins: ${CORS_ORIGINS:http://localhost:5173,https://*.vercel.app}
+  redis-url: ${REDIS_URL:}
+  kafka-bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:}
+  kafka-username: ${KAFKA_USERNAME:}
+  kafka-password: ${KAFKA_PASSWORD:}
+  kafka-ca-cert: ${KAFKA_CA_CERT:}
+  kafka-topic: ${KAFKA_TOPIC:parkpulse.booking-events}
+
+# Bayzo Phase 1 (all optional; sensible demo/fallback behaviour when unset)
+bayzo:
+  upi-vpa: ${UPI_VPA:}
+  gemini-api-key: ${GEMINI_API_KEY:}
+  gemini-model: ${GEMINI_MODEL:gemini-2.0-flash}
+  resend-api-key: ${RESEND_API_KEY:}
+  email-from: ${EMAIL_FROM:Bayzo <onboarding@resend.dev>}
+
+logging:
+  level:
+    root: INFO
+    com.parkpulse: INFO
+    org.hibernate.SQL: WARN
+
+---
+# Production profile (Render + Neon Postgres).
+# Activate with SPRING_PROFILES_ACTIVE=prod and provide DB_URL / DB_USERNAME / DB_PASSWORD.
+spring:
+  config:
+    activate:
+      on-profile: prod
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 5
+      minimum-idle: 1
+      connection-timeout: 30000
+  jpa:
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect

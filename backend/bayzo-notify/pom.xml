@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.parkpulse</groupId>
+        <artifactId>bayzo-backend</artifactId>
+        <version>1.0.0</version>
+    </parent>
+
+    <artifactId>bayzo-notify</artifactId>
+    <name>Bayzo Notify</name>
+    <description>Outbound integrations compiled at Java 11 release level using
+        java.net.http.HttpClient: Resend email and Gemini API clients.
+        No runtime dependencies.</description>
+
+    <properties>
+        <!-- Spring Boot parent maps java.version to maven.compiler.release -->
+        <java.version>11</java.version>
+    </properties>
+</project>
