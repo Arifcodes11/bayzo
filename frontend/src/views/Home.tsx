@@ -142,7 +142,7 @@ export default function Home({ lots, isLive }: { lots: Lot[]; isLive: boolean })
                 <div><dt>{isLive ? `${lots.length}+` : '—'}</dt><dd>Decks</dd></div>
                 <div><dt>{isLive ? `${areasCovered}+` : '—'}</dt><dd>Major Hubs</dd></div>
                 <div><dt>{isLive ? `${lots.length ? (lots.reduce((s, l) => s + l.rating, 0) / lots.length).toFixed(1) : '—'} ★` : '—'}</dt><dd>Driver Rating</dd></div>
-                <div><dt>&lt;5 Min</dt><dd>Average Entry</dd></div>
+                <div><dt>{isLive ? '<5 Min' : '—'}</dt><dd>Average Entry</dd></div>
               </dl>
             </div>
 
@@ -180,7 +180,7 @@ export default function Home({ lots, isLive }: { lots: Lot[]; isLive: boolean })
               </div>
               <figcaption className="hm-map-caption">
                 <span><b>Live 3D map</b> · drag to explore, select a deck to book</span>
-                <span className="hm-free-note"><i aria-hidden="true" />{isLive ? `${totalFree} free` : 'live count soon'}</span>
+                <span className="hm-free-note"><i aria-hidden="true" />{isLive ? `${totalFree} free` : '— free'}</span>
               </figcaption>
             </figure>
           </div>
@@ -204,13 +204,13 @@ export default function Home({ lots, isLive }: { lots: Lot[]; isLive: boolean })
               </select>
             </div>
             <div className="hm-field">
-              <label htmlFor="search-what">Search destination, mall, metro</label>
+              <label htmlFor="search-what">Destination</label>
               <input
                 id="search-what"
                 type="search"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search destination, mall, metro…"
+                placeholder="Mall, metro, landmark…"
                 aria-label="Search parking by landmark or deck name"
               />
             </div>
@@ -399,7 +399,7 @@ export default function Home({ lots, isLive }: { lots: Lot[]; isLive: boolean })
             </div>
             <span className="free-pill free-pill-lg">
               <i aria-hidden="true" />
-              {isLive ? `${totalFree} bays free across Bengaluru` : 'Connecting to live availability…'}
+              {isLive ? `${totalFree} bays free across Bengaluru` : '— bays free across Bengaluru'}
             </span>
           </div>
         </Reveal>
@@ -458,8 +458,13 @@ export default function Home({ lots, isLive }: { lots: Lot[]; isLive: boolean })
             <div className="hm-cta-copy">
               <h2>Run a parking deck?</h2>
               <p>
-                Turn idle space into steady revenue. List your facility on Bengaluru&rsquo;s growing parking network.
+                Turn idle space into steady revenue. List your facility on Bengaluru&rsquo;s growing parking network — drivers book and pay before they arrive, so your bays earn even while you sleep.
               </p>
+              <ul className="hm-cta-points">
+                <li>Free to list — live on Bayzo in minutes</li>
+                <li>UPI payments settled straight to you</li>
+                <li>Gate QR scanning, zero extra hardware</li>
+              </ul>
               <button
                 type="button"
                 className="btn btn-yellow hm-cta-btn"

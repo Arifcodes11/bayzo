@@ -305,18 +305,11 @@ function buildCity(
 ): HostScene {
   const { scene, camera, canvas, reducedMotion } = env;
   const pal = PALETTES[theme];
-  scene.fog = new THREE.Fog(pal.fog, 85, 185);
-  // Soft vertical sky gradient behind the diorama.
-  const skyTexture = makeCanvasTexture(16, 256, (ctx, w, h) => {
-    const grad = ctx.createLinearGradient(0, 0, 0, h);
-    grad.addColorStop(0, pal.skyTop);
-    grad.addColorStop(1, pal.skyBottom);
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, w, h);
-  });
-  skyTexture.wrapS = THREE.ClampToEdgeWrapping;
-  skyTexture.wrapT = THREE.ClampToEdgeWrapping;
-  scene.background = skyTexture;
+  // Transparent canvas: no sky background — the hero gradient behind the
+  // frame shows through and the CSS edge mask dissolves the diorama into
+  // it. Fog (tighter than before) melts the ground/slab edges away.
+  scene.background = null;
+  scene.fog = new THREE.Fog(pal.fog, 58, 132);
 
   const hemi = new THREE.HemisphereLight(pal.hemiSky, pal.hemiGround, pal.hemiIntensity);
   scene.add(hemi);
@@ -364,7 +357,7 @@ function buildCity(
   // Diorama base slab so the city reads as a crafted miniature.
   const slab = new THREE.Mesh(
     new THREE.BoxGeometry(96, 1.6, 76),
-    new THREE.MeshStandardMaterial({ color: pal.slab, roughness: 1 }),
+    new THREE.MeshStandardMaterial({ color: pal.slab, roughness: 1, transparent: true, opacity: 0.55 }),
   );
   slab.position.set(6, -0.82, 7);
   slab.receiveShadow = true;
@@ -1089,7 +1082,6 @@ function buildCity(
       rig.detach();
       removeMarkers();
       // Only clones of these reached the GPU; host disposal covers those.
-      skyTexture.dispose();
       facadeTexture.dispose();
       windowTexture.dispose();
     },
@@ -1128,7 +1120,7 @@ export default function CityMap3D(props: CityMap3DProps) {
     if (!container) return;
     const handle = mountScene(container, {
       fov: 46,
-      background: theme === 'dark' ? 0x111110 : 0xe9efe0,
+      alpha: true,
       onUnavailable: () => {
         if (!unavailableCalled.current) {
           unavailableCalled.current = true;
@@ -1160,7 +1152,7 @@ export default function CityMap3D(props: CityMap3DProps) {
   return (
     <div
       ref={containerRef}
-      style={{ ...wrapperStyle, background: theme === 'dark' ? '#070706' : '#e9efe0' }}
+      style={{ ...wrapperStyle, background: 'transparent' }}
       aria-label="3D map of Bayzo parking decks"
     >
       {!failed && <div ref={tooltipRef} style={tooltipStyle} />}

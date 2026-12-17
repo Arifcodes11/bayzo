@@ -27,6 +27,8 @@ export interface MountOptions {
   near?: number;
   far?: number;
   background?: number;
+  /** Transparent canvas (clear alpha 0) so the page gradient shows through. */
+  alpha?: boolean;
   onUnavailable?: () => void;
   build: (env: HostEnv) => HostScene;
 }
@@ -126,8 +128,10 @@ export function mountScene(
   try {
     renderer = new THREE.WebGLRenderer({
       antialias: true,
+      alpha: opts.alpha ?? false,
       powerPreference: 'high-performance',
     });
+    if (opts.alpha) renderer.setClearColor(0x000000, 0);
     if (!renderer.getContext()) throw new Error('WebGL context unavailable');
   } catch {
     opts.onUnavailable?.();

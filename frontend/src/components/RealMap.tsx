@@ -191,8 +191,16 @@ export default function RealMap({
       const bounds = Lib.latLngBounds(
         current.map((p) => [p.coords.latitude, p.coords.longitude] as [number, number]),
       );
-      // Explicit bounds around all decks (slightly padded), tight fit.
-      map.fitBounds(bounds.pad(0.04), { padding: [10, 10], maxZoom: 12 });
+      // Tight fit: wide city-wide bounds (Electronic City → Whitefield)
+      // make fitBounds zoom too far out, so centre on the bounds at
+      // zoom 12 — every deck pin still lands inside the frame.
+      const span = bounds.getNorthEast().lat - bounds.getSouthWest().lat;
+      const spanLng = bounds.getNorthEast().lng - bounds.getSouthWest().lng;
+      if (span > 0.1 || spanLng > 0.1) {
+        map.setView(bounds.getCenter(), 12);
+      } else {
+        map.fitBounds(bounds.pad(0.01), { padding: [5, 5], maxZoom: 12 });
+      }
     }
     window.setTimeout(() => map.invalidateSize(), 60);
     // pointsKey captures every field the markers/popup render.
