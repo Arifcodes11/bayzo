@@ -7,7 +7,7 @@ export const AREAS = ['All', 'Koramangala', 'Indiranagar', 'MG Road', 'Whitefiel
 export const FALLBACK_LOTS: Lot[] = [
   {
     id: 1,
-    name: 'Pulse Deck Koramangala',
+    name: 'Koramangala Forum Hub',
     area: 'Koramangala',
     address: '80 Feet Road, near Sony Signal, Koramangala',
     pricePerHour: 50,
@@ -19,7 +19,7 @@ export const FALLBACK_LOTS: Lot[] = [
   },
   {
     id: 2,
-    name: '100 Feet Road Parking Loft',
+    name: 'Indiranagar 100ft Road Park',
     area: 'Indiranagar',
     address: '100 Feet Road, Indiranagar',
     pricePerHour: 60,
@@ -31,7 +31,7 @@ export const FALLBACK_LOTS: Lot[] = [
   },
   {
     id: 3,
-    name: 'MG Road Metro Bay',
+    name: 'MG Road Metro Park',
     area: 'MG Road',
     address: 'MG Road, near Trinity Metro Station',
     pricePerHour: 80,
@@ -43,7 +43,7 @@ export const FALLBACK_LOTS: Lot[] = [
   },
   {
     id: 4,
-    name: 'ITPL Tech Parkade',
+    name: 'Whitefield ITPL Gate Park',
     area: 'Whitefield',
     address: 'ITPL Main Road, Whitefield',
     pricePerHour: 40,
@@ -55,7 +55,7 @@ export const FALLBACK_LOTS: Lot[] = [
   },
   {
     id: 5,
-    name: 'HSR Sector 1 Parking Plaza',
+    name: 'HSR Layout Sector 1 Park',
     area: 'HSR Layout',
     address: '27th Main, Sector 1, HSR Layout',
     pricePerHour: 45,
@@ -67,7 +67,7 @@ export const FALLBACK_LOTS: Lot[] = [
   },
   {
     id: 6,
-    name: 'E-City Phase 1 Parkade',
+    name: 'Electronic City Phase 1 Park',
     area: 'Electronic City',
     address: 'Hosur Road, Electronic City Phase 1',
     pricePerHour: 35,

@@ -39,7 +39,7 @@ export default function Auth() {
         ? await api.signup(name.trim(), em, pw, phone.trim() || undefined)
         : await api.login(em, pw);
       onAuth(res.token, res.user);
-      toast(`Welcome${mode === 'signup' && !override ? ' to ParkPulse' : ' back'}, ${res.user.name.split(' ')[0]}!`, 'success');
+      toast(`Welcome${mode === 'signup' && !override ? ' to Bayzo' : ' back'}, ${res.user.name.split(' ')[0]}!`, 'success');
       navigate(res.user.role === 'ADMIN' ? { name: 'admin' } : { name: 'home' });
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Something went wrong. Please try again.');
@@ -60,9 +60,9 @@ export default function Auth() {
       <div className="auth-shell">
         <div className="auth-art">
           <div>
-            <LogoMark size={52} />
-            <h2 style={{ marginTop: '1.6rem' }}>Your bay is <em>already waiting</em> somewhere in Bengaluru.</h2>
-            <p>One account for live slot maps, 5-minute holds, QR passes and booking history across every ParkPulse deck.</p>
+            <LogoMark size={54} />
+            <h2>Your bay is <em>already waiting</em> somewhere in Bengaluru.</h2>
+            <p>One Bayzo account for live bay maps, 5-minute holds, QR passes and booking history across every deck. Park before you arrive.</p>
           </div>
           <ul className="auth-perks">
             <li><span className="tick">✓</span> Hold any bay free for 5 minutes</li>
@@ -85,7 +85,7 @@ export default function Auth() {
           <h1>{mode === 'login' ? 'Welcome back, driver' : 'Create your account'}</h1>
           <p className="sub">
             {mode === 'login' ? 'Log in to hold bays and view your QR passes.' : 'Free forever. Your first hold is 20 seconds away.'}
-            {!serverOnline && ' The Java server is waking up — login will work the moment it responds.'}
+            {!serverOnline && ' The Bayzo server is waking up — login will work the moment it responds.'}
           </p>
 
           {error && <div className="form-error" role="alert">{error}</div>}
@@ -98,7 +98,7 @@ export default function Auth() {
                   <input id="auth-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Mohammed Arif" autoComplete="name" />
                 </div>
                 <div className="field">
-                  <label htmlFor="auth-phone">Phone <span style={{ color: 'var(--slate)', fontWeight: 400 }}>(optional)</span></label>
+                  <label htmlFor="auth-phone">Phone <span className="optional">(optional)</span></label>
                   <input id="auth-phone" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+91 98765 43210" autoComplete="tel" />
                 </div>
               </>
@@ -118,22 +118,24 @@ export default function Auth() {
                 autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
               />
             </div>
-            <button type="submit" className="btn btn-primary" style={{ width: '100%', marginTop: '0.4rem' }} disabled={busy}>
-              {busy ? <><span className="spinner" /> {mode === 'login' ? 'Logging in…' : 'Creating account…'}</> : mode === 'login' ? 'Log in →' : 'Create account →'}
+            <button type="submit" className="btn btn-yellow auth-submit" disabled={busy}>
+              {busy
+                ? <><span className="spinner spinner-dark" /> {mode === 'login' ? 'Logging in…' : 'Creating account…'}</>
+                : mode === 'login' ? 'Log in →' : 'Create account →'}
             </button>
           </form>
 
           <div className="demo-box">
-            <p>Demo accounts — one click</p>
+            <p className="demo-title">Demo accounts — one click</p>
             <div className="demo-btns">
-              <button type="button" className="btn btn-ghost" disabled={busy} onClick={() => demoLogin('demo@parkpulse.app', 'Demo@123')}>
+              <button type="button" className="btn btn-outline" disabled={busy} onClick={() => demoLogin('demo@parkpulse.app', 'Demo@123')}>
                 Demo driver
               </button>
-              <button type="button" className="btn btn-ghost" disabled={busy} onClick={() => demoLogin('admin@parkpulse.app', 'Admin@123')}>
-                Demo admin
+              <button type="button" className="btn btn-outline" disabled={busy} onClick={() => demoLogin('admin@parkpulse.app', 'Admin@123')}>
+                Demo owner
               </button>
             </div>
-            <p style={{ textTransform: 'none', letterSpacing: 0, fontFamily: 'var(--font-body)', fontSize: '0.8rem', marginTop: '0.8rem' }}>
+            <p className="demo-creds">
               demo@parkpulse.app / Demo@123 · admin@parkpulse.app / Admin@123
             </p>
           </div>

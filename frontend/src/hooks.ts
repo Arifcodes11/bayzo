@@ -28,6 +28,14 @@ export function useInView<T extends HTMLElement>(threshold = 0.18) {
   return { ref, inView };
 }
 
+/** Smooth-scroll to a home-page section by id (instant under reduced motion). */
+export function scrollToSection(id: string): boolean {
+  const el = document.getElementById(id);
+  if (!el) return false;
+  el.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
+  return true;
+}
+
 export function prefersReducedMotion(): boolean {
   return typeof window !== 'undefined'
     && window.matchMedia('(prefers-reduced-motion: reduce)').matches;

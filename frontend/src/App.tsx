@@ -2,8 +2,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { api, clearAuth, getStoredUser, pingHealth, storeAuth } from './api';
 import { AppContext } from './context';
 import { FALLBACK_LOTS } from './data';
+import { scrollToSection } from './hooks';
 import type { Lot, User, View } from './types';
-import { LogoMark } from './components/ui';
+import { LogoMark, LogoWord } from './components/ui';
 import Home from './views/Home';
 import LotDetail from './views/LotDetail';
 import Auth from './views/Auth';
@@ -58,8 +59,7 @@ export default function App() {
       root.classList.add('theme-anim');
       root.setAttribute('data-theme', next);
       try { localStorage.setItem('parkpulse_theme', next); } catch { /* ignore */ }
-      document.querySelector('meta[name="theme-color"]')
-        ?.setAttribute('content', next === 'dark' ? '#0b0d0c' : '#fbfbfd');
+      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#111111');
       window.setTimeout(() => root.classList.remove('theme-anim'), 420);
       return next;
     });
@@ -80,6 +80,17 @@ export default function App() {
     if (window.location.hash !== target) window.history.pushState(null, '', target);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
+
+  /** Nav/footer section links: scroll on home, or go home first then scroll. */
+  const goSection = useCallback((id: string) => {
+    if (view.name === 'home') {
+      scrollToSection(id);
+      return;
+    }
+    setView({ name: 'home' });
+    if (window.location.hash !== '#/') window.history.pushState(null, '', '#/');
+    window.setTimeout(() => scrollToSection(id), 90);
+  }, [view.name]);
 
   useEffect(() => {
     const onHash = () => setView(viewFromHash());
@@ -145,49 +156,62 @@ export default function App() {
     [user, serverOnline, navigate, toast, onAuth, logout],
   );
 
+  const isAdmin = user?.role === 'ADMIN';
+
   return (
     <AppContext.Provider value={ctx}>
       {waking && !serverOnline && (
         <div className="wake-banner" role="status">
           <span className="wake-dot" />
-          <span>Waking up the Java server… free hosting sleeps when idle, this takes up to a minute. Explore the preview meanwhile.</span>
+          <span>Waking up the Bayzo server… free hosting sleeps when idle, this takes up to a minute. Explore the preview meanwhile.</span>
         </div>
       )}
 
       <header className="nav">
         <div className="wrap nav-inner">
-          <button type="button" className="logo" onClick={() => navigate({ name: 'home' })} aria-label="ParkPulse home">
-            <LogoMark />
-            <span>
-              <span className="logo-word">Park<em>Pulse</em></span>
-              <span className="logo-sub" style={{ display: 'block' }}>Bengaluru</span>
-            </span>
+          <button type="button" className="logo" onClick={() => navigate({ name: 'home' })} aria-label="Bayzo home">
+            <LogoMark size={38} />
+            <LogoWord />
           </button>
+
           <nav className="nav-links" aria-label="Main navigation">
-            <button type="button" className={`nav-link${view.name === 'home' || view.name === 'lot' ? ' active' : ''}`} onClick={() => navigate({ name: 'home' })}>
-              Explore
-            </button>
-            <button type="button" className={`nav-link${view.name === 'bookings' ? ' active' : ''}`} onClick={() => navigate({ name: 'bookings' })}>
-              My Bookings
-            </button>
-            {user?.role === 'ADMIN' && (
-              <button type="button" className={`nav-link${view.name === 'admin' ? ' active' : ''}`} onClick={() => navigate({ name: 'admin' })}>
-                Admin
+            <button type="button" className="nav-link" onClick={() => goSection('find-parking')}>Find parking</button>
+            <button type="button" className="nav-link" onClick={() => goSection('areas')}>Areas</button>
+            <button type="button" className="nav-link" onClick={() => goSection('how-it-works')}>How it works</button>
+            <button type="button" className="nav-link" onClick={() => goSection('list-your-space')}>List your space</button>
+            {user && (
+              <button type="button" className={`nav-link${view.name === 'bookings' ? ' active' : ''}`} onClick={() => navigate({ name: 'bookings' })}>
+                My bookings
               </button>
             )}
+            {isAdmin && (
+              <button type="button" className={`nav-link${view.name === 'admin' ? ' active' : ''}`} onClick={() => navigate({ name: 'admin' })}>
+                Owner console
+              </button>
+            )}
+          </nav>
+
+          <div className="nav-actions">
+            <span className="city-pill">
+              <svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 21.5s-7.2-5.8-7.2-11.3a7.2 7.2 0 1 1 14.4 0C19.2 15.7 12 21.5 12 21.5z" fill="#FFC700" />
+                <circle cx="12" cy="10.2" r="2.9" fill="#111111" />
+              </svg>
+              Bengaluru
+            </span>
             {user ? (
               <>
-                <span className="user-chip">
+                <span className="user-pill" title={user.email}>
                   <span className="avatar" aria-hidden="true">{user.name.charAt(0).toUpperCase()}</span>
                   {user.name.split(' ')[0]}
-                  {user.role === 'ADMIN' && <span className="role-tag">ADMIN</span>}
+                  {isAdmin && <span className="role-tag">OWNER</span>}
                 </span>
-                <button type="button" className="nav-link" onClick={logout}>Logout</button>
+                <button type="button" className="nav-link nav-logout" onClick={logout}>Log out</button>
               </>
             ) : (
               <>
                 <button type="button" className={`nav-link${view.name === 'auth' ? ' active' : ''}`} onClick={() => navigate({ name: 'auth' })}>Log in</button>
-                <button type="button" className="btn btn-dark btn-sm" onClick={() => navigate({ name: 'auth' })}>Sign up free</button>
+                <button type="button" className="btn btn-yellow btn-sm nav-signup" onClick={() => navigate({ name: 'auth' })}>Sign up</button>
               </>
             )}
             <button
@@ -197,19 +221,19 @@ export default function App() {
               aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
               title={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
             >
-              <svg className="icon-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <svg className="icon-moon" width="17" height="17" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 0 0 11 11z" />
               </svg>
-              <svg className="icon-sun" width="19" height="19" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+              <svg className="icon-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
                 <circle cx="12" cy="12" r="4.2" />
                 <path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5 5l1.7 1.7M17.3 17.3L19 19M19 5l-1.7 1.7M6.7 17.3L5 19" />
               </svg>
             </button>
-          </nav>
+          </div>
         </div>
       </header>
 
-      <main key={view.name + (view.name === "lot" ? `-${view.id}` : "")}>
+      <main key={view.name + (view.name === 'lot' ? `-${view.id}` : '')}>
         {view.name === 'home' && <Home lots={lots} isLive={lotsLive} />}
         {view.name === 'lot' && <LotDetail key={view.id} id={view.id} />}
         {view.name === 'auth' && <Auth />}
@@ -221,41 +245,46 @@ export default function App() {
         <div className="wrap">
           <div className="footer-grid">
             <div className="footer-brand">
-              <span style={{ display: 'flex', alignItems: 'center', gap: '0.7rem' }}>
-                <LogoMark size={36} />
-                <span className="logo-word">Park<em>Pulse</em></span>
+              <span className="footer-logo">
+                <LogoMark size={38} />
+                <LogoWord />
               </span>
-              <p>Smart parking reservation for Bengaluru. Live slot maps, 5-minute holds and QR passes — park before you arrive.</p>
+              <p>Park before you arrive. Parking reservations for Bengaluru.</p>
             </div>
             <div className="footer-col">
               <h4>Explore</h4>
               <ul>
-                <li><button type="button" onClick={() => navigate({ name: 'home' })}>Parking decks</button></li>
-                <li><button type="button" onClick={() => navigate({ name: 'bookings' })}>My bookings</button></li>
-                <li><button type="button" onClick={() => navigate({ name: 'auth' })}>Log in / Sign up</button></li>
-                {user?.role === 'ADMIN' && (
-                  <li><button type="button" onClick={() => navigate({ name: 'admin' })}>Admin console</button></li>
+                <li><button type="button" onClick={() => goSection('find-parking')}>Find parking</button></li>
+                <li><button type="button" onClick={() => goSection('areas')}>Areas</button></li>
+                <li><button type="button" onClick={() => goSection('how-it-works')}>How it works</button></li>
+              </ul>
+            </div>
+            <div className="footer-col">
+              <h4>Account</h4>
+              <ul>
+                {user ? (
+                  <>
+                    <li><button type="button" onClick={() => navigate({ name: 'bookings' })}>My bookings</button></li>
+                    <li><button type="button" onClick={logout}>Log out</button></li>
+                  </>
+                ) : (
+                  <>
+                    <li><button type="button" onClick={() => navigate({ name: 'auth' })}>Log in</button></li>
+                    <li><button type="button" onClick={() => navigate({ name: 'auth' })}>Sign up</button></li>
+                    <li><button type="button" onClick={() => navigate({ name: 'bookings' })}>My bookings</button></li>
+                  </>
                 )}
               </ul>
             </div>
             <div className="footer-col">
-              <h4>Areas</h4>
+              <h4>Business</h4>
               <ul>
-                <li>Koramangala</li>
-                <li>Indiranagar</li>
-                <li>MG Road</li>
-                <li>Whitefield</li>
-                <li>HSR Layout</li>
-                <li>Electronic City</li>
-              </ul>
-            </div>
-            <div className="footer-col">
-              <h4>Built with</h4>
-              <ul>
-                <li>Java 17 · Spring Boot</li>
-                <li>PostgreSQL · Redis</li>
-                <li>Apache Kafka</li>
-                <li>React · TypeScript</li>
+                <li><button type="button" onClick={() => goSection('list-your-space')}>List your space</button></li>
+                <li>
+                  <button type="button" onClick={() => navigate(isAdmin ? { name: 'admin' } : { name: 'auth' })}>
+                    Owner console
+                  </button>
+                </li>
                 <li>
                   <a href="https://github.com/Arifcodes11/parkpulse" target="_blank" rel="noreferrer">Source on GitHub</a>
                 </li>
@@ -263,10 +292,10 @@ export default function App() {
             </div>
           </div>
           <div className="footer-bottom">
-            <span>© {new Date().getFullYear()} ParkPulse · Bengaluru, India</span>
+            <span>© 2026 Bayzo · Bengaluru, India</span>
             <span>
-              Built by <b>Mohammed Arif</b>, Java Backend Developer ·{' '}
-              <a href="https://github.com/Arifcodes11" target="_blank" rel="noreferrer">github.com/Arifcodes11</a>
+              Built by <b>Mohammed Arif</b> ·{' '}
+              <a href="https://github.com/Arifcodes11/parkpulse" target="_blank" rel="noreferrer">github.com/Arifcodes11/parkpulse</a>
             </span>
           </div>
         </div>

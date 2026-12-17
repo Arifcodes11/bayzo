@@ -1,16 +1,28 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { api, ApiError } from '../api';
 import { useApp } from '../context';
 import { FALLBACK_LOTS, fallbackLotDetail } from '../data';
 import type { Hold, LotDetail as LotDetailType, Slot } from '../types';
 import { formatINR } from '../utils';
-import { BikeIcon, BoltIcon, CarIcon, ClockIcon, PinIcon, Stars } from '../components/ui';
+import {
+  AreaArt, BikeIcon, BoltIcon, CarIcon, ClockIcon, ErrorBoundary, PinIcon, Stars, ThreeLoading,
+} from '../components/ui';
 
-function SlotIcon({ slot }: { slot: Slot }) {
-  if (slot.status === 'OCCUPIED') return <CarIcon />;
-  if (slot.type === 'EV') return <BoltIcon color={slot.status === 'AVAILABLE' ? '#e08a00' : '#9a9aa2'} />;
-  if (slot.type === 'BIKE') return <BikeIcon color={slot.status === 'AVAILABLE' ? '#12957a' : '#9a9aa2'} />;
-  return <CarIcon color={slot.status === 'AVAILABLE' ? '#12957a' : '#9a9aa2'} />;
+// 3D deck view (parallel-owned module; lazily loaded, 2D fallback below).
+const Deck3D = lazy(() => import('../three/Deck3D'));
+
+function SlotIcon({ slot, mine }: { slot: Slot; mine: boolean }) {
+  if (slot.status === 'OCCUPIED') return <CarIcon color="#d95f4b" />;
+  if (slot.type === 'EV') return <BoltIcon color={mine ? '#ffc700' : slot.status === 'AVAILABLE' ? '#ffc700' : '#8a887e'} />;
+  if (slot.type === 'BIKE') return <BikeIcon color={mine ? '#ffffff' : slot.status === 'AVAILABLE' ? '#128a43' : '#8a887e'} />;
+  return <CarIcon color={mine ? '#ffc700' : slot.status === 'AVAILABLE' ? '#128a43' : slot.status === 'HELD' ? '#111111' : '#8a887e'} />;
+}
+
+function floorLabel(floor: string): string {
+  if (floor === 'G') return 'Ground floor';
+  if (floor === 'B1') return 'Basement 1';
+  if (floor === 'B2') return 'Basement 2';
+  return `Level ${floor}`;
 }
 
 function defaultDateTime() {
@@ -40,6 +52,9 @@ export default function LotDetail({ id }: { id: number }) {
   const [time, setTime] = useState(defaults.time);
   const [duration, setDuration] = useState(2);
   const [confirming, setConfirming] = useState(false);
+  const [viewMode, setViewMode] = useState<'3d' | '2d'>('3d');
+  const [deckUnavailable, setDeckUnavailable] = useState(false);
+  const [floorPick, setFloorPick] = useState<string | null>(null);
   const holdRef = useRef<Hold | null>(null);
   holdRef.current = hold;
 
@@ -97,6 +112,19 @@ export default function LotDetail({ id }: { id: number }) {
     return [...map.entries()].sort((a, b) => order.indexOf(a[0]) - order.indexOf(b[0]));
   }, [lot]);
 
+  const activeFloor = floors.some(([f]) => f === floorPick)
+    ? (floorPick as string)
+    : floors.some(([f]) => f === 'G')
+      ? 'G'
+      : floors[0]?.[0] ?? 'G';
+  const floorSlots = floors.find(([f]) => f === activeFloor)?.[1] ?? [];
+  const floorFree = floorSlots.filter((s) => s.status === 'AVAILABLE').length;
+
+  const onDeckUnavailable = useCallback(() => {
+    setDeckUnavailable(true);
+    setViewMode('2d');
+  }, []);
+
   const onSlotClick = async (slot: Slot) => {
     if (slot.status !== 'AVAILABLE') return;
     if (!user) {
@@ -105,7 +133,7 @@ export default function LotDetail({ id }: { id: number }) {
       return;
     }
     if (!isLive || !serverOnline) {
-      toast('The Java server is still waking up. Booking opens the moment it responds.', 'info');
+      toast('The Bayzo server is still waking up. Booking opens the moment it responds.', 'info');
       return;
     }
     setHolding(true);
@@ -164,9 +192,11 @@ export default function LotDetail({ id }: { id: number }) {
     return (
       <div className="wrap section view-enter">
         <div className="empty-state">
-          <h3>That parking deck doesn’t exist</h3>
+          <h3>That parking deck doesn&rsquo;t exist</h3>
           <p>It may have been removed, or the server is still waking up.</p>
-          <p style={{ marginTop: '1.2rem' }}><button type="button" className="btn btn-primary" onClick={() => navigate({ name: 'home' })}>Back to explore</button></p>
+          <p style={{ marginTop: '1.2rem' }}>
+            <button type="button" className="btn btn-black" onClick={() => navigate({ name: 'home' })}>Back to explore</button>
+          </p>
         </div>
       </div>
     );
@@ -177,84 +207,159 @@ export default function LotDetail({ id }: { id: number }) {
   const ss = String(holdSeconds % 60).padStart(2, '0');
 
   return (
-    <div className="wrap section view-enter" style={{ paddingTop: '1.4rem' }}>
-      <button type="button" className="back-btn" onClick={() => navigate({ name: 'home' })}>← All parking decks</button>
+    <div className="wrap section view-enter lot-page">
+      <nav className="breadcrumb" aria-label="Breadcrumb">
+        <button type="button" onClick={() => navigate({ name: 'home' })}>Bengaluru</button>
+        <span aria-hidden="true">/</span>
+        <button type="button" onClick={() => navigate({ name: 'home' })}>{lot.area}</button>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{lot.name}</span>
+      </nav>
+
       <div className="detail-head">
-        <div>
-          <p className="lot-area">{lot.area} · {isLive ? 'Live slot map' : 'Preview map — server waking'}</p>
+        <div className="detail-art" aria-hidden="true">
+          <AreaArt area={lot.area} seed={lot.id} />
+        </div>
+        <div className="detail-info">
+          <span className={`free-pill free-pill-lg${lot.availableSlots === 0 ? ' full' : ''}`}>
+            <i aria-hidden="true" />
+            {lot.availableSlots} of {lot.totalSlots} bays free
+          </span>
           <h1>{lot.name}</h1>
-          <p className="lot-addr" style={{ marginTop: '0.5rem' }}><PinIcon />{lot.address}</p>
-          <div className="lot-meta" style={{ marginBottom: 0 }}>
-            <span><Stars rating={lot.rating} /> <b className="mono">{lot.rating.toFixed(1)}</b></span>
-            <span style={{ display: 'inline-flex', gap: '0.4rem', alignItems: 'center' }}><ClockIcon />{lot.openHours}</span>
-            <span className="mono" style={{ color: 'var(--accent)' }}>{lot.availableSlots} of {lot.totalSlots} free</span>
-          </div>
-          <div className="tags" style={{ marginTop: '0.9rem', marginBottom: 0 }}>
+          <p className="lot-addr"><PinIcon />{lot.address}</p>
+          <p className="detail-open"><ClockIcon /> Open {lot.openHours}</p>
+          <div className="tags">
             {lot.amenities.map((a) => <span className="tag" key={a}>{a}</span>)}
           </div>
-        </div>
-        <div className="price-tag">
-          <b>{formatINR(lot.pricePerHour)}</b>
-          <span>per hour</span>
+          <p className="detail-rating">
+            <Stars rating={lot.rating} /> <b>{lot.rating.toFixed(1)}</b>
+            <span aria-hidden="true">·</span>
+            <b className="detail-price">{formatINR(lot.pricePerHour)}</b> per hour
+          </p>
         </div>
       </div>
 
       <div className="detail-layout">
-        <section className="panel" aria-label="Live slot map">
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '1rem', flexWrap: 'wrap' }}>
-            <h2>Choose your bay</h2>
-            <span className="refresh-note"><span className="live-dot" /> auto-refreshes every 15s</span>
+        <section className="panel floor-panel" aria-label="Live bay map">
+          <div className="floor-head">
+            <div>
+              <h2>{floorLabel(activeFloor)}</h2>
+              <p className="refresh-note">
+                <span className="live-dot" />
+                {isLive ? 'Live map · auto-refreshes every 15s' : 'Preview map — server waking'} · {floorFree} free on this floor
+              </p>
+            </div>
+            <div className="view-toggle" role="group" aria-label="Map view">
+              <button
+                type="button"
+                className={viewMode === '2d' ? 'active' : ''}
+                onClick={() => setViewMode('2d')}
+                aria-pressed={viewMode === '2d'}
+              >
+                2D
+              </button>
+              <button
+                type="button"
+                className={viewMode === '3d' ? 'active' : ''}
+                onClick={() => setViewMode('3d')}
+                disabled={deckUnavailable}
+                aria-pressed={viewMode === '3d'}
+                title={deckUnavailable ? '3D is unavailable on this device' : '3D view'}
+              >
+                3D
+              </button>
+            </div>
           </div>
-          <div className="legend" aria-label="Slot status legend">
-            <span><i className="lg-available" />Available</span>
+
+          {floors.length > 1 && (
+            <div className="floor-tabs" role="group" aria-label="Choose a floor">
+              {floors.map(([floor, slots]) => (
+                <button
+                  key={floor}
+                  type="button"
+                  className={`floor-tab${floor === activeFloor ? ' active' : ''}`}
+                  onClick={() => setFloorPick(floor)}
+                  aria-pressed={floor === activeFloor}
+                >
+                  {floorLabel(floor)}
+                  <small>{slots.filter((s) => s.status === 'AVAILABLE').length} free</small>
+                </button>
+              ))}
+            </div>
+          )}
+
+          <div className="legend" aria-label="Bay status legend">
+            <span><i className="lg-available" />Free</span>
             <span><i className="lg-held" />Held</span>
             <span><i className="lg-booked" />Booked</span>
+            <span><i className="lg-yours" />Your pick</span>
             <span><i className="lg-occupied" />Occupied</span>
             <span><i className="lg-maintenance" />Maintenance</span>
           </div>
-          {floors.map(([floor, slots]) => (
-            <div className="floor-block" key={floor}>
-              <p className="floor-label">Floor <b>{floor}</b> · {slots.filter((s) => s.status === 'AVAILABLE').length} free</p>
+
+          {deckUnavailable && (
+            <p className="deck-note" role="status">3D isn&rsquo;t available on this device — showing the 2D bay map instead.</p>
+          )}
+
+          {viewMode === '3d' && !deckUnavailable ? (
+            <div className="deck-3d">
+              <ErrorBoundary onError={onDeckUnavailable} fallback={<ThreeLoading label="Loading 3D bay map…" />}>
+                <Suspense fallback={<ThreeLoading label="Loading 3D bay map…" />}>
+                  <Deck3D
+                    slots={floorSlots}
+                    selectedId={selected?.id ?? null}
+                    onSelectSlot={(slot: Slot) => void onSlotClick(slot)}
+                    onUnavailable={onDeckUnavailable}
+                  />
+                </Suspense>
+              </ErrorBoundary>
+            </div>
+          ) : (
+            <div className="bay-map-2d">
+              <p className="entrance-label" aria-hidden="true">Entrance ↓</p>
               <div className="slot-grid">
-                {slots.map((slot) => {
+                {floorSlots.map((slot) => {
                   const isMine = hold?.slotId === slot.id;
                   const status = isMine ? 'HELD' : slot.status;
                   return (
                     <button
                       key={slot.id}
                       type="button"
-                      className={`slot slot-${status.toLowerCase()}${selected?.id === slot.id ? ' slot-selected' : ''}`}
+                      className={`slot slot-${status.toLowerCase()}${isMine || selected?.id === slot.id ? ' slot-yours' : ''}`}
                       onClick={() => void onSlotClick(slot)}
                       disabled={status !== 'AVAILABLE' || holding}
-                      aria-label={`Bay ${slot.code}, ${slot.type}, ${status.toLowerCase()}${status === 'AVAILABLE' ? '. Click to hold for 5 minutes.' : ''}`}
+                      aria-label={`Bay ${slot.code}, ${slot.type}, ${isMine ? 'held for you' : status.toLowerCase()}${status === 'AVAILABLE' ? '. Click to hold for 5 minutes.' : ''}`}
                       aria-pressed={selected?.id === slot.id}
                     >
-                      <span className="slot-icon"><SlotIcon slot={{ ...slot, status }} /></span>
+                      {(slot.type === 'EV' || slot.type === 'BIKE') && (
+                        <span className="slot-badge">{slot.type}</span>
+                      )}
+                      <span className="slot-icon"><SlotIcon slot={{ ...slot, status }} mine={isMine} /></span>
                       <span className="slot-code">{slot.code}</span>
-                      <span className="slot-type">{slot.type}{isMine ? ' · YOURS' : ''}</span>
+                      <span className="slot-type">{isMine ? 'YOUR PICK' : slot.type}</span>
                     </button>
                   );
                 })}
               </div>
             </div>
-          ))}
+          )}
         </section>
 
         <aside className="panel booking-panel" aria-label="Booking panel">
-          <h3 style={{ fontSize: '1.25rem', marginBottom: '1.1rem' }}>Your booking</h3>
+          <h3>Your booking</h3>
           {hold && selected ? (
             <div className="hold-box" role="timer" aria-label={`Bay held, ${mm} minutes ${ss} seconds remaining`}>
               <div className="hold-title">
-                <span>Bay <span className="mono" style={{ color: 'var(--amber-ink)' }}>{selected.code}</span> held for you</span>
+                <span>Bay <b className="hold-code">{selected.code}</b> held for you</span>
                 <span className="hold-timer">{mm}:{ss}</span>
               </div>
               <div className="hold-track"><div className="hold-fill" style={{ width: `${(holdSeconds / 300) * 100}%` }} /></div>
-              <p style={{ fontSize: '0.83rem', color: 'var(--secondary)', marginTop: '0.6rem' }}>Redis is guarding this bay. Confirm before the timer ends.</p>
+              <p className="hold-note">This bay is guarded for you. Confirm before the timer ends.</p>
             </div>
           ) : (
             <p className="selected-slot-note">
-              <span aria-hidden="true" style={{ background: 'var(--mint)', color: '#ffffff', fontFamily: 'var(--font-display)', fontWeight: 700, width: 26, height: 26, borderRadius: 7, display: 'grid', placeItems: 'center', flex: 'none' }}>P</span>
-              {user ? 'Tap any available bay on the map to hold it for 5 minutes.' : 'Log in, then tap an available bay to hold it for 5 minutes.'}
+              <span className="note-pin" aria-hidden="true">P</span>
+              {user ? 'Tap any free bay on the map to hold it for 5 minutes.' : 'Log in, then tap a free bay to hold it for 5 minutes.'}
             </p>
           )}
 
@@ -273,47 +378,61 @@ export default function LotDetail({ id }: { id: number }) {
           </div>
           <div className="field-row">
             <div className="field">
-              <label htmlFor="book-date">Date</label>
+              <label htmlFor="book-date">Arriving date</label>
               <input id="book-date" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
             </div>
             <div className="field">
-              <label htmlFor="book-time">Start time</label>
+              <label htmlFor="book-time">Arriving time</label>
               <input id="book-time" type="time" value={time} onChange={(e) => setTime(e.target.value)} />
             </div>
           </div>
           <div className="field">
             <label id="duration-label">Duration</label>
-            <div className="stepper" role="group" aria-labelledby="duration-label">
-              <button type="button" onClick={() => setDuration((d) => Math.max(1, d - 1))} aria-label="Decrease duration">−</button>
-              <span className="stepper-val">{duration} hr{duration > 1 ? 's' : ''}</span>
-              <button type="button" onClick={() => setDuration((d) => Math.min(24, d + 1))} aria-label="Increase duration">+</button>
+            <div className="duration-row">
+              <div className="duration-pills" role="group" aria-labelledby="duration-label">
+                {[1, 2, 3, 4].map((hrs) => (
+                  <button
+                    key={hrs}
+                    type="button"
+                    className={`duration-pill${duration === hrs ? ' active' : ''}`}
+                    onClick={() => setDuration(hrs)}
+                    aria-pressed={duration === hrs}
+                  >
+                    {hrs} hr{hrs > 1 ? 's' : ''}
+                  </button>
+                ))}
+              </div>
+              <div className="stepper" role="group" aria-label="Adjust duration in hours">
+                <button type="button" onClick={() => setDuration((d) => Math.max(1, d - 1))} aria-label="Decrease duration">−</button>
+                <span className="stepper-val">{duration} hr{duration > 1 ? 's' : ''}</span>
+                <button type="button" onClick={() => setDuration((d) => Math.min(24, d + 1))} aria-label="Increase duration">+</button>
+              </div>
             </div>
           </div>
 
           <div className="price-lines">
-            <div><span>{formatINR(lot.pricePerHour)} × {duration} hour{duration > 1 ? 's' : ''}</span><span className="mono">{formatINR(total)}</span></div>
-            <div><span>Slot hold</span><span className="mono" style={{ color: 'var(--accent)' }}>FREE</span></div>
+            <div><span>{formatINR(lot.pricePerHour)} × {duration} hour{duration > 1 ? 's' : ''}</span><span>{formatINR(total)}</span></div>
+            <div><span>Bay hold</span><span className="price-free">FREE</span></div>
             <div className="total"><span>Total to pay at exit</span><b>{formatINR(total)}</b></div>
           </div>
 
           {user ? (
             <button
               type="button"
-              className="btn btn-primary"
-              style={{ width: '100%' }}
+              className="btn btn-yellow booking-cta"
               disabled={!hold || confirming}
               onClick={() => void confirmBooking()}
             >
-              {confirming ? <><span className="spinner" /> Confirming…</> : hold ? `Confirm booking · ${formatINR(total)}` : 'Hold a bay to continue'}
+              {confirming
+                ? <><span className="spinner spinner-dark" /> Confirming…</>
+                : hold ? 'Confirm and get QR pass' : 'Hold a bay to continue'}
             </button>
           ) : (
-            <button type="button" className="btn btn-primary" style={{ width: '100%' }} onClick={() => navigate({ name: 'auth' })}>
+            <button type="button" className="btn btn-yellow booking-cta" onClick={() => navigate({ name: 'auth' })}>
               Log in to book this bay
             </button>
           )}
-          <p style={{ fontSize: '0.8rem', color: 'var(--slate)', marginTop: '0.9rem', textAlign: 'center' }}>
-            Free cancellation up to 30 minutes before start time.
-          </p>
+          <p className="cancel-note">Free cancellation until your arrival time.</p>
         </aside>
       </div>
     </div>

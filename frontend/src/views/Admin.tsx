@@ -24,7 +24,7 @@ export default function Admin({ lots, refreshLots }: { lots: Lot[]; refreshLots:
       setStats(s);
       setBookings([...b].sort((x, y) => new Date(y.createdAt).getTime() - new Date(x.createdAt).getTime()));
     } catch (err) {
-      toast(err instanceof ApiError ? err.message : 'Could not load admin data.', 'error');
+      toast(err instanceof ApiError ? err.message : 'Could not load owner console data.', 'error');
     } finally {
       setLoading(false);
     }
@@ -36,10 +36,10 @@ export default function Admin({ lots, refreshLots }: { lots: Lot[]; refreshLots:
     return (
       <div className="wrap section view-enter">
         <div className="empty-state">
-          <h3>Admins only beyond this barrier</h3>
-          <p>Log in with the demo admin account to see revenue, occupancy and check-ins.</p>
+          <h3>Owners only beyond this barrier</h3>
+          <p>Log in with the demo owner account to see revenue, occupancy and check-ins.</p>
           <p style={{ marginTop: '1.3rem' }}>
-            <button type="button" className="btn btn-primary" onClick={() => navigate({ name: 'auth' })}>Go to login</button>
+            <button type="button" className="btn btn-yellow" onClick={() => navigate({ name: 'auth' })}>Go to login</button>
           </p>
         </div>
       </div>
@@ -69,7 +69,7 @@ export default function Admin({ lots, refreshLots }: { lots: Lot[]; refreshLots:
     e.preventDefault();
     const price = Number(lotForm.pricePerHour);
     if (!lotForm.name.trim() || !lotForm.address.trim() || !(price > 0)) {
-      toast('Fill the lot name, address and a valid hourly price.', 'error');
+      toast('Fill the deck name, address and a valid hourly price.', 'error');
       return;
     }
     setFormBusy(true);
@@ -81,12 +81,12 @@ export default function Admin({ lots, refreshLots }: { lots: Lot[]; refreshLots:
         pricePerHour: price,
         amenities: lotForm.amenities.split(',').map((s) => s.trim()).filter(Boolean),
       });
-      toast(`Parking deck “${created.name}” is live. Add slots to start taking bookings.`, 'success');
+      toast(`Parking deck “${created.name}” is live on Bayzo. Add bays to start taking bookings.`, 'success');
       setLotForm({ name: '', area: 'Koramangala', address: '', pricePerHour: '50', amenities: 'CCTV, Covered' });
       refreshLots();
       await load();
     } catch (err) {
-      toast(err instanceof ApiError ? err.message : 'Could not create the lot.', 'error');
+      toast(err instanceof ApiError ? err.message : 'Could not create the deck.', 'error');
     } finally {
       setFormBusy(false);
     }
@@ -96,7 +96,7 @@ export default function Admin({ lots, refreshLots }: { lots: Lot[]; refreshLots:
     e.preventDefault();
     const lotId = Number(slotForm.lotId || lots[0]?.id);
     if (!lotId || !slotForm.code.trim()) {
-      toast('Pick a lot and give the bay a code like G-13.', 'error');
+      toast('Pick a deck and give the bay a code like G-13.', 'error');
       return;
     }
     setFormBusy(true);
@@ -107,7 +107,7 @@ export default function Admin({ lots, refreshLots }: { lots: Lot[]; refreshLots:
       refreshLots();
       await load();
     } catch (err) {
-      toast(err instanceof ApiError ? err.message : 'Could not add the slot.', 'error');
+      toast(err instanceof ApiError ? err.message : 'Could not add the bay.', 'error');
     } finally {
       setFormBusy(false);
     }
@@ -121,11 +121,11 @@ export default function Admin({ lots, refreshLots }: { lots: Lot[]; refreshLots:
     <div className="wrap section view-enter">
       <div className="section-head">
         <div>
-          <p className="kicker">Admin console</p>
-          <h2>ParkPulse operations</h2>
-          <p>Revenue, occupancy and gate control across every deck.</p>
+          <p className="kicker">Owner console</p>
+          <h2>Bayzo operations</h2>
+          <p>Occupancy, revenue and gate control across every deck you run on Bayzo.</p>
         </div>
-        <button type="button" className="btn btn-ghost" onClick={() => void load()}>↻ Refresh</button>
+        <button type="button" className="btn btn-outline" onClick={() => void load()}>↻ Refresh</button>
       </div>
 
       {loading && !stats ? (
@@ -135,7 +135,7 @@ export default function Admin({ lots, refreshLots }: { lots: Lot[]; refreshLots:
       ) : stats ? (
         <div className="stat-grid">
           <Reveal delay={0}>
-          <div className="stat-card amber">
+          <div className="stat-card stat-card-yellow">
               <p className="stat-label">Revenue today</p>
               <p className="stat-value"><CountUp value={Math.round(stats.todayRevenue)} format={(n) => formatINR(n)} /></p>
               <p className="stat-note">{formatINR(stats.totalRevenue)} all-time</p>
@@ -169,7 +169,7 @@ export default function Admin({ lots, refreshLots }: { lots: Lot[]; refreshLots:
         <section className="panel" aria-label="All bookings">
           <h3 style={{ fontSize: '1.2rem', marginBottom: '0.6rem' }}>Gate control — recent bookings</h3>
           {bookings.length === 0 ? (
-            <p style={{ color: 'var(--secondary)', padding: '1.2rem 0' }}>No bookings yet. When drivers book bays, they’ll appear here for check-in.</p>
+            <p style={{ color: 'var(--muted)', padding: '1.2rem 0' }}>No bookings yet. When drivers book bays, they’ll appear here for check-in.</p>
           ) : (
             <div className="table-wrap">
               <table>
@@ -179,7 +179,7 @@ export default function Admin({ lots, refreshLots }: { lots: Lot[]; refreshLots:
                 <tbody>
                   {bookings.map((b) => (
                     <tr key={b.id}>
-                      <td><span className="mono" style={{ color: 'var(--accent)', fontWeight: 700 }}>{b.bookingCode}</span><div className="cell-sub">{b.lotName}</div></td>
+                      <td><span className="mono" style={{ fontWeight: 700 }}>{b.bookingCode}</span><div className="cell-sub">{b.lotName}</div></td>
                       <td>{b.userName || '—'}<div className="cell-sub">{b.userEmail || b.vehicleNumber}</div></td>
                       <td><span className="mono">{b.slotCode}</span><div className="cell-sub">{b.vehicleNumber}</div></td>
                       <td>{formatDateTime(b.startTime)}<div className="cell-sub">→ {formatDateTime(b.endTime)}</div></td>
@@ -187,10 +187,10 @@ export default function Admin({ lots, refreshLots }: { lots: Lot[]; refreshLots:
                       <td><span className={statusClass(b.status)}>{statusLabel(b.status)}</span></td>
                       <td>
                         {['CONFIRMED', 'ACTIVE', 'BOOKED'].includes(b.status) && (
-                          <button type="button" className="btn btn-primary btn-sm" disabled={busyId === b.id} onClick={() => void act(b, 'checkin')}>Check in</button>
+                          <button type="button" className="btn btn-yellow btn-sm" disabled={busyId === b.id} onClick={() => void act(b, 'checkin')}>Check in</button>
                         )}
                         {b.status === 'CHECKED_IN' && (
-                          <button type="button" className="btn btn-amber btn-sm" disabled={busyId === b.id} onClick={() => void act(b, 'checkout')}>Check out</button>
+                          <button type="button" className="btn btn-black btn-sm" disabled={busyId === b.id} onClick={() => void act(b, 'checkout')}>Check out</button>
                         )}
                       </td>
                     </tr>
@@ -229,7 +229,7 @@ export default function Admin({ lots, refreshLots }: { lots: Lot[]; refreshLots:
                 <label htmlFor="lot-amenities">Amenities (comma separated)</label>
                 <input id="lot-amenities" value={lotForm.amenities} onChange={(e) => setLotForm({ ...lotForm, amenities: e.target.value })} />
               </div>
-              <button type="submit" className="btn btn-primary" style={{ width: '100%' }} disabled={formBusy}>
+              <button type="submit" className="btn btn-yellow" style={{ width: '100%' }} disabled={formBusy}>
                 {formBusy ? 'Adding…' : 'Add parking deck'}
               </button>
             </form>
@@ -264,7 +264,7 @@ export default function Admin({ lots, refreshLots }: { lots: Lot[]; refreshLots:
                   <option value="EV">EV charging</option>
                 </select>
               </div>
-              <button type="submit" className="btn btn-ghost" style={{ width: '100%' }} disabled={formBusy}>
+              <button type="submit" className="btn btn-outline" style={{ width: '100%' }} disabled={formBusy}>
                 {formBusy ? 'Adding…' : 'Add bay'}
               </button>
             </form>
