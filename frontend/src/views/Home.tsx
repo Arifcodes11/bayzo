@@ -161,7 +161,7 @@ export default function Home({ lots, isLive }: { lots: Lot[]; isLive: boolean })
               )}
               <span className="hero-chip">
                 <span className="chip-pin" aria-hidden="true" />
-                Bay G-06 is yours <small>· Held for 04:59</small>
+                Your bay, held for 5 minutes
               </span>
             </div>
           </div>
@@ -172,20 +172,20 @@ export default function Home({ lots, isLive }: { lots: Lot[]; isLive: boolean })
       <section className="stats-band" aria-label="Bayzo at a glance">
         <div className="wrap stats-grid">
           <div className="stat">
-            <b><CountUp value={areasCovered} /></b>
-            <span>areas covered</span>
+            <b className="stat-figure"><CountUp value={areasCovered} /></b>
+            <span className="stat-caption">areas covered</span>
           </div>
           <div className="stat">
-            <b><CountUp value={totalDecks} /></b>
-            <span>parking decks</span>
+            <b className="stat-figure"><CountUp value={totalDecks} /></b>
+            <span className="stat-caption">parking decks</span>
           </div>
           <div className="stat">
-            <b><CountUp value={5} /> min</b>
-            <span>free slot hold</span>
+            <b className="stat-figure"><CountUp value={5} /><span className="stat-unit">min</span></b>
+            <span className="stat-caption">free slot hold</span>
           </div>
           <div className="stat">
-            <b>QR</b>
-            <span>pass, no paper</span>
+            <b className="stat-figure">QR</b>
+            <span className="stat-caption">pass, no paper</span>
           </div>
         </div>
       </section>

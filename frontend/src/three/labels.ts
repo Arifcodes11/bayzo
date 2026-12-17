@@ -97,6 +97,35 @@ export class CanvasLabel {
   }
 }
 
+/**
+ * Position a tooltip element offset from the cursor (so it does not cover
+ * the label/pin being hovered), flipped to the other side near the right /
+ * bottom edges and clamped fully inside the canvas. The element must
+ * already contain its text so its measured size is real; callers keep it
+ * `position:absolute; pointer-events:none` with a max-width so long names
+ * wrap instead of truncating.
+ */
+export function placeTooltip(
+  el: HTMLDivElement,
+  x: number,
+  y: number,
+  canvasWidth: number,
+  canvasHeight: number,
+): void {
+  const margin = 8;
+  const gap = 16;
+  const w = el.offsetWidth;
+  const h = el.offsetHeight;
+  let left = x + gap;
+  if (left + w > canvasWidth - margin) left = x - gap - w;
+  let top = y + gap;
+  if (top + h > canvasHeight - margin) top = y - gap - h;
+  el.style.left = `${Math.min(Math.max(margin, left), Math.max(margin, canvasWidth - w - margin))}px`;
+  el.style.top = `${Math.min(Math.max(margin, top), Math.max(margin, canvasHeight - h - margin))}px`;
+  el.style.transform = 'none';
+  el.style.opacity = '1';
+}
+
 /** Plain canvas texture (facades, hatching, glyphs…) with sRGB + repeat wrap. */
 export function makeCanvasTexture(
   w: number,

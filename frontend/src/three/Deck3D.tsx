@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import * as THREE from 'three';
 import type { Slot, SlotStatus } from '../types';
-import { clamp, mountScene, mulberry32, type HostEnv, type HostScene } from './host';
-import { CanvasLabel, drawPill, LABEL_FONT, makeCanvasTexture } from './labels';
+import { clamp, mountScene, mulberry32, orbitFitDistance, type HostEnv, type HostScene } from './host';
+import { CanvasLabel, drawPill, LABEL_FONT, makeCanvasTexture, placeTooltip } from './labels';
 import { OrbitRig } from './orbit';
 
 export interface Deck3DProps {
@@ -42,7 +42,15 @@ interface Layout {
   slabD: number;
   aisleCenters: number[];
   bayPos: { x: number; z: number; facing: number }[];
+  /** Bay-grid bounds (outer bay edges) — the framing box, slab may bleed. */
+  minX: number;
+  maxX: number;
+  minZ: number;
+  maxZ: number;
 }
+
+const DECK_POLAR = 0.84;
+const DECK_AZIMUTH = -0.55;
 
 function computeLayout(count: number): Layout {
   const rows = count <= 6 ? 1 : count <= 30 ? 2 : 4;
@@ -78,11 +86,53 @@ function computeLayout(count: number): Layout {
       facing: row % 2 === 0 ? 1 : -1,
     });
   }
-  return { rows, cols, slabW, slabD, aisleCenters, bayPos };
+  const xs = bayPos.map((b) => b.x);
+  const zs = bayPos.map((b) => b.z);
+  return {
+    rows,
+    cols,
+    slabW,
+    slabD,
+    aisleCenters,
+    bayPos,
+    minX: Math.min(...xs) - BAY_W / 2,
+    maxX: Math.max(...xs) + BAY_W / 2,
+    minZ: Math.min(...zs) - BAY_D / 2,
+    maxZ: Math.max(...zs) + BAY_D / 2,
+  };
 }
 
-function fitRadius(layout: Layout): number {
-  return clamp(Math.max(layout.slabW * 0.92, layout.slabD * 1.45), 23, 66);
+/**
+ * Initial camera distance framing the bay grid (+ label height, + a small
+ * slab margin) to ~92% of the limiting viewport dimension, computed from
+ * the actual canvas aspect/FOV via orbitFitDistance. The previous
+ * heuristic (max(slabW*0.92, slabD*1.45), clamped >= 23) ignored aspect:
+ * for a typical 6-7 bay floor the depth term forced radius ~30 and the
+ * deck sat small in large black margins. Sampling azimuth ahead of the
+ * start angle keeps the grid framed through the initial auto-rotate.
+ * The slab/entrance ramp beyond the grid may bleed off the near edge —
+ * that is what lets the bays themselves fill the canvas.
+ */
+function fitDistance(layout: Layout, aspect: number, fov: number, azimuth: number, sweep: boolean): number {
+  const target = new THREE.Vector3((layout.minX + layout.maxX) / 2, 0.2, (layout.minZ + layout.maxZ) / 2);
+  const points: THREE.Vector3[] = [];
+  for (const x of [layout.minX - 0.9, layout.maxX + 0.9]) {
+    for (const y of [0, 3.1]) {
+      for (const z of [layout.minZ - 0.9, layout.maxZ + 0.9]) {
+        points.push(new THREE.Vector3(x, y, z));
+      }
+    }
+  }
+  let best = 0;
+  const steps = sweep ? 6 : 1;
+  for (let i = 0; i < steps; i++) {
+    best = Math.max(best, orbitFitDistance(points, target, DECK_POLAR, azimuth + i * 0.09, fov, aspect, 0.92));
+  }
+  return clamp(best, 11, 110);
+}
+
+function deckTarget(layout: Layout): THREE.Vector3 {
+  return new THREE.Vector3((layout.minX + layout.maxX) / 2, 0.2, (layout.minZ + layout.maxZ) / 2);
 }
 
 const wrapperStyle: CSSProperties = {
@@ -124,6 +174,8 @@ const tooltipStyle: CSSProperties = {
   fontSize: 12.5,
   lineHeight: 1.35,
   whiteSpace: 'pre-line',
+  overflowWrap: 'break-word',
+  maxWidth: 240,
   opacity: 0,
   transition: 'opacity 120ms ease',
   boxShadow: '0 8px 24px rgba(0,0,0,0.45)',
@@ -137,6 +189,8 @@ interface BayView {
   facing: number;
   pad: THREE.Mesh;
   padMat: THREE.MeshStandardMaterial;
+  /** Invisible full-cell hit box — the ONLY raycast target for this bay. */
+  hit: THREE.Mesh;
   frame: THREE.Mesh;
   frameMat: THREE.MeshBasicMaterial;
   label: CanvasLabel;
@@ -157,19 +211,19 @@ function drawBayLabel(label: CanvasLabel, slot: Slot, selected: boolean): void {
     if (selected) drawPill(ctx, w, h, '#FFC700');
     else drawPill(ctx, w, h, 'rgba(17,17,17,0.9)', 'rgba(244,243,238,0.22)');
     ctx.beginPath();
-    ctx.arc(36, h / 2, 13, 0, Math.PI * 2);
+    ctx.arc(42, h / 2, 16, 0, Math.PI * 2);
     ctx.fillStyle = selected ? '#111111' : STATUS_DOT[slot.status];
     ctx.fill();
     ctx.textBaseline = 'middle';
     ctx.textAlign = 'left';
     ctx.fillStyle = selected ? '#111111' : '#F4F3EE';
-    ctx.font = `700 47px ${LABEL_FONT}`;
-    ctx.fillText(slot.code, 62, h / 2 + 2, w - 130);
+    ctx.font = `700 60px ${LABEL_FONT}`;
+    ctx.fillText(slot.code, 74, h / 2 + 2, w - 168);
     if (slot.type !== 'CAR') {
       ctx.textAlign = 'right';
-      ctx.font = `700 30px ${LABEL_FONT}`;
+      ctx.font = `700 36px ${LABEL_FONT}`;
       ctx.fillStyle = selected ? '#111111' : slot.type === 'EV' ? '#2FD16B' : '#CFCBC0';
-      ctx.fillText(slot.type, w - 26, h / 2 + 2);
+      ctx.fillText(slot.type, w - 30, h / 2 + 2);
     }
   });
 }
@@ -272,6 +326,15 @@ function buildDeck(
   frameShape.holes.push(frameHole);
   const frameGeo = new THREE.ShapeGeometry(frameShape);
   frameGeo.rotateX(-Math.PI / 2);
+  // Picking geometry: one invisible box per bay covering the FULL bay cell
+  // (BAY_W x BAY_D, the exact grid pitch) raised to just below car-roof
+  // height. Raycasting only these — never pads (smaller than the cell,
+  // leaving dead gaps), frame rings, vehicle meshes or label sprites —
+  // means the bay under the cursor is always the bay whose cell footprint
+  // the cursor is over, and clicking a bay's floating label still lands
+  // in that bay's box (label sits over the aisle half of the cell).
+  const hitGeo = new THREE.BoxGeometry(BAY_W, 1.25, BAY_D);
+  const hitMat = new THREE.MeshBasicMaterial({ visible: false });
 
   const arrowShape = new THREE.Shape();
   arrowShape.moveTo(-0.95, -0.27);
@@ -558,6 +621,8 @@ function buildDeck(
   let disposables: { dispose: () => void }[] = [];
   let hoveredId: number | null = null;
   let tooltipUntil = 0;
+  let viewAspect = 1.6;
+  let viewFov = 46;
 
   const box = (
     parent: THREE.Object3D,
@@ -692,6 +757,14 @@ function buildDeck(
   const applyBayStyle = (bay: BayView, slot: Slot, selected: boolean) => {
     bay.slotId = slot.id;
     bay.status = slot.status;
+    // Mapping sanity: bay i is built from slots[i] (position, label text
+    // and hit box all derive from that one slot), and the hit box id is
+    // re-stamped on EVERY sync. Previously pad/frame ids were stamped
+    // only at build time, so switching floors at the same bay count left
+    // them pointing at the previous floor's slot ids.
+    bay.hit.userData.slotId = slot.id;
+    bay.pad.userData.slotId = slot.id;
+    bay.frame.userData.slotId = slot.id;
     bay.cone.visible = slot.status === 'MAINTENANCE';
     bay.ev.visible = slot.type === 'EV';
     bay.bike.visible = slot.type === 'BIKE';
@@ -758,18 +831,11 @@ function buildDeck(
       const r = mulberry32((slot.id * 97 + 13) >>> 0);
       vehicle.position.set((r() - 0.5) * 0.16, 0, (r() - 0.5) * 0.3);
       vehicle.rotation.y = bay.facing * (Math.PI / 2) + (r() - 0.5) * 0.045;
-      vehicle.traverse((obj) => {
-        obj.userData.slotId = slot.id;
-      });
       bay.group.add(vehicle);
       bay.vehicle = vehicle;
     } else if (!needsVehicle && bay.vehicle) {
       bay.group.remove(bay.vehicle);
       bay.vehicle = null;
-    } else if (bay.vehicle) {
-      bay.vehicle.traverse((obj) => {
-        obj.userData.slotId = slot.id;
-      });
     }
 
     const labelKey = `${slot.id}|${slot.code}|${slot.status}|${slot.type}|${selected}`;
@@ -780,13 +846,9 @@ function buildDeck(
   };
 
   const rebuildHitList = () => {
-    hitList = [];
-    for (const bay of bays) {
-      hitList.push(bay.pad, bay.frame);
-      if (bay.vehicle) bay.vehicle.traverse((obj) => {
-        if ((obj as THREE.Mesh).isMesh) hitList.push(obj);
-      });
-    }
+    // Hit boxes only — see hitGeo comment. Hover and tap share pick(), so
+    // the highlighted bay is always the bay a tap would select.
+    hitList = bays.map((bay) => bay.hit);
   };
 
   const teardownDeck = () => {
@@ -812,8 +874,13 @@ function buildDeck(
       sun.shadow.camera.top = shadowExtent;
       sun.shadow.camera.bottom = -shadowExtent;
       sun.shadow.camera.updateProjectionMatrix();
-      rig.setRadiusLimits(13, fitRadius(layout) * 1.8);
-      if (!rig.hasInteracted) rig.setRadius(fitRadius(layout));
+      // New layout (first mount / floor switch): reframe on the bay grid.
+      // Same-count live updates skip this branch, so they never move the
+      // camera or rebuild the scene.
+      const fit = fitDistance(layout, viewAspect, viewFov, rig.goalAzimuth, !rig.hasInteracted);
+      rig.setTarget(deckTarget(layout));
+      rig.setRadiusLimits(9, Math.max(60, fit * 1.9));
+      rig.setRadius(fit);
 
       bays = slots.map((slot, i) => {
         const pos = layout!.bayPos[i];
@@ -838,13 +905,23 @@ function buildDeck(
         frame.renderOrder = 2;
         group.add(frame);
 
+        const hit = new THREE.Mesh(hitGeo, hitMat);
+        hit.position.y = 0.625;
+        hit.userData.slotId = slot.id;
+        group.add(hit);
+
         const bumper = new THREE.Mesh(unitBox, bumperMat);
         bumper.scale.set(1.7, 0.22, 0.28);
         bumper.position.set(0, 0.11, -pos.facing * (BAY_D / 2 - 0.55));
         group.add(bumper);
 
-        const label = new CanvasLabel(256, 92, 2.3);
-        label.sprite.position.set(0, 1.85, -pos.facing * 1.5);
+        // Larger label, raised clear of car roofs (1.41) and shifted over
+        // the aisle half of the cell: readable at the fitted distance,
+        // not hidden behind the bay's own car, and a click on the label
+        // ray still lands inside this bay's hit box.
+        const labelWidth = layout!.cols <= 6 ? 3.05 : layout!.cols <= 9 ? 2.9 : layout!.cols <= 12 ? 2.75 : 2.55;
+        const label = new CanvasLabel(320, 104, labelWidth);
+        label.sprite.position.set(0, 2.3, pos.facing * 0.55);
         group.add(label.sprite);
 
         const cone = buildCone();
@@ -875,6 +952,7 @@ function buildDeck(
           facing: pos.facing,
           pad,
           padMat,
+          hit,
           frame,
           frameMat,
           label,
@@ -919,8 +997,12 @@ function buildDeck(
   raycaster.camera = camera;
   const ndc = new THREE.Vector2();
   const pick = (x: number, y: number): number | null => {
-    const w = canvas.clientWidth || 1;
-    const h = canvas.clientHeight || 1;
+    // x/y are CSS px relative to the canvas bounding rect (orbit relPos);
+    // divide by that same rect — not clientWidth/device pixels — so NDC
+    // stays exact under borders, transforms or devicePixelRatio != 1.
+    const rect = canvas.getBoundingClientRect();
+    const w = rect.width || 1;
+    const h = rect.height || 1;
     ndc.set((x / w) * 2 - 1, -(y / h) * 2 + 1);
     raycaster.setFromCamera(ndc, camera);
     const hits = raycaster.intersectObjects(hitList, false);
@@ -938,21 +1020,19 @@ function buildDeck(
     const typeText = slot.type === 'CAR' ? '' : ` · ${slot.type}`;
     const hint = slot.status === 'AVAILABLE' ? '\nTap to select' : '';
     el.textContent = `${slot.code} — ${STATUS_LABEL[slot.status]}${typeText}${hint}`;
-    const w = canvas.clientWidth || 320;
-    el.style.left = `${clamp(x, 76, Math.max(76, w - 76))}px`;
-    el.style.top = `${Math.max(56, y)}px`;
-    el.style.transform = 'translate(-50%, -130%)';
-    el.style.opacity = '1';
+    const rect = canvas.getBoundingClientRect();
+    placeTooltip(el, x, y, rect.width || 320, rect.height || 240);
   };
 
   const initialLayout = computeLayout(Math.max(1, getProps().slots.length));
+  const initialFit = fitDistance(initialLayout, viewAspect, viewFov, DECK_AZIMUTH, true);
   const rig = new OrbitRig(camera, {
-    target: new THREE.Vector3(-0.5, 0, 0),
-    radius: fitRadius(initialLayout),
-    minRadius: 13,
-    maxRadius: fitRadius(initialLayout) * 1.8,
-    azimuth: -0.55,
-    polar: 0.84,
+    target: deckTarget(initialLayout),
+    radius: initialFit,
+    minRadius: 9,
+    maxRadius: Math.max(60, initialFit * 1.9),
+    azimuth: DECK_AZIMUTH,
+    polar: DECK_POLAR,
     minPolar: 0.38,
     maxPolar: 1.24,
     autoRotateSpeed: 0.1,
@@ -1034,11 +1114,12 @@ function buildDeck(
     },
     resize: (width, height) => {
       const aspect = width / Math.max(1, height);
-      camera.fov = aspect < 1 ? 55 : 42;
+      viewAspect = aspect;
+      viewFov = aspect < 1 ? 55 : 46;
+      camera.fov = viewFov;
       camera.updateProjectionMatrix();
       if (!rig.hasInteracted && layout) {
-        const factor = aspect < 0.8 ? 1.35 : aspect < 1.1 ? 1.15 : 1;
-        rig.setRadius(fitRadius(layout) * factor);
+        rig.setRadius(fitDistance(layout, aspect, viewFov, rig.goalAzimuth, true));
       }
     },
     dispose: () => {
@@ -1068,7 +1149,7 @@ export default function Deck3D(props: Deck3DProps) {
     const container = containerRef.current;
     if (!container) return;
     const handle = mountScene(container, {
-      fov: 42,
+      fov: 46,
       background: 0x131311,
       onUnavailable: () => {
         if (!unavailableCalled.current) {

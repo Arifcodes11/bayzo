@@ -61,6 +61,7 @@ export class OrbitRig {
   private pinchDist = 0;
   private pinchRadius = 0;
   private lastInteractAt = -Infinity;
+  private hovering = false;
   private spherical = new THREE.Spherical();
   private offset = new THREE.Vector3();
 
@@ -77,6 +78,11 @@ export class OrbitRig {
   /** Current (damped) azimuth — useful for billboarding pins around Y. */
   get currentAzimuth(): number {
     return this.curAzimuth;
+  }
+
+  /** Goal azimuth (input target, before damping) — for framing maths. */
+  get goalAzimuth(): number {
+    return this.azimuth;
   }
 
   attach(canvas: HTMLCanvasElement): void {
@@ -122,7 +128,10 @@ export class OrbitRig {
 
   update(dt: number): void {
     const speed = this.opts.autoRotateSpeed ?? 0;
-    if (speed !== 0 && !this.opts.reducedMotion && this.pointers.size === 0) {
+    // Pause auto-rotate while the mouse hovers: the scene must not drift
+    // under the cursor while the user aims at a bay/pin, otherwise the
+    // hover highlight and the eventual tap land on different targets.
+    if (speed !== 0 && !this.opts.reducedMotion && this.pointers.size === 0 && !this.hovering) {
       const idleFor = performance.now() - this.lastInteractAt;
       const shouldRotate = this.opts.autoRotateUntilInteract
         ? !this.hasInteracted
@@ -162,7 +171,16 @@ export class OrbitRig {
     }
     const p = this.relPos(e);
     this.pointers.set(e.pointerId, p);
+    this.hovering = false;
     this.markInteract();
+    // Freeze damping drift the moment a press starts: without this the
+    // camera keeps easing toward its goal during the press, so the scene
+    // shifts between aim (pointerdown / last hover) and tap (pointerup)
+    // and a click near a bay boundary picks the neighbouring bay.
+    this.curAzimuth = this.azimuth;
+    this.curPolar = this.polar;
+    this.curRadius = this.radius;
+    this.applyCamera();
     if (this.pointers.size === 1) {
       this.downX = p.x;
       this.downY = p.y;
@@ -183,7 +201,10 @@ export class OrbitRig {
     const p = this.relPos(e);
     const prev = this.pointers.get(e.pointerId);
     if (!prev) {
-      if (e.pointerType === 'mouse' && e.buttons === 0) this.opts.onHover?.(p.x, p.y);
+      if (e.pointerType === 'mouse' && e.buttons === 0) {
+        this.hovering = true;
+        this.opts.onHover?.(p.x, p.y);
+      }
       return;
     }
     this.pointers.set(e.pointerId, p);
@@ -229,8 +250,10 @@ export class OrbitRig {
       this.moved < 7 &&
       performance.now() - this.downT < 600
     ) {
-      const p = this.relPos(e);
-      this.opts.onTap?.(p.x, p.y);
+      // Pick at the pointerdown (aim) point, not pointerup: within the
+      // tap movement threshold the up-point can already be across a bay
+      // boundary, which is not where the user aimed.
+      this.opts.onTap?.(this.downX, this.downY);
     }
   }
 
@@ -238,7 +261,10 @@ export class OrbitRig {
   private onPointerCancel = (e: PointerEvent): void => this.endPointer(e, false);
 
   private onPointerLeave = (e: PointerEvent): void => {
-    if (e.pointerType === 'mouse') this.opts.onHoverLeave?.();
+    if (e.pointerType === 'mouse') {
+      this.hovering = false;
+      this.opts.onHoverLeave?.();
+    }
   };
 
   private onWheel = (e: WheelEvent): void => {

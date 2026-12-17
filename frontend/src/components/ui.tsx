@@ -1,4 +1,4 @@
-import { Component } from 'react';
+import { Component, useEffect, useId, useRef } from 'react';
 import type { CSSProperties, ErrorInfo, ReactNode } from 'react';
 import { useCountUp, useInView } from '../hooks';
 
@@ -240,9 +240,12 @@ export function AreaArt({ area, seed = 0 }: { area: string; seed?: number }) {
   const car1 = carColors[Math.floor(rand() * carColors.length)];
   const car2 = carColors[Math.floor(rand() * carColors.length)];
 
+  // viewBox carries 20 units of sky headroom and the roof sign sits
+  // lower on the deck, so `slice` cropping in wide tiles (which eats
+  // ~34 units off the top at desktop width) never clips the P sign.
   return (
-    <svg viewBox="0 0 400 250" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <rect width="400" height="250" fill={sky} />
+    <svg viewBox="0 -20 400 270" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <rect y="-20" width="400" height="270" fill={sky} />
       <circle cx={sunX} cy={sunY} r="23" fill="#ffc700" />
       <circle cx={sunX} cy={sunY} r="32" fill="#ffc700" opacity="0.22" />
       <g fill="#ffffff" opacity="0.85">
@@ -310,10 +313,9 @@ export function AreaArt({ area, seed = 0 }: { area: string; seed?: number }) {
           />
         ))}
         <text x="227" y="148" textAnchor="middle" fontFamily="'Space Grotesk', sans-serif" fontWeight="700" fontSize="17" fill="#ffc700">P</text>
-        {/* roof sign */}
-        <rect x="178" y="26" width="44" height="36" rx="10" fill="#ffc700" stroke="#111111" strokeWidth="3" />
-        <text x="200" y="52" textAnchor="middle" fontFamily="'Space Grotesk', sans-serif" fontWeight="700" fontSize="22" fill="#111111">P</text>
-        <rect x="196" y="62" width="8" height="6" fill="#111111" />
+        {/* roof sign, seated on the deck's top edge (clear of slice crop) */}
+        <rect x="178" y="38" width="44" height="36" rx="10" fill="#ffc700" stroke="#111111" strokeWidth="3" />
+        <text x="200" y="64" textAnchor="middle" fontFamily="'Space Grotesk', sans-serif" fontWeight="700" fontSize="22" fill="#111111">P</text>
       </g>
 
       {/* trees */}
@@ -346,5 +348,130 @@ export function AreaArt({ area, seed = 0 }: { area: string; seed?: number }) {
         <circle cx="44" cy="25" r="4.6" fill="#111111" />
       </g>
     </svg>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Branded confirmation dialog (replaces the native confirm prompt,  */
+/* not surface reliably in embedded/automated browsers). Black card,  */
+/* Bay Yellow accent, blurred backdrop. Escape + backdrop dismiss,    */
+/* focus starts on the safe (cancel) action for destructive prompts,  */
+/* Tab is trapped inside, and focus returns to the opener on close.   */
+/* Reusable for any destructive action (booking cancel, admin, ...).  */
+/* ------------------------------------------------------------------ */
+export interface ConfirmDialogProps {
+  title: string;
+  message: string;
+  confirmLabel?: string;
+  cancelLabel?: string;
+  /** Destructive prompts autofocus Cancel; benign ones autofocus Confirm. */
+  danger?: boolean;
+  busy?: boolean;
+  onConfirm: () => void;
+  onCancel: () => void;
+}
+
+export function ConfirmDialog({
+  title,
+  message,
+  confirmLabel = 'Confirm',
+  cancelLabel = 'Cancel',
+  danger = false,
+  busy = false,
+  onConfirm,
+  onCancel,
+}: ConfirmDialogProps) {
+  const titleId = useId();
+  const messageId = useId();
+  const dialogRef = useRef<HTMLDivElement | null>(null);
+  const confirmRef = useRef<HTMLButtonElement | null>(null);
+  const cancelRef = useRef<HTMLButtonElement | null>(null);
+  // Keep the latest callbacks without re-running the focus effect.
+  const onCancelRef = useRef(onCancel);
+  onCancelRef.current = onCancel;
+  const busyRef = useRef(busy);
+  busyRef.current = busy;
+
+  useEffect(() => {
+    const previouslyFocused = document.activeElement instanceof HTMLElement
+      ? document.activeElement
+      : null;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    (danger ? cancelRef.current : confirmRef.current)?.focus();
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        if (!busyRef.current) onCancelRef.current();
+        return;
+      }
+      if (e.key !== 'Tab' || !dialogRef.current) return;
+      const focusables = Array.from(
+        dialogRef.current.querySelectorAll<HTMLElement>('button:not(:disabled)'),
+      );
+      if (focusables.length === 0) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+    document.addEventListener('keydown', onKeyDown, true);
+    return () => {
+      document.removeEventListener('keydown', onKeyDown, true);
+      document.body.style.overflow = prevOverflow;
+      previouslyFocused?.focus();
+    };
+    // Mount-only: focus management must not re-run on re-renders.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  return (
+    <div
+      className="modal-backdrop"
+      onMouseDown={(e) => {
+        if (e.target === e.currentTarget && !busy) onCancel();
+      }}
+    >
+      <div
+        ref={dialogRef}
+        className="modal-card"
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        aria-describedby={messageId}
+      >
+        <span className="modal-mark" aria-hidden="true">
+          <LogoMark size={40} />
+        </span>
+        <h2 id={titleId} className="modal-title">{title}</h2>
+        <p id={messageId} className="modal-message">{message}</p>
+        <div className="modal-actions">
+          <button
+            ref={cancelRef}
+            type="button"
+            className="btn btn-outline-dark modal-btn"
+            disabled={busy}
+            onClick={onCancel}
+          >
+            {cancelLabel}
+          </button>
+          <button
+            ref={confirmRef}
+            type="button"
+            className={`btn modal-btn ${danger ? 'btn-danger' : 'btn-yellow'}`}
+            disabled={busy}
+            onClick={onConfirm}
+          >
+            {busy ? 'Working…' : confirmLabel}
+          </button>
+        </div>
+      </div>
+    </div>
   );
 }

@@ -4,6 +4,7 @@ import { api, ApiError } from '../api';
 import { useApp } from '../context';
 import type { Booking } from '../types';
 import { formatDateTime, formatINR, statusClass } from '../utils';
+import { ConfirmDialog } from '../components/ui';
 
 const CANCELLABLE = ['CONFIRMED', 'ACTIVE', 'BOOKED'];
 const EXTENDABLE = ['CONFIRMED', 'ACTIVE', 'BOOKED', 'CHECKED_IN'];
@@ -32,6 +33,7 @@ export default function Bookings() {
   const [bookings, setBookings] = useState<Booking[] | null>(null);
   const [error, setError] = useState('');
   const [busyId, setBusyId] = useState<number | null>(null);
+  const [pendingCancel, setPendingCancel] = useState<Booking | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -61,7 +63,6 @@ export default function Bookings() {
   }
 
   const act = async (booking: Booking, action: 'cancel' | 'extend') => {
-    if (action === 'cancel' && !window.confirm(`Cancel booking ${booking.bookingCode} at ${booking.lotName}?`)) return;
     setBusyId(booking.id);
     try {
       if (action === 'cancel') {
@@ -152,7 +153,7 @@ export default function Bookings() {
                         </button>
                       )}
                       {CANCELLABLE.includes(b.status) && (
-                        <button type="button" className="btn btn-outline-dark" disabled={busyId === b.id} onClick={() => void act(b, 'cancel')}>
+                        <button type="button" className="btn btn-outline-dark" disabled={busyId === b.id} onClick={() => setPendingCancel(b)}>
                           Cancel
                         </button>
                       )}
@@ -163,6 +164,22 @@ export default function Bookings() {
             );
           })}
         </div>
+      )}
+
+      {pendingCancel && (
+        <ConfirmDialog
+          danger
+          title="Cancel this booking?"
+          message={`Booking ${pendingCancel.bookingCode} at ${pendingCancel.lotName} (bay ${pendingCancel.slotCode}) will be cancelled and the bay released for other drivers. This can't be undone.`}
+          confirmLabel="Yes, cancel booking"
+          cancelLabel="Keep my bay"
+          busy={busyId === pendingCancel.id}
+          onCancel={() => setPendingCancel(null)}
+          onConfirm={() => {
+            const booking = pendingCancel;
+            void act(booking, 'cancel').finally(() => setPendingCancel(null));
+          }}
+        />
       )}
     </div>
   );

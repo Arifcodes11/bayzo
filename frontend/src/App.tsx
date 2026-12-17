@@ -52,18 +52,33 @@ export default function App() {
   const [toasts, setToasts] = useState<Toast[]>([]);
   const [theme, setTheme] = useState<Theme>(() => initialTheme());
 
+  // Theme toggle. NOTE: the previous implementation performed DOM +
+  // localStorage side effects *inside* the setTheme updater function.
+  // React may invoke updater functions more than once, or during a
+  // render it later discards/replays — so `data-theme`/localStorage
+  // could end up flipped while the committed state was not (or vice
+  // versa). The next click then recomputed the same target theme and
+  // appeared to do nothing ("toggle stops responding after first use").
+  // Fix: compute the next theme from current state, keep the updater
+  // pure, and sync the DOM in an effect keyed on the committed theme,
+  // so state, `data-theme` and localStorage can never desync.
+  const themeAnimTimer = useRef<number | undefined>(undefined);
   const toggleTheme = useCallback(() => {
-    setTheme((prev) => {
-      const next: Theme = prev === 'dark' ? 'light' : 'dark';
-      const root = document.documentElement;
-      root.classList.add('theme-anim');
-      root.setAttribute('data-theme', next);
-      try { localStorage.setItem('parkpulse_theme', next); } catch { /* ignore */ }
-      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#111111');
-      window.setTimeout(() => root.classList.remove('theme-anim'), 420);
-      return next;
-    });
+    const root = document.documentElement;
+    root.classList.add('theme-anim');
+    window.clearTimeout(themeAnimTimer.current);
+    themeAnimTimer.current = window.setTimeout(() => root.classList.remove('theme-anim'), 420);
+    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
   }, []);
+
+  const themeMounted = useRef(false);
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#111111');
+    // Only persist an explicit toggle, not the OS-derived first paint.
+    if (!themeMounted.current) { themeMounted.current = true; return; }
+    try { localStorage.setItem('parkpulse_theme', theme); } catch { /* ignore */ }
+  }, [theme]);
   const toastId = useRef(0);
   const onlineRef = useRef(false);
 
@@ -218,6 +233,7 @@ export default function App() {
               type="button"
               className="theme-toggle"
               onClick={toggleTheme}
+              aria-pressed={theme === 'dark'}
               aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
               title={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
             >

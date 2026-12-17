@@ -33,6 +33,51 @@ export interface MountOptions {
 
 export const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 
+/**
+ * Exact orbit distance so every point projects inside `fill` of the
+ * half-viewport (|NDC| <= fill) for a camera at `polar`/`azimuth` looking
+ * at `target`. For a point p relative to the target, with camera direction
+ * d (target -> camera), right r and up u, its depth at orbit distance D is
+ * D - p·d and NDCx = (p·r) / (depth * tan(hfov/2)); solving |NDCx| <= fill
+ * (and the same for y) gives D >= p·d + |p·r| / (fill * tan(hfov/2)).
+ * Taking the max over all points is the tightest distance that frames them
+ * all — unlike a bounding-sphere fit it accounts for aspect and FOV, so a
+ * wide deck in a wide canvas is not pushed needlessly far away.
+ */
+export function orbitFitDistance(
+  points: THREE.Vector3[],
+  target: THREE.Vector3,
+  polar: number,
+  azimuth: number,
+  fovDeg: number,
+  aspect: number,
+  fill: number,
+): number {
+  const sinPolar = Math.sin(polar);
+  const dir = new THREE.Vector3(
+    sinPolar * Math.sin(azimuth),
+    Math.cos(polar),
+    sinPolar * Math.cos(azimuth),
+  );
+  // Camera right = normalize(cross(-dir, worldUp)); up = cross(right, -dir).
+  const right = new THREE.Vector3(dir.z, 0, -dir.x).normalize();
+  const up = new THREE.Vector3().crossVectors(right, dir).negate();
+  const tanV = Math.tan(THREE.MathUtils.degToRad(fovDeg / 2));
+  const tanH = tanV * Math.max(0.2, aspect);
+  const rel = new THREE.Vector3();
+  let best = 0;
+  for (const point of points) {
+    rel.copy(point).sub(target);
+    const along = rel.dot(dir);
+    best = Math.max(
+      best,
+      along + Math.abs(rel.dot(right)) / (fill * tanH),
+      along + Math.abs(rel.dot(up)) / (fill * tanV),
+    );
+  }
+  return best;
+}
+
 /** Deterministic RNG so the diorama/deck look identical on every load. */
 export function mulberry32(seed: number): () => number {
   let a = seed >>> 0;

@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import * as THREE from 'three';
 import type { Lot } from '../types';
-import { clamp, mountScene, mulberry32, type HostEnv, type HostScene } from './host';
-import { CanvasLabel, drawPill, LABEL_FONT, makeCanvasTexture } from './labels';
+import { clamp, mountScene, mulberry32, orbitFitDistance, type HostEnv, type HostScene } from './host';
+import { CanvasLabel, drawPill, LABEL_FONT, makeCanvasTexture, placeTooltip } from './labels';
 import { OrbitRig } from './orbit';
 
 export interface CityMap3DProps {
@@ -16,7 +16,7 @@ const GREEN = '#2FD16B';
 const CORAL = '#E4572E';
 
 /** Approximate relative positions (x = east, z = south) by area name. */
-const AREA_SPOTS: { keys: string[]; x: number; z: number }[] = [
+const RAW_AREA_SPOTS: { keys: string[]; x: number; z: number }[] = [
   { keys: ['mg road', 'mg'], x: 0, z: 0 },
   { keys: ['indiranagar'], x: 13, z: -3 },
   { keys: ['koramangala'], x: 3, z: 11 },
@@ -24,7 +24,7 @@ const AREA_SPOTS: { keys: string[]; x: number; z: number }[] = [
   { keys: ['whitefield'], x: 24, z: -7 },
   { keys: ['electronic'], x: 5, z: 24 },
 ];
-const FALLBACK_SPOTS = [
+const RAW_FALLBACK_SPOTS = [
   { x: -13, z: -6 },
   { x: -14, z: 8 },
   { x: -7, z: 19 },
@@ -35,7 +35,7 @@ const FALLBACK_SPOTS = [
   { x: -18, z: -14 },
 ];
 /** Arterial roads joining the areas (also kept clear of buildings). */
-const MAIN_ROADS: [number, number, number, number][] = [
+const RAW_MAIN_ROADS: [number, number, number, number][] = [
   [0, 0, 13, -3],
   [13, -3, 24, -7],
   [0, 0, 3, 11],
@@ -43,6 +43,75 @@ const MAIN_ROADS: [number, number, number, number][] = [
   [3, 11, 5, 24],
   [13, -3, 11, 12],
 ];
+
+// Marker spread is pulled 12% toward the city centre and the camera fit
+// (below) is computed from the label bounds, so all six area labels stay
+// inside the canvas through the full auto-rotate cycle. At the old fixed
+// radius 44 the Whitefield / Electronic City labels (the widest-spread
+// markers, 10.5 units wide) clipped at both edges.
+const CITY_CENTRE = { x: 9, z: 7 };
+const SPREAD = 0.88;
+const pull = (x: number, z: number) => ({
+  x: CITY_CENTRE.x + (x - CITY_CENTRE.x) * SPREAD,
+  z: CITY_CENTRE.z + (z - CITY_CENTRE.z) * SPREAD,
+});
+const AREA_SPOTS = RAW_AREA_SPOTS.map((s) => ({ keys: s.keys, ...pull(s.x, s.z) }));
+const FALLBACK_SPOTS = RAW_FALLBACK_SPOTS.map((s) => pull(s.x, s.z));
+const MAIN_ROADS: [number, number, number, number][] = RAW_MAIN_ROADS.map(([x1, z1, x2, z2]) => {
+  const a = pull(x1, z1);
+  const b = pull(x2, z2);
+  return [a.x, a.z, b.x, b.z];
+});
+
+const CITY_POLAR = 0.96;
+const CITY_TARGET = new THREE.Vector3(CITY_CENTRE.x, 1.2, CITY_CENTRE.z);
+const LABEL_W = 9.8;
+const LABEL_H = (LABEL_W * 190) / 560;
+const LABEL_Y = 7.5;
+
+/**
+ * Camera distance that keeps every area label readable at every azimuth:
+ * worst-case over a full auto-rotate sweep of the exact projection fit
+ * for label anchor points expanded by 55% of the label half-extents.
+ * The remaining 45% is absorbed by the per-frame edge clamp that shifts
+ * a label inward when it would cross the canvas edge (see update), so
+ * labels never clip but the city is not pushed needlessly far away.
+ */
+function fitCityDistance(
+  anchors: { x: number; z: number }[],
+  aspect: number,
+  fov: number,
+): number {
+  const spots = anchors.length > 0 ? anchors : AREA_SPOTS;
+  let best = 0;
+  for (let i = 0; i < 48; i++) {
+    const azimuth = (i / 48) * Math.PI * 2;
+    const sinPolar = Math.sin(CITY_POLAR);
+    const dir = new THREE.Vector3(
+      sinPolar * Math.sin(azimuth),
+      Math.cos(CITY_POLAR),
+      sinPolar * Math.cos(azimuth),
+    );
+    const right = new THREE.Vector3(dir.z, 0, -dir.x).normalize();
+    const up = new THREE.Vector3().crossVectors(right, dir).negate();
+    const points: THREE.Vector3[] = [];
+    for (const spot of spots) {
+      const anchor = new THREE.Vector3(spot.x, LABEL_Y, spot.z);
+      for (const sx of [-1, 1]) {
+        for (const sy of [-1, 1]) {
+          points.push(
+            anchor
+              .clone()
+              .addScaledVector(right, (sx * LABEL_W * 0.55) / 2)
+              .addScaledVector(up, (sy * LABEL_H * 0.55) / 2),
+          );
+        }
+      }
+    }
+    best = Math.max(best, orbitFitDistance(points, CITY_TARGET, CITY_POLAR, azimuth, fov, aspect, 0.95));
+  }
+  return clamp(best, 30, 110);
+}
 
 function spotForLot(lot: Lot): { x: number; z: number } | null {
   const haystack = `${lot.area} ${lot.name}`.toLowerCase();
@@ -126,6 +195,8 @@ const tooltipStyle: CSSProperties = {
   fontSize: 12.5,
   lineHeight: 1.35,
   whiteSpace: 'pre-line',
+  overflowWrap: 'break-word',
+  maxWidth: 240,
   opacity: 0,
   transition: 'opacity 120ms ease',
   boxShadow: '0 8px 24px rgba(0,0,0,0.45)',
@@ -523,6 +594,9 @@ function buildCity(
   let hitList: THREE.Object3D[] = [];
   let markerKey = '';
   let hoveredId: number | null = null;
+  let viewAspect = 1.08;
+  let viewFov = 46;
+  let rigRef: OrbitRig | null = null;
 
   const setPinColour = (marker: Marker, free: number) => {
     if (free > 0) {
@@ -548,7 +622,9 @@ function buildCity(
   };
 
   const sync = (lots: Lot[]) => {
-    const key = lots.map((l) => l.id).join(',');
+    // Id + area + order: a reorder/relabel at the same id set must rebuild
+    // positions and labels, not leave a label over another lot's pin.
+    const key = lots.map((l) => `${l.id}:${l.area}`).join(',');
     if (key !== markerKey) {
       markerKey = key;
       removeMarkers();
@@ -610,9 +686,8 @@ function buildCity(
         pin.position.y = 4.5;
         group.add(pin);
 
-        const label = new CanvasLabel(560, 190, 10.5);
-        label.sprite.position.y = 8.2;
-        label.sprite.userData.lotId = lot.id;
+        const label = new CanvasLabel(560, 190, LABEL_W);
+        label.sprite.position.y = LABEL_Y;
         group.add(label.sprite);
         drawLotLabel(label, lot);
 
@@ -622,7 +697,10 @@ function buildCity(
         group.add(hit);
         platform.userData.lotId = lot.id;
         top.userData.lotId = lot.id;
-        hitList.push(hit, platform, top, label.sprite);
+        // Hit cylinder + platform only: label sprites are decorations and
+        // must not intercept the ray (their edge-clamp shift would also
+        // move the clickable area away from the pin).
+        hitList.push(hit, platform, top);
 
         const marker: Marker = {
           lotId: lot.id,
@@ -642,6 +720,13 @@ function buildCity(
         markers.set(lot.id, marker);
         scene.add(group);
       });
+      if (rigRef && !rigRef.hasInteracted) {
+        const anchors = [...markers.values()].map((m) => ({
+          x: m.group.position.x,
+          z: m.group.position.z,
+        }));
+        rigRef.setRadius(fitCityDistance(anchors, viewAspect, viewFov));
+      }
       return;
     }
     // Same decks: refresh labels / pin colour in place, no scene rebuild.
@@ -664,8 +749,10 @@ function buildCity(
   raycaster.camera = camera;
   const ndc = new THREE.Vector2();
   const pick = (x: number, y: number): number | null => {
-    const w = canvas.clientWidth || 1;
-    const h = canvas.clientHeight || 1;
+    // Same rect the orbit rig measured x/y against (see Deck3D pick).
+    const rect = canvas.getBoundingClientRect();
+    const w = rect.width || 1;
+    const h = rect.height || 1;
     ndc.set((x / w) * 2 - 1, -(y / h) * 2 + 1);
     raycaster.setFromCamera(ndc, camera);
     const hits = raycaster.intersectObjects(hitList, false);
@@ -682,20 +769,25 @@ function buildCity(
     if (!el) return;
     const freeText = lot.availableSlots > 0 ? `${lot.availableSlots} free` : 'Full';
     el.textContent = `${lot.name}\n${freeText} · ₹${Math.round(lot.pricePerHour)}/hr`;
-    const w = canvas.clientWidth || 320;
-    el.style.left = `${clamp(x, 76, Math.max(76, w - 76))}px`;
-    el.style.top = `${Math.max(56, y)}px`;
-    el.style.transform = 'translate(-50%, -130%)';
-    el.style.opacity = '1';
+    const rect = canvas.getBoundingClientRect();
+    // Offset from the cursor and clamped by measured size, so long lot
+    // names wrap inside the canvas instead of truncating at the edge or
+    // covering the area label being hovered.
+    placeTooltip(el, x, y, rect.width || 320, rect.height || 240);
   };
 
+  const initialAnchors = [...markers.values()].map((m) => ({
+    x: m.group.position.x,
+    z: m.group.position.z,
+  }));
+  const initialFit = fitCityDistance(initialAnchors, viewAspect, viewFov);
   const rig = new OrbitRig(camera, {
-    target: new THREE.Vector3(9, 0, 8),
-    radius: 44,
-    minRadius: 28,
-    maxRadius: 80,
+    target: CITY_TARGET.clone(),
+    radius: initialFit,
+    minRadius: 26,
+    maxRadius: Math.max(84, initialFit * 1.45),
     azimuth: 0.32,
-    polar: 0.96,
+    polar: CITY_POLAR,
     minPolar: 0.5,
     maxPolar: 1.22,
     autoRotateSpeed: 0.05,
@@ -719,10 +811,41 @@ function buildCity(
     },
   });
   rig.attach(canvas);
+  rigRef = rig;
+
+  const labelWorld = new THREE.Vector3();
+  const labelEdge = new THREE.Vector3();
+  const camRight = new THREE.Vector3();
 
   return {
     update: (dt, elapsed) => {
       rig.update(dt);
+      // Edge clamp: shift any label sprite inward (via its anchor) just
+      // enough to stay inside the canvas, instead of clipping at the
+      // edge during auto-rotate or after a user zoom. The fitted radius
+      // keeps this shift small; the anchor cap stops labels detaching
+      // from their pin when zoomed far in.
+      camera.updateMatrixWorld();
+      camRight.setFromMatrixColumn(camera.matrixWorld, 0);
+      for (const marker of markers.values()) {
+        labelWorld.set(marker.group.position.x, LABEL_Y, marker.group.position.z);
+        labelEdge.copy(labelWorld).addScaledVector(camRight, LABEL_W / 2);
+        const centre = labelWorld.clone().project(camera);
+        const edge = labelEdge.project(camera);
+        const halfW = Math.abs(edge.x - centre.x);
+        const halfH = halfW * (LABEL_H / LABEL_W) * (canvas.clientWidth / Math.max(1, canvas.clientHeight));
+        let centerX = 0.5;
+        let centerY = 0.5;
+        if (halfW > 0.001) {
+          const excessX = Math.abs(centre.x) + halfW - 0.97;
+          if (excessX > 0) centerX = 0.5 + (Math.sign(centre.x) * excessX) / (2 * halfW);
+        }
+        if (halfH > 0.001) {
+          const excessY = Math.abs(centre.y) + halfH - 0.97;
+          if (excessY > 0) centerY = 0.5 + (Math.sign(centre.y) * excessY) / (2 * halfH);
+        }
+        marker.label.sprite.center.set(clamp(centerX, 0.08, 0.92), clamp(centerY, 0.08, 0.92));
+      }
       for (const marker of markers.values()) {
         const target = marker.lotId === hoveredId ? 1 : 0;
         marker.hoverT += (target - marker.hoverT) * Math.min(1, dt * 10);
@@ -744,10 +867,18 @@ function buildCity(
     },
     resize: (width, height) => {
       const aspect = width / Math.max(1, height);
-      camera.fov = aspect < 1 ? 55 : 42;
+      viewAspect = aspect;
+      viewFov = aspect < 1 ? 55 : 46;
+      camera.fov = viewFov;
       camera.updateProjectionMatrix();
       if (!rig.hasInteracted) {
-        rig.setRadius(aspect < 0.75 ? 64 : aspect < 1.1 ? 54 : 44);
+        const anchors = [...markers.values()].map((m) => ({
+          x: m.group.position.x,
+          z: m.group.position.z,
+        }));
+        const fit = fitCityDistance(anchors, aspect, viewFov);
+        rig.setRadiusLimits(26, Math.max(84, fit * 1.45));
+        rig.setRadius(fit);
       }
     },
     dispose: () => {
@@ -773,7 +904,7 @@ export default function CityMap3D(props: CityMap3DProps) {
     const container = containerRef.current;
     if (!container) return;
     const handle = mountScene(container, {
-      fov: 42,
+      fov: 46,
       background: 0x111110,
       onUnavailable: () => {
         if (!unavailableCalled.current) {
