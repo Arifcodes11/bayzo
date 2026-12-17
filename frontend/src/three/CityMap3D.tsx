@@ -44,13 +44,13 @@ const RAW_MAIN_ROADS: [number, number, number, number][] = [
   [13, -3, 11, 12],
 ];
 
-// Marker spread is pulled 12% toward the city centre and the camera fit
-// (below) is computed from the label bounds, so all six area labels stay
-// inside the canvas through the full auto-rotate cycle. At the old fixed
-// radius 44 the Whitefield / Electronic City labels (the widest-spread
-// markers, 10.5 units wide) clipped at both edges.
+// Marker anchors are exaggerated x1.35 away from the city centre so the
+// central decks (MG Road / Koramangala / HSR / Indiranagar) de-cluster and
+// their labels stop overlapping. The camera fit (below) is computed from
+// the label bounds, so all six labels stay inside the canvas through the
+// full auto-rotate cycle.
 const CITY_CENTRE = { x: 9, z: 7 };
-const SPREAD = 0.88;
+const SPREAD = 1.35;
 const pull = (x: number, z: number) => ({
   x: CITY_CENTRE.x + (x - CITY_CENTRE.x) * SPREAD,
   z: CITY_CENTRE.z + (z - CITY_CENTRE.z) * SPREAD,
@@ -65,9 +65,12 @@ const MAIN_ROADS: [number, number, number, number][] = RAW_MAIN_ROADS.map(([x1, 
 
 const CITY_POLAR = 1.0;
 const CITY_TARGET = new THREE.Vector3(CITY_CENTRE.x, 1.2, CITY_CENTRE.z);
-const LABEL_W = 8.4;
+const LABEL_W = 6.2;
 const LABEL_H = (LABEL_W * 190) / 560;
-const LABEL_Y = 7.1;
+const LABEL_Y = 8.1;
+/** Reference camera distance for fixed-screen-size label scaling. */
+const LABEL_REF_DIST = 58;
+const BADGE_W = 1.55;
 
 /**
  * Camera distance that keeps every area label readable at every azimuth:
@@ -102,8 +105,8 @@ function fitCityDistance(
           points.push(
             anchor
               .clone()
-              .addScaledVector(right, (sx * LABEL_W * 0.55) / 2)
-              .addScaledVector(up, (sy * LABEL_H * 0.55) / 2),
+              .addScaledVector(right, (sx * LABEL_W * 0.8) / 2)
+              .addScaledVector(up, (sy * LABEL_H * 0.8) / 2),
           );
         }
       }
@@ -165,22 +168,6 @@ const wrapperStyle: CSSProperties = {
   background: '#141412',
   fontFamily: 'inherit',
 };
-const chipStyle: CSSProperties = {
-  position: 'absolute',
-  left: 12,
-  bottom: 12,
-  zIndex: 3,
-  pointerEvents: 'none',
-  background: 'rgba(17,17,17,0.82)',
-  color: '#F4F3EE',
-  border: '1px solid rgba(255,199,0,0.35)',
-  borderRadius: 999,
-  padding: '6px 12px',
-  fontSize: 12,
-  letterSpacing: '0.02em',
-  backdropFilter: 'blur(6px)',
-  whiteSpace: 'nowrap',
-};
 const tooltipStyle: CSSProperties = {
   position: 'absolute',
   left: 0,
@@ -231,6 +218,8 @@ interface Marker {
   badge: CanvasLabel;
   phase: number;
   hoverT: number;
+  labelW: number;
+  distScale: number;
   free: number;
   area: string;
 }
@@ -255,9 +244,9 @@ interface Palette {
 const PALETTES: Record<CityTheme, Palette> = {
   light: {
     skyTop: '#fdf6df', skyBottom: '#e7efe0', fog: 0xe9efe0,
-    ground: '#e9e5d6', groundSpeckA: 'rgba(90,80,50,0.05)', groundSpeckB: 'rgba(255,255,255,0.35)',
+    ground: '#e9e5d6', groundSpeckA: 'rgba(90,80,50,0.09)', groundSpeckB: 'rgba(255,255,255,0.35)',
     slab: 0xd8d2bf, park: 0xa9cf92, parkAlt: 0x93c47d, river: 0x9fd3e8,
-    gridRoad: 0xd4cfbc, road: 0xb7b3a4, dash: 0xffffff, dashOpacity: 0.95,
+    gridRoad: 0xb3ab94, road: 0x8a8676, dash: 0xffffff, dashOpacity: 1,
     facade: '#f3ecdc', facadeShade: 'rgba(120,100,60,0.16)', windowLit: false,
     roofs: [0xc96f4a, 0xb85c43, 0x8a9a7b, 0xd9a441, 0x7d8fa3, 0xa4715c],
     buildings: ['#f6ead2', '#f2d8b8', '#e8dfc8', '#dfe6cf', '#f0cdb4', '#dde5ec', '#efe3d0', '#e6d3c3'],
@@ -356,6 +345,10 @@ function buildCity(
       ctx.fillStyle = rand() > 0.5 ? pal.groundSpeckA : pal.groundSpeckB;
       ctx.fillRect(rand() * w, rand() * h, 2, 2);
     }
+    // Subtle street-grid lines (tile repeats ~6.4 world units).
+    ctx.strokeStyle = pal.groundSpeckA;
+    ctx.lineWidth = 3;
+    ctx.strokeRect(0, 0, w, h);
   });
   groundTexture.repeat.set(28, 24);
   const ground = new THREE.Mesh(
@@ -424,7 +417,7 @@ function buildCity(
   const gridMat = new THREE.MeshBasicMaterial({
     color: pal.gridRoad,
     transparent: true,
-    opacity: 0.85,
+    opacity: 0.9,
   });
   const gridTransforms: { x: number; z: number; len: number; vertical: boolean }[] = [];
   for (let x = -28; x <= 42; x += 7) gridTransforms.push({ x, z: 7, len: 63, vertical: true });
@@ -438,7 +431,7 @@ function buildCity(
       m.compose(
         new THREE.Vector3(t.x, 0.015, t.z),
         t.vertical ? qFlat : q,
-        new THREE.Vector3(t.len, 0.16, 1),
+        new THREE.Vector3(t.len, 0.38, 1),
       );
       grid.setMatrixAt(i, m);
     });
@@ -610,7 +603,7 @@ function buildCity(
 
   // --- Trees ----------------------------------------------------------------
   const treeSpots: { x: number; z: number; s: number; round: boolean }[] = [];
-  for (let i = 0; i < 260 && treeSpots.length < 90; i++) {
+  for (let i = 0; i < 420 && treeSpots.length < 150; i++) {
     const x = -30 + rand() * 72;
     const z = -23 + rand() * 62;
     if (reserved.some((s) => Math.hypot(x - s.x, z - s.z) < 4.6)) continue;
@@ -860,10 +853,14 @@ function buildCity(
           emissive: 0x7a5c00,
           emissiveIntensity: 0.55,
           roughness: 0.35,
+          // Pins always read in front of labels and buildings.
+          depthTest: false,
+          depthWrite: false,
         });
         const pin = new THREE.Group();
         const pinMesh = new THREE.Mesh(pinGeo, pinMat);
-        pinMesh.scale.setScalar(1.3);
+        pinMesh.scale.setScalar(1.55);
+        pinMesh.renderOrder = 20;
         pinMesh.castShadow = true;
         pin.add(pinMesh);
         pin.position.y = 4.5;
@@ -871,10 +868,12 @@ function buildCity(
 
         const label = new CanvasLabel(560, 190, LABEL_W);
         label.sprite.position.y = LABEL_Y;
+        label.sprite.renderOrder = 10;
         group.add(label.sprite);
         drawLotLabel(label, lot, pal);
-        const badge = new CanvasLabel(160, 160, 1.35);
-        badge.sprite.position.y = 5.12;
+        const badge = new CanvasLabel(160, 160, BADGE_W);
+        badge.sprite.position.y = 5.24;
+        badge.sprite.renderOrder = 21;
         group.add(badge.sprite);
         drawCountBadge(badge, lot.availableSlots);
 
@@ -901,6 +900,8 @@ function buildCity(
           badge,
           phase: idx * 1.37,
           hoverT: 0,
+          labelW: LABEL_W,
+          distScale: 1,
           free: lot.availableSlots,
           area: lot.area,
         };
@@ -1018,11 +1019,22 @@ function buildCity(
       camRight.setFromMatrixColumn(camera.matrixWorld, 0);
       for (const marker of markers.values()) {
         labelWorld.set(marker.group.position.x, LABEL_Y, marker.group.position.z);
-        labelEdge.copy(labelWorld).addScaledVector(camRight, LABEL_W / 2);
+        // Fixed-screen-size feel: world size grows with camera distance,
+        // capped so foreground labels never balloon and background
+        // labels stay readable.
+        const dist = camera.position.distanceTo(labelWorld);
+        marker.distScale = clamp(dist / LABEL_REF_DIST, 0.62, 1.08);
+        marker.labelW = LABEL_W * marker.distScale;
+        marker.label.sprite.scale.set(
+          marker.labelW,
+          (marker.labelW * 190) / 560,
+          1,
+        );
+        labelEdge.copy(labelWorld).addScaledVector(camRight, marker.labelW / 2);
         const centre = labelWorld.clone().project(camera);
         const edge = labelEdge.project(camera);
         const halfW = Math.abs(edge.x - centre.x);
-        const halfH = halfW * (LABEL_H / LABEL_W) * (canvas.clientWidth / Math.max(1, canvas.clientHeight));
+        const halfH = halfW * (190 / 560) * (canvas.clientWidth / Math.max(1, canvas.clientHeight));
         let centerX = 0.5;
         let centerY = 0.5;
         if (halfW > 0.001) {
@@ -1039,17 +1051,17 @@ function buildCity(
         const target = marker.lotId === hoveredId ? 1 : 0;
         marker.hoverT += (target - marker.hoverT) * Math.min(1, dt * 10);
         marker.pin.scale.setScalar(1 + marker.hoverT * 0.16);
-        marker.badge.sprite.scale.setScalar(1.35 * (1 + marker.hoverT * 0.18));
+        marker.badge.sprite.scale.setScalar(BADGE_W * clamp(marker.distScale, 0.72, 1.05) * (1 + marker.hoverT * 0.18));
         marker.pin.rotation.y = rig.currentAzimuth;
         if (reducedMotion) {
           marker.pin.position.y = 4.5 + marker.hoverT * 0.45;
-          marker.badge.sprite.position.y = 5.12 + marker.hoverT * 0.45;
+          marker.badge.sprite.position.y = 5.24 + marker.hoverT * 0.45;
           marker.ringMat.opacity = 0.35 + marker.hoverT * 0.3;
           marker.ring.scale.setScalar(1);
           marker.beamMat.opacity = 0.13;
         } else {
           marker.pin.position.y = 4.5 + Math.sin(elapsed * 1.7 + marker.phase) * 0.28 + marker.hoverT * 0.45;
-          marker.badge.sprite.position.y = 5.12 + Math.sin(elapsed * 1.7 + marker.phase) * 0.28 + marker.hoverT * 0.45;
+          marker.badge.sprite.position.y = 5.24 + Math.sin(elapsed * 1.7 + marker.phase) * 0.28 + marker.hoverT * 0.45;
           const pulse = (elapsed * 0.45 + marker.phase * 0.23) % 1;
           marker.ring.scale.setScalar(1 + pulse * 0.45);
           marker.ringMat.opacity = (1 - pulse) * 0.55 + marker.hoverT * 0.25;
@@ -1145,21 +1157,13 @@ export default function CityMap3D(props: CityMap3DProps) {
     syncRef.current?.(props.lots);
   }, [props.lots]);
 
-  const pal = PALETTES[theme];
   return (
     <div
       ref={containerRef}
       style={{ ...wrapperStyle, background: theme === 'dark' ? '#141412' : '#e9efe0' }}
       aria-label="3D map of Bayzo parking decks"
     >
-      {!failed && (
-        <>
-          <div style={{ ...chipStyle, background: pal.chipBg, color: pal.chipText }}>
-            Drag to explore · Select a deck
-          </div>
-          <div ref={tooltipRef} style={tooltipStyle} />
-        </>
-      )}
+      {!failed && <div ref={tooltipRef} style={tooltipStyle} />}
     </div>
   );
 }

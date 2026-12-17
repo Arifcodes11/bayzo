@@ -135,7 +135,8 @@ export default function Home({ lots, isLive }: { lots: Lot[]; isLive: boolean })
                 {isLive ? 'Live availability across Bengaluru' : 'Preview availability across Bengaluru'}
               </span>
               <h1>
-                Find it. Book it. <span className="hm-accent">Park it.</span>
+                <span className="hm-h1-seg">Find it. Book it.</span>{' '}
+                <span className="hm-accent hm-h1-seg">Park it.</span>
               </h1>
               <p className="hm-lede">
                 Reserve a bay at a parking deck before you leave home. See open
@@ -225,7 +226,7 @@ export default function Home({ lots, isLive }: { lots: Lot[]; isLive: boolean })
                 type="search"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Forum, Metro, Sony Signal…"
+                placeholder="Forum, Metro…"
                 aria-label="Search parking by landmark or deck name"
               />
             </div>

@@ -2269,3 +2269,105 @@ footer { padding: 3.2rem 0 6.5rem; }
   .hm .real-map, .hm-map-suspense { height: 340px; }
   .hm-hero h1 { max-width: none; }
 }
+
+/* ===== Home iteration 3 (2026-12-17): TRUE full width =====
+   Content spans the viewport with only side padding — no narrow column
+   at 1920px. A 1760px cap only kicks in on ultra-wide screens. */
+:root { --hm-pad: clamp(20px, 3vw, 56px); }
+.hm .wrap, header .wrap, footer .wrap {
+  width: 100%; max-width: 1760px;
+  padding-inline: var(--hm-pad); margin-inline: auto;
+  box-sizing: border-box;
+}
+.hm-full {
+  width: 100%; box-sizing: border-box;
+  padding-inline: max(var(--hm-pad), calc((100% - 1760px) / 2 + 56px));
+}
+
+/* hero fills the width; H1 on one line at desktop, highlight hugs text */
+.hm-hero-grid { grid-template-columns: .95fr 1.05fr; gap: clamp(2rem, 3.5vw, 4.5rem); }
+.hm-hero h1 {
+  font-size: clamp(2.35rem, 2.85vw, 3.45rem);
+  max-width: none; line-height: 1.06;
+}
+.hm-h1-seg { white-space: nowrap; }
+@media (min-width: 1240px) { .hm-hero h1 { white-space: nowrap; } }
+.hm-lede { max-width: 560px; }
+.hm-map-frame { height: clamp(440px, 34vw, 560px); }
+
+/* search: balanced fields, short placeholder fits, time icon by the text */
+.hm-search { grid-template-columns: 1fr 1.2fr .55fr auto; }
+.hm-field-time input[type='time'] { width: 8.2rem; max-width: 100%; }
+
+/* areas six across until tablet; decks 3 across, 4 on very wide */
+.hm-area-grid { grid-template-columns: repeat(6, 1fr); }
+.hm-lot-grid { grid-template-columns: repeat(3, 1fr); }
+@media (min-width: 1700px) {
+  .hm-lot-grid { grid-template-columns: repeat(4, 1fr); }
+  .hm-lot-art { height: 185px; }
+}
+@media (max-width: 1100px) {
+  .hm-area-grid { grid-template-columns: repeat(3, 1fr); }
+  .hm-area-art { height: 148px; }
+  .hm-area-meta { flex-direction: row; align-items: center; }
+  .hm-lot-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* deck cards: uniform content on every card, yellow border ONLY on AI
+   picks (thin), no heavy ring. Chips one fixed row + fixed note line so
+   AI and non-AI cards are identical in structure and height. */
+.hm-lot-card { border: 1px solid var(--line); box-shadow: var(--shadow-sm); }
+.hm-lot-card.is-ai-pick {
+  border-color: rgba(255,199,0,.65);
+  box-shadow: var(--shadow-sm);
+}
+.hm-tags {
+  flex-wrap: nowrap; overflow: hidden;
+  height: 1.9rem; min-height: 1.9rem; align-items: flex-start;
+}
+.hm-tags .tag { flex: none; }
+.hm-ai-note { height: 1.45em; min-height: 1.45em; }
+
+/* live map full width; dark attribution readable translucent */
+.hm .real-map, .hm-map-suspense { width: 100%; }
+[data-theme='dark'] .leaflet-control-attribution {
+  background: rgba(10,10,10,.72); color: #cfccc0;
+  padding: 2px 8px; border-radius: 8px 0 0 0;
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+}
+[data-theme='dark'] .leaflet-control-attribution a { color: var(--yellow); }
+
+/* how cards: tighter, no empty bottom */
+.hm-step { padding: 1.15rem 1.3rem; }
+.hm-step-num { margin-bottom: .65rem; }
+.hm-features { margin-top: 1.1rem; padding-top: 1.5rem; }
+
+/* footer install: same weight as sibling links */
+.footer-install { font-weight: 400 !important; }
+.footer-col .footer-install { font-size: .92rem; }
+
+@media (max-width: 820px) {
+  .hm-lot-grid { grid-template-columns: repeat(2, 1fr); }
+  .hm-area-grid { grid-template-columns: repeat(2, 1fr); }
+  .hm-map-frame { height: 400px; }
+}
+@media (max-width: 560px) {
+  :root { --hm-pad: 18px; }
+  .hm-lot-grid, .hm-area-grid { grid-template-columns: 1fr; }
+  .hm-hero h1 { font-size: 2.3rem; white-space: normal; }
+  .hm-h1-seg { white-space: normal; }
+  .hm-map-frame { height: 330px; }
+  .hm-field-time input[type='time'] { width: 100%; }
+}
+
+/* iteration 3 responsive re-assert (base rules above must not win on small screens) */
+@media (max-width: 1080px) {
+  .hm-hero-grid { grid-template-columns: 1fr; gap: 2rem; }
+  .hm-search { grid-template-columns: 1fr 1fr; }
+  .hm-map-frame { height: 440px; }
+}
+@media (max-width: 820px) { .hm-map-frame { height: 400px; } }
+@media (max-width: 560px) {
+  .hm-search { grid-template-columns: 1fr; }
+  .hm-map-frame { height: 330px; }
+}
