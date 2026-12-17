@@ -78,8 +78,8 @@ export function CarIcon({ color = '#d95f4b' }: { color?: string }) {
     <svg width="34" height="22" viewBox="0 0 34 22" aria-hidden="true">
       <path d="M4 16 L7 8 Q8 5.5 11 5 L23 5 Q26 5.5 27 8 L30 16" fill="none" stroke={color} strokeWidth="2" strokeLinejoin="round" />
       <rect x="2.5" y="14.5" width="29" height="4.5" rx="2" fill={color} opacity="0.9" />
-      <circle cx="9" cy="19.5" r="2.4" fill="#ffffff" stroke={color} strokeWidth="1.6" />
-      <circle cx="25" cy="19.5" r="2.4" fill="#ffffff" stroke={color} strokeWidth="1.6" />
+      <circle cx="9" cy="19.5" r="2.4" fill="none" stroke={color} strokeWidth="1.6" />
+      <circle cx="25" cy="19.5" r="2.4" fill="none" stroke={color} strokeWidth="1.6" />
       <rect x="12" y="7.5" width="10" height="5" rx="1" fill={color} opacity="0.3" />
     </svg>
   );
@@ -105,16 +105,16 @@ export function BoltIcon({ color = '#d97706' }: { color?: string }) {
 
 export function PinIcon() {
   return (
-    <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#0a7c66" strokeWidth="2" style={{ flex: 'none', marginTop: 3 }}>
+    <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" style={{ flex: 'none', marginTop: 3, color: 'var(--accent)' }}>
       <path d="M12 21s-7-5.6-7-11a7 7 0 1 1 14 0c0 5.4-7 11-7 11z" />
-      <circle cx="12" cy="10" r="2.6" fill="#0a7c66" stroke="none" />
+      <circle cx="12" cy="10" r="2.6" fill="currentColor" stroke="none" />
     </svg>
   );
 }
 
 export function ClockIcon() {
   return (
-    <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#86868b" strokeWidth="2" strokeLinecap="round">
+    <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" style={{ color: 'var(--slate)' }}>
       <circle cx="12" cy="12" r="9" />
       <path d="M12 7v5l3.5 2" />
     </svg>

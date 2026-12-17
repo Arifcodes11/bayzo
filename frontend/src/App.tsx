@@ -12,6 +12,13 @@ import Admin from './views/Admin';
 
 interface Toast { id: number; message: string; kind: 'success' | 'error' | 'info' }
 
+type Theme = 'light' | 'dark';
+
+function initialTheme(): Theme {
+  // The inline script in index.html already resolved saved/OS preference.
+  return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+}
+
 function viewFromHash(): View {
   const hash = window.location.hash.replace(/^#\/?/, '');
   if (hash.startsWith('lot/')) {
@@ -42,6 +49,21 @@ export default function App() {
   const [lots, setLots] = useState<Lot[]>(FALLBACK_LOTS);
   const [lotsLive, setLotsLive] = useState(false);
   const [toasts, setToasts] = useState<Toast[]>([]);
+  const [theme, setTheme] = useState<Theme>(() => initialTheme());
+
+  const toggleTheme = useCallback(() => {
+    setTheme((prev) => {
+      const next: Theme = prev === 'dark' ? 'light' : 'dark';
+      const root = document.documentElement;
+      root.classList.add('theme-anim');
+      root.setAttribute('data-theme', next);
+      try { localStorage.setItem('parkpulse_theme', next); } catch { /* ignore */ }
+      document.querySelector('meta[name="theme-color"]')
+        ?.setAttribute('content', next === 'dark' ? '#0b0d0c' : '#fbfbfd');
+      window.setTimeout(() => root.classList.remove('theme-anim'), 420);
+      return next;
+    });
+  }, []);
   const toastId = useRef(0);
   const onlineRef = useRef(false);
 
@@ -168,6 +190,21 @@ export default function App() {
                 <button type="button" className="btn btn-dark btn-sm" onClick={() => navigate({ name: 'auth' })}>Sign up free</button>
               </>
             )}
+            <button
+              type="button"
+              className="theme-toggle"
+              onClick={toggleTheme}
+              aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+              title={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+            >
+              <svg className="icon-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 0 0 11 11z" />
+              </svg>
+              <svg className="icon-sun" width="19" height="19" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                <circle cx="12" cy="12" r="4.2" />
+                <path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5 5l1.7 1.7M17.3 17.3L19 19M19 5l-1.7 1.7M6.7 17.3L5 19" />
+              </svg>
+            </button>
           </nav>
         </div>
       </header>

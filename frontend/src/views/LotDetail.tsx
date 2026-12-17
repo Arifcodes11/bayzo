@@ -8,9 +8,9 @@ import { BikeIcon, BoltIcon, CarIcon, ClockIcon, PinIcon, Stars } from '../compo
 
 function SlotIcon({ slot }: { slot: Slot }) {
   if (slot.status === 'OCCUPIED') return <CarIcon />;
-  if (slot.type === 'EV') return <BoltIcon color={slot.status === 'AVAILABLE' ? '#d97706' : '#b9b9c0'} />;
-  if (slot.type === 'BIKE') return <BikeIcon color={slot.status === 'AVAILABLE' ? '#0a7c66' : '#b9b9c0'} />;
-  return <CarIcon color={slot.status === 'AVAILABLE' ? '#0a7c66' : '#b9b9c0'} />;
+  if (slot.type === 'EV') return <BoltIcon color={slot.status === 'AVAILABLE' ? '#e08a00' : '#9a9aa2'} />;
+  if (slot.type === 'BIKE') return <BikeIcon color={slot.status === 'AVAILABLE' ? '#12957a' : '#9a9aa2'} />;
+  return <CarIcon color={slot.status === 'AVAILABLE' ? '#12957a' : '#9a9aa2'} />;
 }
 
 function defaultDateTime() {
@@ -245,7 +245,7 @@ export default function LotDetail({ id }: { id: number }) {
           {hold && selected ? (
             <div className="hold-box" role="timer" aria-label={`Bay held, ${mm} minutes ${ss} seconds remaining`}>
               <div className="hold-title">
-                <span>Bay <span className="mono" style={{ color: '#8a5c00' }}>{selected.code}</span> held for you</span>
+                <span>Bay <span className="mono" style={{ color: 'var(--amber-ink)' }}>{selected.code}</span> held for you</span>
                 <span className="hold-timer">{mm}:{ss}</span>
               </div>
               <div className="hold-track"><div className="hold-fill" style={{ width: `${(holdSeconds / 300) * 100}%` }} /></div>
@@ -253,7 +253,7 @@ export default function LotDetail({ id }: { id: number }) {
             </div>
           ) : (
             <p className="selected-slot-note">
-              <span aria-hidden="true" style={{ background: 'var(--mint)', color: 'var(--ink)', fontFamily: 'var(--font-display)', fontWeight: 700, width: 26, height: 26, borderRadius: 7, display: 'grid', placeItems: 'center', flex: 'none' }}>P</span>
+              <span aria-hidden="true" style={{ background: 'var(--mint)', color: '#ffffff', fontFamily: 'var(--font-display)', fontWeight: 700, width: 26, height: 26, borderRadius: 7, display: 'grid', placeItems: 'center', flex: 'none' }}>P</span>
               {user ? 'Tap any available bay on the map to hold it for 5 minutes.' : 'Log in, then tap an available bay to hold it for 5 minutes.'}
             </p>
           )}
