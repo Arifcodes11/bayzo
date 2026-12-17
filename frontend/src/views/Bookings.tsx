@@ -80,7 +80,7 @@ export default function Bookings() {
       ) : bookings.length === 0 ? (
         <div className="empty-state">
           <h3>{error ? 'Bookings couldn’t load' : 'No bookings yet'}</h3>
-          <p>{error || 'Your first QR pass is one green bay away. Bengaluru traffic waits for no one — but your slot will.'}</p>
+          <p>{error || 'Your first QR pass is one available bay away. Bengaluru traffic waits for no one — but your slot will.'}</p>
           <p style={{ marginTop: '1.3rem' }}>
             <button type="button" className="btn btn-primary" onClick={() => (error ? void load() : navigate({ name: 'home' }))}>
               {error ? 'Retry' : 'Explore parking decks'}
@@ -100,7 +100,7 @@ export default function Bookings() {
               </div>
               <div className="pass-body">
                 <div className="qr-frame" role="img" aria-label={`QR pass for booking ${b.bookingCode}`}>
-                  <QRCodeSVG value={b.qrPayload || b.bookingCode} size={104} bgColor="#f4fbf0" fgColor="#0a0f0d" />
+                  <QRCodeSVG value={b.qrPayload || b.bookingCode} size={104} bgColor="#ffffff" fgColor="#1d1d1f" />
                 </div>
                 <div className="pass-details">
                   <div><span>Bay</span><b className="mono-b">{b.slotCode}</b></div>

@@ -1,5 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#0a0f0d"/>
-  <path d="M14 8v48M50 8v48" stroke="#b6f09c" stroke-width="3" stroke-dasharray="7 6" stroke-linecap="round"/>
-  <text x="32" y="45" font-family="Arial, sans-serif" font-size="34" font-weight="800" fill="#eef7ea" text-anchor="middle">P</text>
+  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#0d9478"/><stop offset="1" stop-color="#0a7c66"/>
+  </linearGradient></defs>
+  <rect width="64" height="64" rx="16" fill="url(#g)"/>
+  <path d="M13 10v44M51 10v44" stroke="rgba(255,255,255,.55)" stroke-width="3" stroke-dasharray="7 6" stroke-linecap="round"/>
+  <text x="32" y="45" font-family="Arial, sans-serif" font-size="32" font-weight="800" fill="#ffffff" text-anchor="middle">P</text>
 </svg>

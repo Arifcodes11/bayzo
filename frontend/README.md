@@ -4,9 +4,13 @@ Smart parking reservation for Bengaluru — live slot maps, 5-minute Redis holds
 QR parking passes. Built by Mohammed Arif (Java Backend Developer) as the
 frontend for a Java 17 + Spring Boot backend.
 
-Design: "midnight city parking blueprint" — deep ink-green, luminous mint,
-amber road-marking accents, Space Grotesk / Inter / JetBrains Mono, hand-written
-CSS design system (no Tailwind, no UI kit), hand-built SVG skyline hero.
+Design: premium light, Apple/Airbnb grade — #FBFBFD background, ink #1D1D1F,
+deep teal-emerald accent, Inter + JetBrains Mono, hand-written CSS design
+system (no Tailwind, no UI kit, no animation library). Animated hero with a
+floating app card and glass chips, Airbnb-style search pill, illustrated
+per-area lot cards, scroll-reveal + count-up animations via
+IntersectionObserver, marquee area strip, wallet-style QR passes, and
+`prefers-reduced-motion` support throughout.
 
 ## Run locally
 

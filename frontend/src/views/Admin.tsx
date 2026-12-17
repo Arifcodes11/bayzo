@@ -5,6 +5,7 @@ import { useApp } from '../context';
 import { AREAS } from '../data';
 import type { AdminStats, Booking, Lot } from '../types';
 import { formatDateTime, formatINR, statusClass, statusLabel } from '../utils';
+import { CountUp, Reveal } from '../components/ui';
 
 export default function Admin({ lots, refreshLots }: { lots: Lot[]; refreshLots: () => void }) {
   const { user, navigate, toast } = useApp();
@@ -133,26 +134,34 @@ export default function Admin({ lots, refreshLots }: { lots: Lot[]; refreshLots:
         </div>
       ) : stats ? (
         <div className="stat-grid">
+          <Reveal delay={0}>
           <div className="stat-card amber">
-            <p className="stat-label">Revenue today</p>
-            <p className="stat-value">{formatINR(stats.todayRevenue)}</p>
-            <p className="stat-note">{formatINR(stats.totalRevenue)} all-time</p>
-          </div>
+              <p className="stat-label">Revenue today</p>
+              <p className="stat-value"><CountUp value={Math.round(stats.todayRevenue)} format={(n) => formatINR(n)} /></p>
+              <p className="stat-note">{formatINR(stats.totalRevenue)} all-time</p>
+            </div>
+          </Reveal>
+          <Reveal delay={100}>
           <div className="stat-card">
-            <p className="stat-label">Active bookings</p>
-            <p className="stat-value">{stats.activeBookings}</p>
-            <p className="stat-note">{stats.totalBookings} bookings all-time</p>
-          </div>
+              <p className="stat-label">Active bookings</p>
+              <p className="stat-value"><CountUp value={stats.activeBookings} /></p>
+              <p className="stat-note">{stats.totalBookings} bookings all-time</p>
+            </div>
+          </Reveal>
+          <Reveal delay={200}>
           <div className="stat-card">
-            <p className="stat-label">Occupancy</p>
-            <p className="stat-value">{occupancy}%</p>
-            <p className="stat-note">{stats.availableSlots} of {stats.totalSlots} bays free</p>
-          </div>
+              <p className="stat-label">Occupancy</p>
+              <p className="stat-value"><CountUp value={occupancy} suffix="%" /></p>
+              <p className="stat-note">{stats.availableSlots} of {stats.totalSlots} bays free</p>
+            </div>
+          </Reveal>
+          <Reveal delay={300}>
           <div className="stat-card">
-            <p className="stat-label">Drivers</p>
-            <p className="stat-value">{stats.totalUsers}</p>
-            <p className="stat-note">across {stats.totalLots} parking decks</p>
-          </div>
+              <p className="stat-label">Drivers</p>
+              <p className="stat-value"><CountUp value={stats.totalUsers} /></p>
+              <p className="stat-note">across {stats.totalLots} parking decks</p>
+            </div>
+          </Reveal>
         </div>
       ) : null}
 
@@ -160,7 +169,7 @@ export default function Admin({ lots, refreshLots }: { lots: Lot[]; refreshLots:
         <section className="panel" aria-label="All bookings">
           <h3 style={{ fontSize: '1.2rem', marginBottom: '0.6rem' }}>Gate control — recent bookings</h3>
           {bookings.length === 0 ? (
-            <p style={{ color: 'var(--muted)', padding: '1.2rem 0' }}>No bookings yet. When drivers book bays, they’ll appear here for check-in.</p>
+            <p style={{ color: 'var(--secondary)', padding: '1.2rem 0' }}>No bookings yet. When drivers book bays, they’ll appear here for check-in.</p>
           ) : (
             <div className="table-wrap">
               <table>
@@ -170,7 +179,7 @@ export default function Admin({ lots, refreshLots }: { lots: Lot[]; refreshLots:
                 <tbody>
                   {bookings.map((b) => (
                     <tr key={b.id}>
-                      <td><span className="mono" style={{ color: 'var(--mint)' }}>{b.bookingCode}</span><div className="cell-sub">{b.lotName}</div></td>
+                      <td><span className="mono" style={{ color: 'var(--accent)', fontWeight: 700 }}>{b.bookingCode}</span><div className="cell-sub">{b.lotName}</div></td>
                       <td>{b.userName || '—'}<div className="cell-sub">{b.userEmail || b.vehicleNumber}</div></td>
                       <td><span className="mono">{b.slotCode}</span><div className="cell-sub">{b.vehicleNumber}</div></td>
                       <td>{formatDateTime(b.startTime)}<div className="cell-sub">→ {formatDateTime(b.endTime)}</div></td>

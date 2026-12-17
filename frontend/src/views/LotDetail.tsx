@@ -8,9 +8,9 @@ import { BikeIcon, BoltIcon, CarIcon, ClockIcon, PinIcon, Stars } from '../compo
 
 function SlotIcon({ slot }: { slot: Slot }) {
   if (slot.status === 'OCCUPIED') return <CarIcon />;
-  if (slot.type === 'EV') return <BoltIcon color={slot.status === 'AVAILABLE' ? '#f5b544' : '#8fa89b'} />;
-  if (slot.type === 'BIKE') return <BikeIcon color={slot.status === 'AVAILABLE' ? '#b6f09c' : '#8fa89b'} />;
-  return <CarIcon color={slot.status === 'AVAILABLE' ? '#34d399' : '#5f7267'} />;
+  if (slot.type === 'EV') return <BoltIcon color={slot.status === 'AVAILABLE' ? '#d97706' : '#b9b9c0'} />;
+  if (slot.type === 'BIKE') return <BikeIcon color={slot.status === 'AVAILABLE' ? '#0a7c66' : '#b9b9c0'} />;
+  return <CarIcon color={slot.status === 'AVAILABLE' ? '#0a7c66' : '#b9b9c0'} />;
 }
 
 function defaultDateTime() {
@@ -187,7 +187,7 @@ export default function LotDetail({ id }: { id: number }) {
           <div className="lot-meta" style={{ marginBottom: 0 }}>
             <span><Stars rating={lot.rating} /> <b className="mono">{lot.rating.toFixed(1)}</b></span>
             <span style={{ display: 'inline-flex', gap: '0.4rem', alignItems: 'center' }}><ClockIcon />{lot.openHours}</span>
-            <span className="mono" style={{ color: 'var(--mint)' }}>{lot.availableSlots} of {lot.totalSlots} free</span>
+            <span className="mono" style={{ color: 'var(--accent)' }}>{lot.availableSlots} of {lot.totalSlots} free</span>
           </div>
           <div className="tags" style={{ marginTop: '0.9rem', marginBottom: 0 }}>
             {lot.amenities.map((a) => <span className="tag" key={a}>{a}</span>)}
@@ -245,16 +245,16 @@ export default function LotDetail({ id }: { id: number }) {
           {hold && selected ? (
             <div className="hold-box" role="timer" aria-label={`Bay held, ${mm} minutes ${ss} seconds remaining`}>
               <div className="hold-title">
-                <span>Bay <span className="mono" style={{ color: 'var(--amber)' }}>{selected.code}</span> held for you</span>
+                <span>Bay <span className="mono" style={{ color: '#8a5c00' }}>{selected.code}</span> held for you</span>
                 <span className="hold-timer">{mm}:{ss}</span>
               </div>
               <div className="hold-track"><div className="hold-fill" style={{ width: `${(holdSeconds / 300) * 100}%` }} /></div>
-              <p style={{ fontSize: '0.83rem', color: 'var(--muted)', marginTop: '0.6rem' }}>Redis is guarding this bay. Confirm before the timer ends.</p>
+              <p style={{ fontSize: '0.83rem', color: 'var(--secondary)', marginTop: '0.6rem' }}>Redis is guarding this bay. Confirm before the timer ends.</p>
             </div>
           ) : (
             <p className="selected-slot-note">
               <span aria-hidden="true" style={{ background: 'var(--mint)', color: 'var(--ink)', fontFamily: 'var(--font-display)', fontWeight: 700, width: 26, height: 26, borderRadius: 7, display: 'grid', placeItems: 'center', flex: 'none' }}>P</span>
-              {user ? 'Tap any green bay on the map to hold it for 5 minutes.' : 'Log in, then tap a green bay to hold it for 5 minutes.'}
+              {user ? 'Tap any available bay on the map to hold it for 5 minutes.' : 'Log in, then tap an available bay to hold it for 5 minutes.'}
             </p>
           )}
 
@@ -292,7 +292,7 @@ export default function LotDetail({ id }: { id: number }) {
 
           <div className="price-lines">
             <div><span>{formatINR(lot.pricePerHour)} × {duration} hour{duration > 1 ? 's' : ''}</span><span className="mono">{formatINR(total)}</span></div>
-            <div><span>Slot hold</span><span className="mono" style={{ color: 'var(--mint)' }}>FREE</span></div>
+            <div><span>Slot hold</span><span className="mono" style={{ color: 'var(--accent)' }}>FREE</span></div>
             <div className="total"><span>Total to pay at exit</span><b>{formatINR(total)}</b></div>
           </div>
 

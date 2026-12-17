@@ -165,14 +165,14 @@ export default function App() {
             ) : (
               <>
                 <button type="button" className={`nav-link${view.name === 'auth' ? ' active' : ''}`} onClick={() => navigate({ name: 'auth' })}>Log in</button>
-                <button type="button" className="btn btn-primary btn-sm" onClick={() => navigate({ name: 'auth' })}>Sign up free</button>
+                <button type="button" className="btn btn-dark btn-sm" onClick={() => navigate({ name: 'auth' })}>Sign up free</button>
               </>
             )}
           </nav>
         </div>
       </header>
 
-      <main>
+      <main key={view.name + (view.name === "lot" ? `-${view.id}` : "")}>
         {view.name === 'home' && <Home lots={lots} isLive={lotsLive} />}
         {view.name === 'lot' && <LotDetail key={view.id} id={view.id} />}
         {view.name === 'auth' && <Auth />}
@@ -181,16 +181,57 @@ export default function App() {
       </main>
 
       <footer>
-        <div className="wrap footer-inner">
-          <span style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-            <LogoMark size={30} />
-            <span><b style={{ color: 'var(--text)' }}>ParkPulse</b> — park before you arrive.</span>
-          </span>
-          <span>
-            Built by <b style={{ color: 'var(--text)' }}>Mohammed Arif</b>, Java Backend Developer ·{' '}
-            <a href="https://github.com/Arifcodes11" target="_blank" rel="noreferrer">github.com/Arifcodes11</a>
-          </span>
-          <span className="mono" style={{ fontSize: '0.78rem' }}>Java 17 · Spring Boot · Redis · Kafka</span>
+        <div className="wrap">
+          <div className="footer-grid">
+            <div className="footer-brand">
+              <span style={{ display: 'flex', alignItems: 'center', gap: '0.7rem' }}>
+                <LogoMark size={36} />
+                <span className="logo-word">Park<em>Pulse</em></span>
+              </span>
+              <p>Smart parking reservation for Bengaluru. Live slot maps, 5-minute holds and QR passes — park before you arrive.</p>
+            </div>
+            <div className="footer-col">
+              <h4>Explore</h4>
+              <ul>
+                <li><button type="button" onClick={() => navigate({ name: 'home' })}>Parking decks</button></li>
+                <li><button type="button" onClick={() => navigate({ name: 'bookings' })}>My bookings</button></li>
+                <li><button type="button" onClick={() => navigate({ name: 'auth' })}>Log in / Sign up</button></li>
+                {user?.role === 'ADMIN' && (
+                  <li><button type="button" onClick={() => navigate({ name: 'admin' })}>Admin console</button></li>
+                )}
+              </ul>
+            </div>
+            <div className="footer-col">
+              <h4>Areas</h4>
+              <ul>
+                <li>Koramangala</li>
+                <li>Indiranagar</li>
+                <li>MG Road</li>
+                <li>Whitefield</li>
+                <li>HSR Layout</li>
+                <li>Electronic City</li>
+              </ul>
+            </div>
+            <div className="footer-col">
+              <h4>Built with</h4>
+              <ul>
+                <li>Java 17 · Spring Boot</li>
+                <li>PostgreSQL · Redis</li>
+                <li>Apache Kafka</li>
+                <li>React · TypeScript</li>
+                <li>
+                  <a href="https://github.com/Arifcodes11/parkpulse" target="_blank" rel="noreferrer">Source on GitHub</a>
+                </li>
+              </ul>
+            </div>
+          </div>
+          <div className="footer-bottom">
+            <span>© {new Date().getFullYear()} ParkPulse · Bengaluru, India</span>
+            <span>
+              Built by <b>Mohammed Arif</b>, Java Backend Developer ·{' '}
+              <a href="https://github.com/Arifcodes11" target="_blank" rel="noreferrer">github.com/Arifcodes11</a>
+            </span>
+          </div>
         </div>
       </footer>
 
