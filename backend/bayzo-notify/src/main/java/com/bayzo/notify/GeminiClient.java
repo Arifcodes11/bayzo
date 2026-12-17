@@ -79,7 +79,7 @@ public final class GeminiClient {
                     httpClient.send(request, HttpResponse.BodyHandlers.ofString());
             if (response.statusCode() < 200 || response.statusCode() >= 300) {
                 LOG.warning("Gemini request failed: HTTP " + response.statusCode()
-                        + " model=" + model);
+                        + " model=" + model + " body=" + response.body().substring(0, Math.min(300, response.body().length())));
                 return Optional.empty();
             }
             String text = Json.extractString(response.body(), "text");
