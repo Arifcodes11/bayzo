@@ -4,7 +4,7 @@ Bayzo is a smart-parking platform for Bengaluru: drivers find a live deck,
 hold a bay for 5 minutes, book and pay by UPI, then enter with a QR pass.
 Deck owners list their space; admins approve decks and oversee operations.
 
-- **Live app:** https://bayzo-seven.vercel.app
+- **Live app:** https://bayzo.vercel.app
 - **API:** https://bayzo-api.onrender.com (`GET /api/health`, Swagger at `/swagger-ui.html`)
 
 ## System overview

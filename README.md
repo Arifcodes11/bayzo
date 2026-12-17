@@ -18,6 +18,8 @@
   <br/><i>No circling. No double-booking. No paper tickets.</i>
 </p>
 
+<p><b>Live demo:</b> <a href="https://bayzo.vercel.app">bayzo.vercel.app</a></p>
+
 <p>
   <a href="https://bayzo.vercel.app"><img src="https://img.shields.io/badge/%F0%9F%9A%80_Live_Demo-bayzo.vercel.app-FFC700?style=for-the-badge&logo=vercel&logoColor=111111" alt="Live demo"/></a>
   <a href="https://bayzo-api.onrender.com/swagger-ui.html"><img src="https://img.shields.io/badge/%F0%9F%93%96_API_Docs-Swagger-111111?style=for-the-badge&logo=swagger&logoColor=FFC700" alt="API docs"/></a>
@@ -370,3 +372,7 @@ Built with ☕ Java and 🟡 by **[Mohammed Arif](https://github.com/Arifcodes11
 <img src="https://capsule-render.vercel.app/api?type=waving&height=110&color=0:FFC700,55:1a1a12,100:111111&section=footer&animation=fadeIn" width="100%" alt="Bayzo footer wave"/>
 
 </div>
+
+---
+
+© 2026 Mohammed Arif. All rights reserved.

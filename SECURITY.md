@@ -4,7 +4,7 @@
 
 | Version | Supported |
 |---|---|
-| 1.0.x (live at bayzo-seven.vercel.app) | ✅ |
+| 1.0.x (live at bayzo.vercel.app) | ✅ |
 | Older / pre-release | ❌ |
 
 ## Reporting a vulnerability

@@ -4,7 +4,7 @@ Need help with Bayzo? Start here:
 
 | I want to… | Go to |
 |---|---|
-| Try the live app | https://bayzo-seven.vercel.app |
+| Try the live app | https://bayzo.vercel.app |
 | Understand how Bayzo works | [README](README.md) · [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
 | Run it locally / contribute | [CONTRIBUTING.md](CONTRIBUTING.md) · [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) |
 | Explore the API | [docs/API.md](docs/API.md) · Swagger UI on the backend (`/swagger-ui.html`) |
@@ -15,7 +15,7 @@ Need help with Bayzo? Start here:
 
 ## Before opening an issue
 
-- Check the FAQ section on the [live site](https://bayzo-seven.vercel.app) —
+- Check the FAQ section on the [live site](https://bayzo.vercel.app) —
   payments, refunds, gate QR and cancellations are answered there.
 - Note: the backend runs on a free tier and sleeps when idle. The first load
   can take about a minute while it wakes up — that is expected, not a bug.

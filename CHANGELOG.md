@@ -16,7 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [1.0.0] - 2026-12-17
 
-First public release — Bayzo live at https://bayzo-seven.vercel.app
+First public release — Bayzo live at https://bayzo.vercel.app
 (frontend) and https://bayzo-api.onrender.com (backend), entirely on free tiers.
 
 ### Added

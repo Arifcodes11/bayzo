@@ -8,7 +8,7 @@ rebuild it.
 
 | Piece | Service | Notes |
 |---|---|---|
-| Frontend | Vercel (Hobby) | https://bayzo-seven.vercel.app — auto-deploys from `main`, root `frontend/` |
+| Frontend | Vercel (Hobby) | https://bayzo.vercel.app — auto-deploys from `main`, root `frontend/` |
 | Backend | Render (Free, Docker, Singapore) | https://bayzo-api.onrender.com — service `bayzo-api`, root `backend/`, health check `/api/health` |
 | Database | Neon Postgres (free) | Source of truth; schema evolves additively |
 | Cache / holds | Upstash Redis (free) | 5-minute bay holds; app falls back to in-memory if unavailable |

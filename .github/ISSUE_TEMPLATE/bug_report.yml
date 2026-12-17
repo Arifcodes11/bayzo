@@ -8,7 +8,7 @@ body:
     attributes:
       value: |
         Thanks for reporting! Please check the FAQ on the
-        [live site](https://bayzo-seven.vercel.app) first — note the free-tier
+        [live site](https://bayzo.vercel.app) first — note the free-tier
         backend sleeps when idle, so a slow first load (~1 minute) is expected.
         For security issues, do **not** use this form — see SECURITY.md.
   - type: textarea
