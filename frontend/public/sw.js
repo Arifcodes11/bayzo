@@ -6,7 +6,7 @@
  * never stale-lock. Hashed Vite assets are immutable and runtime-cached;
  * index.html is network-first so new deploys are picked up at once.
  */
-const CACHE_VERSION = 'bayzo-v10';
+const CACHE_VERSION = 'bayzo-v11';
 const SHELL_CACHE = `${CACHE_VERSION}-shell`;
 const RUNTIME_CACHE = `${CACHE_VERSION}-runtime`;
 const IMAGE_CACHE = `${CACHE_VERSION}-images`;

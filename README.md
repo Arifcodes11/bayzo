@@ -316,6 +316,38 @@ No card added anywhere. If a service sleeps, Bayzo degrades gracefully instead o
 
 ---
 
+## 🛠️ Development & Contributing
+
+Bayzo follows a professional development workflow: protected `main`,
+`feature/*` · `fix/*` · `docs/*` branches, Conventional Commits, reviewed
+pull requests and CI on every change.
+
+| Guide | What it covers |
+|---|---|
+| [CONTRIBUTING.md](CONTRIBUTING.md) | Branching, commits, PR process, code review, style |
+| [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) | Local setup, env vars, demo accounts, testing |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | System design, modules, data flow |
+| [docs/API.md](docs/API.md) | REST endpoints by area and role |
+| [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | Free-tier topology, deploys, rollback |
+| [CHANGELOG.md](CHANGELOG.md) | Release history (Keep a Changelog) |
+| [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) · [SECURITY.md](SECURITY.md) · [SUPPORT.md](SUPPORT.md) | Community, security reporting, help |
+
+---
+
+## 🤝 Contributors
+
+<div align="center">
+
+<a href="https://github.com/Arifcodes11"><img src="https://github.com/Arifcodes11.png" width="90" alt="Mohammed Arif"/></a>
+&nbsp;&nbsp;&nbsp;
+<a href="https://github.com/rehan474"><img src="https://github.com/rehan474.png" width="90" alt="Mohammad Rehan"/></a>
+
+**[Mohammed Arif](https://github.com/Arifcodes11)** · Creator &nbsp;|&nbsp; **[Mohammad Rehan](https://github.com/rehan474)** · Collaborator
+
+</div>
+
+---
+
 <div align="center">
 
 <a href="https://github.com/Arifcodes11/bayzo">

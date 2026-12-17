@@ -3215,3 +3215,12 @@ html:not([data-theme='dark']) .lx-head h2{color:#141310}
 /* 3D section overflow guard */
 .hm-3d, .lx-3d { overflow: hidden; max-width: 100%; }
 body { overflow-x: hidden; }
+
+/* Fix (2026-12-17 live check): the "Most bays free" float card sat at
+   left:-1.5% inside .lx-3d-card (overflow:hidden), so its left edge was
+   clipped. Keep both float cards fully inside the frame. */
+.lx-3d-card .lx-float-a { left: 1.25rem; }
+.lx-3d-card .lx-float-b { right: 1.25rem; }
+@media (max-width: 560px) {
+  .lx-3d-card .lx-float-a { left: .75rem; }
+}

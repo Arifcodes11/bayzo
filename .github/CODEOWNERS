@@ -1,0 +1,19 @@
+# Bayzo code owners — every PR needs approval from a listed owner.
+# Maintainers: Mohammed Arif (@Arifcodes11, creator)
+#              Mohammad Rehan (@rehan474, collaborator)
+
+# Default: everything
+*                       @Arifcodes11 @rehan474
+
+# Frontend
+/frontend/              @Arifcodes11 @rehan474
+
+# Backend (all Java modules)
+/backend/               @Arifcodes11 @rehan474
+
+# Documentation & community files
+/docs/                  @Arifcodes11 @rehan474
+*.md                    @Arifcodes11 @rehan474
+
+# CI / repository configuration — owner review required
+/.github/               @Arifcodes11
