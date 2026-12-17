@@ -2,13 +2,13 @@
 
 <img src="https://capsule-render.vercel.app/api?type=waving&height=180&color=0:111111,55:1a1a12,100:FFC700&text=BAYZO&fontSize=72&fontColor=FFC700&fontAlignY=38&desc=Park%20before%20you%20arrive.&descAlignY=58&descSize=20&animation=fadeIn" width="100%" alt="Bayzo header wave"/>
 
-<a href="https://bayzo-seven.vercel.app">
+<a href="https://bayzo.vercel.app">
   <img src="frontend/public/images/hero-deck.webp" width="920" alt="Bayzo — glowing multi-storey parking deck with EV charging, Bengaluru at night"/>
 </a>
 
 <br/>
 
-<a href="https://bayzo-seven.vercel.app">
+<a href="https://bayzo.vercel.app">
   <img src="https://readme-typing-svg.demolab.com?font=Sora&weight=700&size=26&duration=2600&pause=900&color=FFC700&center=true&vCenter=true&width=760&lines=Find+it.+Book+it.+Park+it.;Live+bays+across+Bengaluru;Pay+by+UPI.+Scan+QR.+Roll+in.;AI+picks+the+best+deck+for+you" alt="Find it. Book it. Park it."/>
 </a>
 
@@ -19,7 +19,7 @@
 </p>
 
 <p>
-  <a href="https://bayzo-seven.vercel.app"><img src="https://img.shields.io/badge/%F0%9F%9A%80_Live_Demo-bayzo--seven.vercel.app-FFC700?style=for-the-badge&logo=vercel&logoColor=111111" alt="Live demo"/></a>
+  <a href="https://bayzo.vercel.app"><img src="https://img.shields.io/badge/%F0%9F%9A%80_Live_Demo-bayzo.vercel.app-FFC700?style=for-the-badge&logo=vercel&logoColor=111111" alt="Live demo"/></a>
   <a href="https://bayzo-api.onrender.com/swagger-ui.html"><img src="https://img.shields.io/badge/%F0%9F%93%96_API_Docs-Swagger-111111?style=for-the-badge&logo=swagger&logoColor=FFC700" alt="API docs"/></a>
   <a href="https://bayzo-api.onrender.com/api/health"><img src="https://img.shields.io/badge/%E2%9A%99%EF%B8%8F_API_Health-bayzo--api.onrender.com-2FD16B?style=for-the-badge&logo=render&logoColor=white" alt="API health"/></a>
   <a href="https://github.com/Arifcodes11/bayzo/stargazers"><img src="https://img.shields.io/github/stars/Arifcodes11/bayzo?style=for-the-badge&logo=github&color=FFC700&labelColor=111111" alt="GitHub stars"/></a>
@@ -192,7 +192,7 @@ and runs at its own language level inside one deployable JAR.
 
 ## 🔑 Demo accounts
 
-Try every role live at **[bayzo-seven.vercel.app](https://bayzo-seven.vercel.app)**:
+Try every role live at **[bayzo.vercel.app](https://bayzo.vercel.app)**:
 
 | Role | Email | Password | What to try |
 |---|---|---|---|
@@ -290,7 +290,7 @@ All optional locally; Bayzo falls back to demo behaviour when unset. **Never com
 
 | Piece | Service | Free tier |
 |---|---|---|
-| 🌐 Frontend | Vercel Hobby | `bayzo-seven.vercel.app` |
+| 🌐 Frontend | Vercel Hobby | `bayzo.vercel.app` |
 | ⚙️ Backend | Render (Docker, Singapore) | `bayzo-api.onrender.com` |
 | 🐘 Database | Neon PostgreSQL | 1 GB |
 | ⚡ Redis | Upstash | 250 MB · 500K commands |
@@ -362,7 +362,7 @@ Built with ☕ Java and 🟡 by **[Mohammed Arif](https://github.com/Arifcodes11
 <p>
   <a href="https://github.com/Arifcodes11"><img src="https://img.shields.io/badge/GitHub-Arifcodes11-111111?style=for-the-badge&logo=github&logoColor=FFC700" alt="GitHub"/></a>
   <a href="https://www.linkedin.com/in/mohammed-arif-codes11/"><img src="https://img.shields.io/badge/LinkedIn-Mohammed_Arif-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white" alt="LinkedIn"/></a>
-  <a href="https://bayzo-seven.vercel.app"><img src="https://img.shields.io/badge/Try_Bayzo-Live-FFC700?style=for-the-badge&logo=vercel&logoColor=111111" alt="Try Bayzo live"/></a>
+  <a href="https://bayzo.vercel.app"><img src="https://img.shields.io/badge/Try_Bayzo-Live-FFC700?style=for-the-badge&logo=vercel&logoColor=111111" alt="Try Bayzo live"/></a>
 </p>
 
 <sub>Bayzo · Park before you arrive. · Bengaluru, India</sub>
