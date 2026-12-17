@@ -191,7 +191,7 @@ export default function RealMap({
       const bounds = Lib.latLngBounds(
         current.map((p) => [p.coords.latitude, p.coords.longitude] as [number, number]),
       );
-      map.fitBounds(bounds.pad(0.12));
+      map.fitBounds(bounds, { padding: [30, 30], maxZoom: 13 });
     }
     window.setTimeout(() => map.invalidateSize(), 60);
     // pointsKey captures every field the markers/popup render.

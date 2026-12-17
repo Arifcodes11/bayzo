@@ -232,13 +232,6 @@ export default function App() {
           </nav>
 
           <div className="nav-actions">
-            <span className="city-pill">
-              <svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M12 21.5s-7.2-5.8-7.2-11.3a7.2 7.2 0 1 1 14.4 0C19.2 15.7 12 21.5 12 21.5z" fill="#FFC700" />
-                <circle cx="12" cy="10.2" r="2.9" fill="#111111" />
-              </svg>
-              Bengaluru
-            </span>
             <InstallButton className="btn btn-yellow btn-sm nav-install" />
             {user && <NotificationsBell />}
             {user ? (

@@ -937,7 +937,7 @@ export default function CityMap3D(props: CityMap3DProps) {
     <div ref={containerRef} style={wrapperStyle} aria-label="3D map of Bayzo parking decks">
       {!failed && (
         <>
-          <div style={chipStyle}>Drag to explore · Tap a deck</div>
+          <div style={chipStyle}>Drag to explore · Select a deck</div>
           <div ref={tooltipRef} style={tooltipStyle} />
         </>
       )}
