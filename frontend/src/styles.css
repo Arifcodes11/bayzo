@@ -2173,3 +2173,99 @@ footer { padding: 3.2rem 0 6.5rem; }
   .hm-hero-copy > *, .hm-map-card, .hm-search, .hm-skel-pin { animation: none; }
   .hm-area-card:hover, .hm-lot-card:hover, .hm-step:hover { transform: none; }
 }
+
+/* ===== Home full-width iteration (2026-12-17) =====
+   Content column widens to 1480px; section backgrounds bleed edge to
+   edge so at 1920px there are no dead side margins. Scoped to .hm plus
+   header/footer so other pages keep their measure. */
+.hm .wrap, header .wrap, footer .wrap {
+  width: min(1480px, 100% - clamp(2rem, 4.5vw, 6rem));
+}
+.hm-full {
+  width: 100%;
+  padding-inline: max(clamp(1rem, 2.25vw, 3rem), calc((100% - 1480px) / 2));
+}
+.hm-bg-white { background: var(--surface); }
+.hm-bg-concrete { background: var(--bg); }
+[data-theme='dark'] .hm-bg-white { background: #141412; }
+[data-theme='dark'] .hm-bg-concrete { background: var(--bg); }
+.hm-section { padding-block: 4rem; }
+.hm-band .hm-section { padding-block: 3.6rem; }
+
+/* hero: bigger stage, map gets the larger share */
+.hm-hero-grid { grid-template-columns: .92fr 1.08fr; gap: 3.4rem; padding-block: 4rem 2.4rem; }
+.hm-hero h1 { font-size: clamp(2.7rem, 4.2vw, 4rem); max-width: 12ch; }
+.hm-accent {
+  display: inline-block; padding-inline: .07em; margin-inline: -.07em;
+  background: linear-gradient(transparent 64%, rgba(255,199,0,.6) 64%);
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
+.hm-lede { font-size: 1.1rem; max-width: 540px; }
+.hm-map-frame { height: 500px; background: #e9efe4; }
+[data-theme='dark'] .hm-map-frame { background: #141412; }
+.hm-map-skeleton { background: linear-gradient(180deg, #f2f0e6, #e6ebdd); color: #5c5a52; }
+[data-theme='dark'] .hm-map-skeleton { background: linear-gradient(180deg, #1b1b18, #131311); color: #d8d5c9; }
+.hm-skel-bar { background: linear-gradient(90deg, #ddd9c8, #f4f3ee, #ddd9c8); background-size: 200% 100%; }
+[data-theme='dark'] .hm-skel-bar { background: linear-gradient(90deg, #26261f, #3a3a32, #26261f); background-size: 200% 100%; }
+
+/* search: balanced fields, aligned time input */
+.hm-search { grid-template-columns: 1fr 1.15fr .8fr auto; margin-bottom: 3.6rem; }
+.hm-field select, .hm-field input { height: 1.65rem; line-height: 1.65rem; }
+.hm-field input[type='time'] { font-variant-numeric: tabular-nums; }
+.hm-search-btn { min-height: 3.4rem; }
+
+/* areas: six across on wide screens */
+.hm-area-grid { grid-template-columns: repeat(6, 1fr); gap: 1.1rem; }
+.hm-area-art { height: 132px; }
+.hm-area-body { padding: .9rem 1rem 1rem; }
+.hm-area-meta { flex-direction: column; align-items: flex-start; gap: .15rem; }
+
+/* decks: fill width, uniform cards, yellow only on AI picks */
+.hm-lot-grid { gap: 1.6rem; }
+.hm-lot-art { height: 200px; }
+.hm-lot-card { border-color: var(--line); }
+.hm-lot-card.is-ai-pick { border-color: rgba(255,199,0,.55); box-shadow: 0 0 0 1px rgba(255,199,0,.35), var(--shadow-sm); }
+.hm-tags { min-height: 1.9rem; }
+.hm-ai-note {
+  min-height: 1.45em; color: var(--muted); font-size: .9rem;
+  font-weight: 550; line-height: 1.45; white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis;
+}
+
+/* live map: full container width, taller */
+.hm .real-map, .hm-map-suspense { height: 520px; border-radius: 24px; }
+
+/* how cards: less padding, no half-empty feel */
+.hm-step { padding: 1.35rem 1.4rem; }
+.hm-step-num { margin-bottom: .8rem; }
+
+/* owner CTA: visible border in dark, parking photo side */
+.hm-cta { border: 1px solid #2e2e28; }
+[data-theme='dark'] .hm-cta { border-color: #45453c; }
+.hm-cta-photo { min-height: 320px; }
+
+/* footer install: normal link weight */
+.footer-install { font-weight: 500 !important; }
+
+@media (max-width: 1400px) {
+  .hm-area-grid { grid-template-columns: repeat(3, 1fr); }
+  .hm-area-art { height: 148px; }
+  .hm-area-meta { flex-direction: row; align-items: center; }
+}
+@media (max-width: 1080px) {
+  .hm-hero-grid { grid-template-columns: 1fr; }
+  .hm-map-frame { height: 440px; }
+  .hm-search { grid-template-columns: 1fr 1fr; }
+  .hm .real-map, .hm-map-suspense { height: 460px; }
+}
+@media (max-width: 820px) {
+  .hm-section, .hm-band .hm-section { padding-block: 2.8rem; }
+  .hm-map-frame { height: 380px; }
+  .hm .real-map, .hm-map-suspense { height: 400px; }
+}
+@media (max-width: 560px) {
+  .hm-area-grid { grid-template-columns: 1fr; }
+  .hm-map-frame { height: 320px; }
+  .hm .real-map, .hm-map-suspense { height: 340px; }
+  .hm-hero h1 { max-width: none; }
+}

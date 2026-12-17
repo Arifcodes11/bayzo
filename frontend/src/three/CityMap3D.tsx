@@ -63,11 +63,11 @@ const MAIN_ROADS: [number, number, number, number][] = RAW_MAIN_ROADS.map(([x1, 
   return [a.x, a.z, b.x, b.z];
 });
 
-const CITY_POLAR = 0.96;
+const CITY_POLAR = 1.0;
 const CITY_TARGET = new THREE.Vector3(CITY_CENTRE.x, 1.2, CITY_CENTRE.z);
-const LABEL_W = 9.8;
+const LABEL_W = 8.4;
 const LABEL_H = (LABEL_W * 190) / 560;
-const LABEL_Y = 7.5;
+const LABEL_Y = 7.1;
 
 /**
  * Camera distance that keeps every area label readable at every azimuth:
@@ -108,7 +108,7 @@ function fitCityDistance(
         }
       }
     }
-    best = Math.max(best, orbitFitDistance(points, CITY_TARGET, CITY_POLAR, azimuth, fov, aspect, 0.95));
+    best = Math.max(best, orbitFitDistance(points, CITY_TARGET, CITY_POLAR, azimuth, fov, aspect, 0.98));
   }
   return clamp(best, 30, 110);
 }
@@ -202,6 +202,23 @@ const tooltipStyle: CSSProperties = {
   boxShadow: '0 8px 24px rgba(0,0,0,0.45)',
 };
 
+function drawCountBadge(label: CanvasLabel, free: number): void {
+  label.redraw((ctx, w, h) => {
+    ctx.beginPath();
+    ctx.arc(w / 2, h / 2, w / 2 - 6, 0, Math.PI * 2);
+    ctx.fillStyle = '#ffffff';
+    ctx.fill();
+    ctx.lineWidth = 5;
+    ctx.strokeStyle = 'rgba(17,17,17,0.85)';
+    ctx.stroke();
+    ctx.fillStyle = '#111111';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = `800 ${free >= 10 ? 62 : 72}px ${LABEL_FONT}`;
+    ctx.fillText(String(free), w / 2, h / 2 + 3);
+  });
+}
+
 interface Marker {
   lotId: number;
   group: THREE.Group;
@@ -211,18 +228,69 @@ interface Marker {
   ringMat: THREE.MeshBasicMaterial;
   beamMat: THREE.MeshBasicMaterial;
   label: CanvasLabel;
+  badge: CanvasLabel;
   phase: number;
   hoverT: number;
   free: number;
   area: string;
 }
 
-function drawLotLabel(label: CanvasLabel, lot: Lot): void {
+export type CityTheme = 'light' | 'dark';
+
+interface Palette {
+  skyTop: string; skyBottom: string; fog: number;
+  ground: string; groundSpeckA: string; groundSpeckB: string;
+  slab: number; park: number; parkAlt: number; river: number;
+  gridRoad: number; road: number; dash: number; dashOpacity: number;
+  facade: string; facadeShade: string; windowLit: boolean;
+  roofs: number[]; buildings: string[];
+  treeA: number; treeB: number; trunk: number;
+  platform: string; platformEdge: number; platformBase: number;
+  hemiSky: number; hemiGround: number; hemiIntensity: number;
+  sun: number; sunIntensity: number; emissiveIntensity: number;
+  labelBg: string; labelStroke: string; labelText: string;
+  chipBg: string; chipText: string;
+}
+
+const PALETTES: Record<CityTheme, Palette> = {
+  light: {
+    skyTop: '#fdf6df', skyBottom: '#e7efe0', fog: 0xe9efe0,
+    ground: '#e9e5d6', groundSpeckA: 'rgba(90,80,50,0.05)', groundSpeckB: 'rgba(255,255,255,0.35)',
+    slab: 0xd8d2bf, park: 0xa9cf92, parkAlt: 0x93c47d, river: 0x9fd3e8,
+    gridRoad: 0xd4cfbc, road: 0xb7b3a4, dash: 0xffffff, dashOpacity: 0.95,
+    facade: '#f3ecdc', facadeShade: 'rgba(120,100,60,0.16)', windowLit: false,
+    roofs: [0xc96f4a, 0xb85c43, 0x8a9a7b, 0xd9a441, 0x7d8fa3, 0xa4715c],
+    buildings: ['#f6ead2', '#f2d8b8', '#e8dfc8', '#dfe6cf', '#f0cdb4', '#dde5ec', '#efe3d0', '#e6d3c3'],
+    treeA: 0x4e9a51, treeB: 0x6db56a, trunk: 0x8a6a4f,
+    platform: '#3a3a34', platformEdge: 0xffc700, platformBase: 0x2c2c28,
+    hemiSky: 0xfff4d6, hemiGround: 0xcfd8bd, hemiIntensity: 1.05,
+    sun: 0xffe9bb, sunIntensity: 2.5, emissiveIntensity: 0.12,
+    labelBg: 'rgba(255,255,255,0.96)', labelStroke: 'rgba(17,17,17,0.14)', labelText: '#111111',
+    chipBg: 'rgba(255,255,255,0.88)', chipText: '#111111',
+  },
+  dark: {
+    skyTop: '#1d1c17', skyBottom: '#111110', fog: 0x111110,
+    ground: '#171713', groundSpeckA: 'rgba(255,255,255,0.025)', groundSpeckB: 'rgba(0,0,0,0.16)',
+    slab: 0x23231e, park: 0x1f3320, parkAlt: 0x27402a, river: 0x1d3a4a,
+    gridRoad: 0x2c2c26, road: 0x23231e, dash: 0xffc700, dashOpacity: 0.8,
+    facade: '#26261f', facadeShade: 'rgba(0,0,0,0.35)', windowLit: true,
+    roofs: [0x1b1b18, 0x242420, 0x2a2118, 0x1e2a22],
+    buildings: ['#8a7a5f', '#7a6a55', '#6f7a68', '#8a6a5a', '#5f6b7a', '#7d7466'],
+    treeA: 0x2e5d3a, treeB: 0x3d7350, trunk: 0x4a3828,
+    platform: '#1d1d19', platformEdge: 0xffc700, platformBase: 0x191916,
+    hemiSky: 0x9db4d6, hemiGround: 0x201d16, hemiIntensity: 0.8,
+    sun: 0xffe3ae, sunIntensity: 2.4, emissiveIntensity: 1.15,
+    labelBg: 'rgba(17,17,17,0.92)', labelStroke: 'rgba(255,199,0,0.55)', labelText: '#F4F3EE',
+    chipBg: 'rgba(17,17,17,0.82)', chipText: '#F4F3EE',
+  },
+};
+
+function drawLotLabel(label: CanvasLabel, lot: Lot, pal: Palette): void {
   label.redraw((ctx, w, h) => {
-    drawPill(ctx, w, h, 'rgba(17,17,17,0.92)', 'rgba(255,199,0,0.55)');
+    drawPill(ctx, w, h, pal.labelBg, pal.labelStroke);
     ctx.textBaseline = 'middle';
     ctx.textAlign = 'center';
-    ctx.fillStyle = '#F4F3EE';
+    ctx.fillStyle = pal.labelText;
     ctx.font = `700 56px ${LABEL_FONT}`;
     ctx.fillText(lot.area, w / 2, h / 2 - 36, w - 80);
     const free = lot.availableSlots > 0;
@@ -244,13 +312,26 @@ function buildCity(
   getProps: () => CityMap3DProps,
   tooltipRef: { current: HTMLDivElement | null },
   registerSync: (sync: (lots: Lot[]) => void) => void,
+  theme: CityTheme,
 ): HostScene {
   const { scene, camera, canvas, reducedMotion } = env;
-  scene.fog = new THREE.Fog(0x111110, 78, 170);
+  const pal = PALETTES[theme];
+  scene.fog = new THREE.Fog(pal.fog, 85, 185);
+  // Soft vertical sky gradient behind the diorama.
+  const skyTexture = makeCanvasTexture(16, 256, (ctx, w, h) => {
+    const grad = ctx.createLinearGradient(0, 0, 0, h);
+    grad.addColorStop(0, pal.skyTop);
+    grad.addColorStop(1, pal.skyBottom);
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, w, h);
+  });
+  skyTexture.wrapS = THREE.ClampToEdgeWrapping;
+  skyTexture.wrapT = THREE.ClampToEdgeWrapping;
+  scene.background = skyTexture;
 
-  const hemi = new THREE.HemisphereLight(0x9db4d6, 0x201d16, 0.8);
+  const hemi = new THREE.HemisphereLight(pal.hemiSky, pal.hemiGround, pal.hemiIntensity);
   scene.add(hemi);
-  const sun = new THREE.DirectionalLight(0xffe3ae, 2.4);
+  const sun = new THREE.DirectionalLight(pal.sun, pal.sunIntensity);
   sun.position.set(36, 48, 22);
   sun.castShadow = true;
   sun.shadow.mapSize.set(1024, 1024);
@@ -269,10 +350,10 @@ function buildCity(
 
   // --- Ground -------------------------------------------------------------
   const groundTexture = makeCanvasTexture(256, 256, (ctx, w, h) => {
-    ctx.fillStyle = '#141412';
+    ctx.fillStyle = pal.ground;
     ctx.fillRect(0, 0, w, h);
     for (let i = 0; i < 2600; i++) {
-      ctx.fillStyle = rand() > 0.5 ? 'rgba(255,255,255,0.025)' : 'rgba(0,0,0,0.16)';
+      ctx.fillStyle = rand() > 0.5 ? pal.groundSpeckA : pal.groundSpeckB;
       ctx.fillRect(rand() * w, rand() * h, 2, 2);
     }
   });
@@ -284,7 +365,45 @@ function buildCity(
   ground.rotation.x = -Math.PI / 2;
   ground.position.set(6, 0, 7);
   ground.receiveShadow = true;
+  ground.position.y = 0.02;
   scene.add(ground);
+
+  // Diorama base slab so the city reads as a crafted miniature.
+  const slab = new THREE.Mesh(
+    new THREE.BoxGeometry(96, 1.6, 76),
+    new THREE.MeshStandardMaterial({ color: pal.slab, roughness: 1 }),
+  );
+  slab.position.set(6, -0.82, 7);
+  slab.receiveShadow = true;
+  scene.add(slab);
+
+  // Parks (soft green patches) + a river ribbon accent.
+  const parkSpots: [number, number, number][] = [
+    [-20, -14, 7], [30, 18, 8], [-16, 24, 6.5], [36, -16, 6], [16, 30, 7], [-26, 6, 5.5],
+  ];
+  parkSpots.forEach(([x, z, r], i) => {
+    const park = new THREE.Mesh(
+      new THREE.CircleGeometry(r, 36),
+      new THREE.MeshStandardMaterial({ color: i % 2 ? pal.parkAlt : pal.park, roughness: 1 }),
+    );
+    park.rotation.x = -Math.PI / 2;
+    park.position.set(x, 0.035, z);
+    park.scale.set(1.25, 0.8, 1);
+    park.receiveShadow = true;
+    scene.add(park);
+  });
+  const riverCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(-38, 0, -24), new THREE.Vector3(-18, 0, -12),
+    new THREE.Vector3(-24, 0, 4), new THREE.Vector3(-12, 0, 20),
+    new THREE.Vector3(-18, 0, 38),
+  ]);
+  const river = new THREE.Mesh(
+    new THREE.TubeGeometry(riverCurve, 48, 1.5, 8, false),
+    new THREE.MeshStandardMaterial({ color: pal.river, roughness: 0.35 }),
+  );
+  river.scale.y = 0.12;
+  river.position.y = 0.05;
+  scene.add(river);
 
   // Warm glow pooling under the city centre.
   const glow = new THREE.Mesh(
@@ -292,7 +411,7 @@ function buildCity(
     new THREE.MeshBasicMaterial({
       color: YELLOW,
       transparent: true,
-      opacity: 0.045,
+      opacity: theme === 'dark' ? 0.045 : 0.0,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
     }),
@@ -303,7 +422,7 @@ function buildCity(
 
   // --- Minor road grid ------------------------------------------------------
   const gridMat = new THREE.MeshBasicMaterial({
-    color: 0x35352d,
+    color: pal.gridRoad,
     transparent: true,
     opacity: 0.85,
   });
@@ -327,7 +446,7 @@ function buildCity(
   scene.add(grid);
 
   // --- Arterial roads with dashed yellow centrelines -----------------------
-  const roadMat = new THREE.MeshStandardMaterial({ color: 0x23231e, roughness: 1 });
+  const roadMat = new THREE.MeshStandardMaterial({ color: pal.road, roughness: 1 });
   const dashPositions: { x: number; z: number; angle: number }[] = [];
   const studPositions: { x: number; z: number }[] = [];
   for (const [x1, z1, x2, z2] of MAIN_ROADS) {
@@ -355,7 +474,7 @@ function buildCity(
   }
   const dashes = new THREE.InstancedMesh(
     new THREE.BoxGeometry(1.15, 0.03, 0.22),
-    new THREE.MeshBasicMaterial({ color: YELLOW, transparent: true, opacity: 0.8 }),
+    new THREE.MeshBasicMaterial({ color: pal.dash, transparent: true, opacity: pal.dashOpacity }),
     dashPositions.length,
   );
   {
@@ -371,7 +490,7 @@ function buildCity(
 
   const studs = new THREE.InstancedMesh(
     new THREE.SphereGeometry(0.15, 8, 6),
-    new THREE.MeshBasicMaterial({ color: 0xffd97a }),
+    new THREE.MeshBasicMaterial({ color: theme === 'dark' ? 0xffd97a : 0x8a9a7b }),
     studPositions.length,
   );
   {
@@ -385,13 +504,13 @@ function buildCity(
 
   // --- Buildings (instanced, three height buckets for window density) ------
   const facadeTexture = makeCanvasTexture(128, 128, (ctx, w, h) => {
-    ctx.fillStyle = '#26261f';
+    ctx.fillStyle = pal.facade;
     ctx.fillRect(0, 0, w, h);
     for (let i = 0; i < 500; i++) {
       ctx.fillStyle = rand() > 0.5 ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.12)';
       ctx.fillRect(rand() * w, rand() * h, 3, 3);
     }
-    ctx.fillStyle = 'rgba(0,0,0,0.35)';
+    ctx.fillStyle = pal.facadeShade;
     ctx.fillRect(0, h - 10, w, 10);
   });
   const windowTexture = makeCanvasTexture(128, 128, (ctx, w, h) => {
@@ -403,9 +522,11 @@ function buildCity(
       for (let cy = 0; cy < rows; cy++) {
         if (rand() > 0.38) continue;
         const warm = rand() > 0.18;
-        ctx.fillStyle = warm
-          ? `rgba(255,210,122,${0.55 + rand() * 0.45})`
-          : `rgba(207,230,255,${0.5 + rand() * 0.4})`;
+        ctx.fillStyle = pal.windowLit
+          ? (warm
+            ? `rgba(255,210,122,${0.55 + rand() * 0.45})`
+            : `rgba(207,230,255,${0.5 + rand() * 0.4})`)
+          : `rgba(70,90,110,${0.5 + rand() * 0.35})`;
         ctx.fillRect(8 + cx * ((w - 16) / cols), 7 + cy * ((h - 14) / rows), 11, 7);
       }
     }
@@ -413,8 +534,8 @@ function buildCity(
 
   interface BuildingSpec { x: number; z: number; w: number; d: number; h: number; tint: THREE.Color }
   const buckets: BuildingSpec[][] = [[], [], []];
-  for (let cx = -24.5; cx <= 38.5; cx += 7) {
-    for (let cz = -17.5; cz <= 31.5; cz += 7) {
+  for (let cx = -31.5; cx <= 45.5; cx += 7) {
+    for (let cz = -24.5; cz <= 38.5; cz += 7) {
       const x = cx + (rand() - 0.5) * 1.2;
       const z = cz + (rand() - 0.5) * 1.2;
       const distCentre = Math.hypot(x - 4, z - 6);
@@ -423,14 +544,13 @@ function buildCity(
       if (MAIN_ROADS.some(([a, b, c, d]) => distToSegment(x, z, a, b, c, d) < 3.6)) continue;
       const height =
         1.6 + Math.pow(rand(), 2.1) * (2.2 + 7.5 * Math.exp(-distCentre / 26));
-      const warm = 0.82 + rand() * 0.3;
       const spec: BuildingSpec = {
         x,
         z,
         w: 3.6 + rand() * 1.8,
         d: 3.6 + rand() * 1.8,
         h: height,
-        tint: new THREE.Color(warm, warm * (0.96 + rand() * 0.05), warm * (0.88 + rand() * 0.08)),
+        tint: new THREE.Color(pal.buildings[Math.floor(rand() * pal.buildings.length)]),
       };
       buckets[height < 4 ? 0 : height < 7 ? 1 : 2].push(spec);
     }
@@ -438,7 +558,7 @@ function buildCity(
   const buildingGeo = new THREE.BoxGeometry(1, 1, 1);
   buildingGeo.translate(0, 0.5, 0);
   const roofGeo = new THREE.BoxGeometry(1, 1, 1);
-  const roofMat = new THREE.MeshStandardMaterial({ color: 0x1b1b18, roughness: 1 });
+  const roofMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1 });
   const allBuildings = buckets.flat();
   buckets.forEach((specs, bucketIdx) => {
     if (specs.length === 0) return;
@@ -450,9 +570,9 @@ function buildCity(
     emissiveMap.repeat.set(2, [2, 4, 6][bucketIdx]);
     const mat = new THREE.MeshStandardMaterial({
       map,
-      emissive: 0xffbe78,
+      emissive: theme === 'dark' ? 0xffbe78 : 0x465a6e,
       emissiveMap,
-      emissiveIntensity: 1.15,
+      emissiveIntensity: pal.emissiveIntensity,
       roughness: 0.92,
     });
     const mesh = new THREE.InstancedMesh(buildingGeo, mat, specs.length);
@@ -481,7 +601,9 @@ function buildCity(
         new THREE.Vector3(s.w + 0.22, 0.16, s.d + 0.22),
       );
       roofs.setMatrixAt(i, m);
+      roofs.setColorAt(i, new THREE.Color(pal.roofs[Math.floor(rand() * pal.roofs.length)]));
     });
+    if (roofs.instanceColor) roofs.instanceColor.needsUpdate = true;
   }
   roofs.castShadow = true;
   scene.add(roofs);
@@ -509,18 +631,78 @@ function buildCity(
         new THREE.Vector3(t.s, t.s, t.s),
       );
       mesh.setMatrixAt(i, m);
-      const g = 0.75 + rand() * 0.5;
-      mesh.setColorAt(i, new THREE.Color(0.1 * g, 0.24 * g, 0.15 * g));
+      const c = new THREE.Color(rand() > 0.5 ? pal.treeA : pal.treeB);
+      c.offsetHSL(0, 0, (rand() - 0.5) * 0.06);
+      mesh.setColorAt(i, c);
     });
     if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
     scene.add(mesh);
   };
   addTrees(cones, new THREE.ConeGeometry(0.62, 1.8, 7), 0.9);
   addTrees(rounds, new THREE.SphereGeometry(0.68, 8, 6), 1.05);
+  // Trunks for every tree.
+  const trunks = new THREE.InstancedMesh(
+    new THREE.CylinderGeometry(0.09, 0.12, 0.7, 6),
+    new THREE.MeshStandardMaterial({ color: pal.trunk, roughness: 1 }),
+    treeSpots.length,
+  );
+  {
+    const m = new THREE.Matrix4();
+    treeSpots.forEach((tr, i) => {
+      m.compose(new THREE.Vector3(tr.x, 0.35 * tr.s, tr.z), new THREE.Quaternion(),
+        new THREE.Vector3(tr.s, tr.s, tr.s));
+      trunks.setMatrixAt(i, m);
+    });
+  }
+  scene.add(trunks);
+
+  // Tiny cars parked/driving along the arterial roads.
+  const carSpots: { x: number; z: number; angle: number }[] = [];
+  for (const [x1, z1, x2, z2] of MAIN_ROADS) {
+    const len = Math.hypot(x2 - x1, z2 - z1);
+    const steps = Math.floor(len / 4.2);
+    for (let i = 1; i < steps; i++) {
+      if (rand() < 0.35) continue;
+      const tt = i / steps;
+      const side = i % 2 === 0 ? 0.72 : -0.72;
+      carSpots.push({
+        x: x1 + (x2 - x1) * tt + (-(z2 - z1) / len) * side,
+        z: z1 + (z2 - z1) * tt + ((x2 - x1) / len) * side,
+        angle: Math.atan2(-(z2 - z1), x2 - x1) + (side > 0 ? 0 : Math.PI),
+      });
+    }
+  }
+  const carColours = [0xd95f4b, 0x4a7ab5, 0xf2f0e6, 0x3d3d38, 0x7ab648, 0xe8a33d, 0x9a6ab5];
+  const carBody = new THREE.InstancedMesh(
+    new THREE.BoxGeometry(1.5, 0.34, 0.72),
+    new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.45, metalness: 0.25 }),
+    carSpots.length,
+  );
+  const carCabin = new THREE.InstancedMesh(
+    new THREE.BoxGeometry(0.78, 0.3, 0.62),
+    new THREE.MeshStandardMaterial({ color: theme === 'dark' ? 0x22282e : 0x9fc4d8, roughness: 0.25, metalness: 0.3 }),
+    carSpots.length,
+  );
+  {
+    const m = new THREE.Matrix4();
+    const one = new THREE.Vector3(1, 1, 1);
+    carSpots.forEach((c, i) => {
+      const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, c.angle, 0));
+      m.compose(new THREE.Vector3(c.x, 0.24, c.z), q, one);
+      carBody.setMatrixAt(i, m);
+      carBody.setColorAt(i, new THREE.Color(carColours[Math.floor(rand() * carColours.length)]));
+      m.compose(new THREE.Vector3(c.x, 0.54, c.z), q, one);
+      carCabin.setMatrixAt(i, m);
+    });
+    if (carBody.instanceColor) carBody.instanceColor.needsUpdate = true;
+  }
+  carBody.castShadow = true;
+  scene.add(carBody);
+  scene.add(carCabin);
 
   // --- Deck markers -----------------------------------------------------------
   const platformTexture = makeCanvasTexture(256, 256, (ctx, w, h) => {
-    ctx.fillStyle = '#1d1d19';
+    ctx.fillStyle = pal.platform;
     ctx.fillRect(0, 0, w, h);
     ctx.strokeStyle = '#FFC700';
     ctx.lineWidth = 6;
@@ -580,7 +762,7 @@ function buildCity(
     roughness: 0.6,
   });
   const platformGeo = new THREE.BoxGeometry(5.6, 0.36, 5.6);
-  const platformMat = new THREE.MeshStandardMaterial({ color: 0x191916, roughness: 1 });
+  const platformMat = new THREE.MeshStandardMaterial({ color: pal.platformBase, roughness: 1 });
   const platformTopGeo = new THREE.PlaneGeometry(5.6, 5.6);
   platformTopGeo.rotateX(-Math.PI / 2);
   const platformTopMat = new THREE.MeshStandardMaterial({ map: platformTexture, roughness: 1 });
@@ -612,6 +794,7 @@ function buildCity(
     for (const marker of markers.values()) {
       scene.remove(marker.group);
       marker.label.dispose();
+      marker.badge.dispose();
       marker.pinMat.dispose();
       marker.ringMat.dispose();
       marker.beamMat.dispose();
@@ -689,7 +872,11 @@ function buildCity(
         const label = new CanvasLabel(560, 190, LABEL_W);
         label.sprite.position.y = LABEL_Y;
         group.add(label.sprite);
-        drawLotLabel(label, lot);
+        drawLotLabel(label, lot, pal);
+        const badge = new CanvasLabel(160, 160, 1.35);
+        badge.sprite.position.y = 5.12;
+        group.add(badge.sprite);
+        drawCountBadge(badge, lot.availableSlots);
 
         const hit = new THREE.Mesh(hitGeo, hitMat);
         hit.position.y = 4.2;
@@ -711,6 +898,7 @@ function buildCity(
           ringMat,
           beamMat,
           label,
+          badge,
           phase: idx * 1.37,
           hoverT: 0,
           free: lot.availableSlots,
@@ -736,7 +924,8 @@ function buildCity(
       if (marker.free !== lot.availableSlots || marker.area !== lot.area) {
         marker.free = lot.availableSlots;
         marker.area = lot.area;
-        drawLotLabel(marker.label, lot);
+        drawLotLabel(marker.label, lot, pal);
+        drawCountBadge(marker.badge, lot.availableSlots);
         setPinColour(marker, lot.availableSlots);
       }
     }
@@ -850,14 +1039,17 @@ function buildCity(
         const target = marker.lotId === hoveredId ? 1 : 0;
         marker.hoverT += (target - marker.hoverT) * Math.min(1, dt * 10);
         marker.pin.scale.setScalar(1 + marker.hoverT * 0.16);
+        marker.badge.sprite.scale.setScalar(1.35 * (1 + marker.hoverT * 0.18));
         marker.pin.rotation.y = rig.currentAzimuth;
         if (reducedMotion) {
-          marker.pin.position.y = 4.5;
+          marker.pin.position.y = 4.5 + marker.hoverT * 0.45;
+          marker.badge.sprite.position.y = 5.12 + marker.hoverT * 0.45;
           marker.ringMat.opacity = 0.35 + marker.hoverT * 0.3;
           marker.ring.scale.setScalar(1);
           marker.beamMat.opacity = 0.13;
         } else {
-          marker.pin.position.y = 4.5 + Math.sin(elapsed * 1.7 + marker.phase) * 0.28;
+          marker.pin.position.y = 4.5 + Math.sin(elapsed * 1.7 + marker.phase) * 0.28 + marker.hoverT * 0.45;
+          marker.badge.sprite.position.y = 5.12 + Math.sin(elapsed * 1.7 + marker.phase) * 0.28 + marker.hoverT * 0.45;
           const pulse = (elapsed * 0.45 + marker.phase * 0.23) % 1;
           marker.ring.scale.setScalar(1 + pulse * 0.45);
           marker.ringMat.opacity = (1 - pulse) * 0.55 + marker.hoverT * 0.25;
@@ -885,27 +1077,46 @@ function buildCity(
       rig.detach();
       removeMarkers();
       // Only clones of these reached the GPU; host disposal covers those.
+      skyTexture.dispose();
       facadeTexture.dispose();
       windowTexture.dispose();
     },
   };
 }
 
+function currentTheme(): CityTheme {
+  return typeof document !== 'undefined' &&
+    document.documentElement.getAttribute('data-theme') === 'dark'
+    ? 'dark'
+    : 'light';
+}
+
 export default function CityMap3D(props: CityMap3DProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const tooltipRef = useRef<HTMLDivElement>(null);
   const [failed, setFailed] = useState(false);
+  const [theme, setTheme] = useState<CityTheme>(currentTheme);
   const propsRef = useRef(props);
   propsRef.current = props;
   const syncRef = useRef<((lots: Lot[]) => void) | null>(null);
   const unavailableCalled = useRef(false);
+
+  // Restyle the diorama when the site theme toggles.
+  useEffect(() => {
+    const observer = new MutationObserver(() => setTheme(currentTheme()));
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme'],
+    });
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
     const handle = mountScene(container, {
       fov: 46,
-      background: 0x111110,
+      background: theme === 'dark' ? 0x111110 : 0xe9efe0,
       onUnavailable: () => {
         if (!unavailableCalled.current) {
           unavailableCalled.current = true;
@@ -921,23 +1132,31 @@ export default function CityMap3D(props: CityMap3DProps) {
           (sync) => {
             syncRef.current = sync;
           },
+          theme,
         ),
     });
     return () => {
       syncRef.current = null;
       handle?.dispose();
     };
-  }, []);
+  }, [theme]);
 
   useEffect(() => {
     syncRef.current?.(props.lots);
   }, [props.lots]);
 
+  const pal = PALETTES[theme];
   return (
-    <div ref={containerRef} style={wrapperStyle} aria-label="3D map of Bayzo parking decks">
+    <div
+      ref={containerRef}
+      style={{ ...wrapperStyle, background: theme === 'dark' ? '#141412' : '#e9efe0' }}
+      aria-label="3D map of Bayzo parking decks"
+    >
       {!failed && (
         <>
-          <div style={chipStyle}>Drag to explore · Select a deck</div>
+          <div style={{ ...chipStyle, background: pal.chipBg, color: pal.chipText }}>
+            Drag to explore · Select a deck
+          </div>
           <div ref={tooltipRef} style={tooltipStyle} />
         </>
       )}

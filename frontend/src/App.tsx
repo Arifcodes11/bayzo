@@ -190,7 +190,7 @@ export default function App() {
       {waking && !serverOnline && (
         <div className="wake-banner" role="status">
           <span className="wake-dot" />
-          <span>Waking up the Bayzo server… free hosting sleeps when idle, this takes up to a minute. Explore the preview meanwhile.</span>
+          <span>Connecting to live availability…</span>
         </div>
       )}
 

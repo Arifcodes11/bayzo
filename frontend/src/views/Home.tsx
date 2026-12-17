@@ -36,7 +36,7 @@ function cleanReasons(reasons?: string[]): string[] {
   return reasons
     .map((r) => r.trim())
     .filter((r) => r.length > 0 && !/(₹|Rs\.?\s?\d|\/hr|per hour)/i.test(r))
-    .slice(0, 2);
+    .slice(0, 1);
 }
 
 export default function Home({ lots, isLive }: { lots: Lot[]; isLive: boolean }) {
@@ -143,15 +143,15 @@ export default function Home({ lots, isLive }: { lots: Lot[]; isLive: boolean })
               </p>
               <dl className="hm-stats" aria-label="Bayzo at a glance">
                 <div>
-                  <dt>{totalFree}</dt>
+                  <dt>{isLive ? totalFree : '—'}</dt>
                   <dd>bays free now</dd>
                 </div>
                 <div>
-                  <dt>{lots.length}</dt>
+                  <dt>{isLive ? lots.length : '—'}</dt>
                   <dd>parking decks</dd>
                 </div>
                 <div>
-                  <dt>{areasCovered}</dt>
+                  <dt>{isLive ? areasCovered : '—'}</dt>
                   <dd>areas covered</dd>
                 </div>
                 <div>
@@ -195,7 +195,7 @@ export default function Home({ lots, isLive }: { lots: Lot[]; isLive: boolean })
               </div>
               <figcaption className="hm-map-caption">
                 <span><b>Live 3D map</b> · drag to explore, select a deck to book</span>
-                <span className="hm-free-note"><i aria-hidden="true" />{totalFree} free</span>
+                <span className="hm-free-note"><i aria-hidden="true" />{isLive ? `${totalFree} free` : 'live count soon'}</span>
               </figcaption>
             </figure>
           </div>
@@ -225,7 +225,7 @@ export default function Home({ lots, isLive }: { lots: Lot[]; isLive: boolean })
                 type="search"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Metro, Sony Signal, Forum…"
+                placeholder="Forum, Metro, Sony Signal…"
                 aria-label="Search parking by landmark or deck name"
               />
             </div>
@@ -247,7 +247,7 @@ export default function Home({ lots, isLive }: { lots: Lot[]; isLive: boolean })
       </section>
 
       {/* --------------------------------------------------------- areas */}
-      <section className="hm-section wrap" id="areas">
+      <section className="hm-section hm-full hm-bg-white" id="areas">
         <Reveal>
           <div className="hm-head">
             <div>
@@ -284,7 +284,7 @@ export default function Home({ lots, isLive }: { lots: Lot[]; isLive: boolean })
       </section>
 
       {/* ------------------------------------------- decks (AI picks merged) */}
-      <section className="hm-section wrap" id="find-parking">
+      <section className="hm-section hm-full hm-bg-concrete" id="find-parking">
         <Reveal>
           <div className="hm-head">
             <div>
@@ -380,16 +380,13 @@ export default function Home({ lots, isLive }: { lots: Lot[]; isLive: boolean })
                         </div>
                       </div>
 
-                      {ai && ai.reasons.length > 0 ? (
-                        <ul className="hm-ai-reasons">
-                          {ai.reasons.map((r) => <li key={r}>{r}</li>)}
-                        </ul>
-                      ) : (
-                        <div className="tags hm-tags">
-                          {shownAmenities.map((a) => <span className="tag" key={a}>{a}</span>)}
-                          {extraAmenities > 0 && <span className="tag">+{extraAmenities} more</span>}
-                        </div>
-                      )}
+                      <div className="tags hm-tags">
+                        {shownAmenities.map((a) => <span className="tag" key={a}>{a}</span>)}
+                        {extraAmenities > 0 && <span className="tag">+{extraAmenities} more</span>}
+                      </div>
+                      <p className="hm-ai-note" aria-hidden={!ai || ai.reasons.length === 0}>
+                        {ai && ai.reasons.length > 0 ? `✦ ${ai.reasons[0]}` : ' '}
+                      </p>
 
                       <div className="hm-lot-meta">
                         <span className={`free-pill${lot.availableSlots === 0 ? ' full' : ''}`}>
@@ -418,7 +415,7 @@ export default function Home({ lots, isLive }: { lots: Lot[]; isLive: boolean })
       </section>
 
       {/* ------------------------------------------------------ live map */}
-      <section className="hm-section wrap" id="live-map">
+      <section className="hm-section hm-full hm-bg-white" id="live-map">
         <Reveal>
           <div className="hm-head">
             <div>
@@ -428,7 +425,7 @@ export default function Home({ lots, isLive }: { lots: Lot[]; isLive: boolean })
             </div>
             <span className="free-pill free-pill-lg">
               <i aria-hidden="true" />
-              {totalFree} bays free across Bengaluru
+              {isLive ? `${totalFree} bays free across Bengaluru` : 'Connecting to live availability…'}
             </span>
           </div>
         </Reveal>
@@ -541,7 +538,7 @@ export default function Home({ lots, isLive }: { lots: Lot[]; isLive: boolean })
       </section>
 
       {/* ----------------------------------------------------------- CTA */}
-      <section className="hm-section wrap" id="list-your-space">
+      <section className="hm-section hm-full hm-bg-concrete" id="list-your-space">
         <Reveal>
           <div className="hm-cta">
             <div className="hm-cta-copy">
@@ -560,7 +557,7 @@ export default function Home({ lots, isLive }: { lots: Lot[]; isLive: boolean })
               </button>
             </div>
             <div className="hm-cta-photo" aria-hidden="true">
-              <Photo src={areaImage('Koramangala')} alt="" area="Koramangala" seed={1} />
+              <Photo src={deckImage({ area: 'Koramangala', name: 'Koramangala Forum Hub' })} alt="" area="Koramangala" seed={1} />
             </div>
           </div>
         </Reveal>
