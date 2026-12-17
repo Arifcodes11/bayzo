@@ -534,9 +534,9 @@ h2 { font-size: clamp(1.9rem, 4vw, 2.9rem); letter-spacing: -0.028em; }
 }
 .float-chip .chip-dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
 .float-chip small { color: var(--secondary); font-weight: 500; }
-.chip-held { top: 34px; left: -26px; animation-delay: 0s, 0.55s; }
-.chip-qr { bottom: 96px; right: -30px; animation-delay: 1.2s, 0.75s; }
-.chip-free { bottom: -18px; left: 8px; animation-delay: 2.1s, 0.95s; }
+.chip-held { top: -20px; left: -14px; animation-delay: 0s, 0.55s; }
+.chip-qr { bottom: -20px; right: -10px; animation-delay: 1.2s, 0.75s; }
+.chip-free { top: 46%; left: -38px; animation-delay: 2.1s, 0.95s; }
 
 /* marquee */
 .marquee {
