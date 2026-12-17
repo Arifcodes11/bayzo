@@ -44,20 +44,26 @@ export function prefersReducedMotion(): boolean {
 /** Eased count-up that starts when `active` becomes true. */
 export function useCountUp(target: number, active: boolean, duration = 1500): number {
   const [value, setValue] = useState(0);
+  const fromRef = useRef(0);
 
   useEffect(() => {
     if (!active) return;
-    if (prefersReducedMotion() || target === 0) {
+    if (prefersReducedMotion() || target === fromRef.current) {
+      fromRef.current = target;
       setValue(target);
       return;
     }
     let raf = 0;
+    const from = fromRef.current;
     const start = performance.now();
     const tick = (now: number) => {
       const p = Math.min(1, (now - start) / duration);
       const eased = 1 - Math.pow(2, -10 * p); // easeOutExpo
-      setValue(Math.round(target * (p === 1 ? 1 : eased)));
+      const next = p === 1 ? target : Math.round(from + (target - from) * eased);
+      fromRef.current = next;
+      setValue(next);
       if (p < 1) raf = requestAnimationFrame(tick);
+      else { fromRef.current = target; setValue(target); }
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);

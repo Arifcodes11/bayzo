@@ -173,7 +173,7 @@ export default function Home({ lots, isLive }: { lots: Lot[]; isLive: boolean })
   };
 
   const tickerItems = [
-    ...areaTiles.map((t) => `${t.name} · ${t.free} bays free`),
+    ...areaTiles.map((t) => isLive ? `${t.name} · ${t.free} bays free` : `${t.name} · live soon`),
     'Pay by UPI',
     'QR gate entry',
     'Free cancellation 2 hrs before',
@@ -242,68 +242,29 @@ export default function Home({ lots, isLive }: { lots: Lot[]; isLive: boolean })
               </dl>
             </div>
 
-            <figure className="hm-map-card lx-map-card">
-              <div className="hm-map-frame lx-map-frame" aria-label="3D live map of Bayzo parking decks across Bengaluru">
-                {mapUnavailable ? (
-                  <div className="hm-map-fallback" aria-hidden="true">
-                    <AreaArt area="MG Road" seed={3} />
-                  </div>
-                ) : (
-                  <ErrorBoundary
-                    onError={() => setMapUnavailable(true)}
-                    fallback={(
-                      <div className="hm-map-fallback" aria-hidden="true">
-                        <AreaArt area="MG Road" seed={3} />
-                      </div>
-                    )}
-                  >
-                    <Suspense fallback={(
-                      <div className="hm-map-skeleton lx-skeleton" role="status">
-                        <span className="hm-skel-pin" aria-hidden="true" />
-                        <p>Lighting up the city…</p>
-                        <span className="hm-skel-bar" aria-hidden="true" />
-                        <span className="hm-skel-bar hm-skel-bar-short" aria-hidden="true" />
-                      </div>
-                    )}>
-                      <CityMap3D
-                        lots={lots}
-                        onSelectLot={(lotId: number) => navigate({ name: 'lot', id: lotId })}
-                        onUnavailable={() => setMapUnavailable(true)}
-                      />
-                    </Suspense>
-                  </ErrorBoundary>
-                )}
-              </div>
-
-              {isLive && mostFree && (
-                <button
-                  type="button"
-                  className="lx-float-card lx-float-a"
-                  onClick={() => navigate({ name: 'lot', id: mostFree.id })}
-                  aria-label={`${mostFree.name}, ${mostFree.availableSlots} bays free. View deck`}
-                >
-                  <span className="lx-float-kicker"><span className="lx-live-dot" aria-hidden="true" /> Most bays free</span>
-                  <b>{mostFree.name}</b>
-                  <span>{mostFree.availableSlots} free · {formatINR(mostFree.pricePerHour)}/hr →</span>
-                </button>
-              )}
-              {isLive && cheapest && cheapest.id !== mostFree?.id && (
-                <button
-                  type="button"
-                  className="lx-float-card lx-float-b"
-                  onClick={() => navigate({ name: 'lot', id: cheapest.id })}
-                  aria-label={`Cheapest deck ${cheapest.name} at ${formatINR(cheapest.pricePerHour)} per hour. View deck`}
-                >
-                  <span className="lx-float-kicker">💛 Best price</span>
-                  <b>{formatINR(cheapest.pricePerHour)}/hr · {cheapest.area}</b>
-                  <span>{cheapest.name} →</span>
-                </button>
-              )}
-
-              <figcaption className="hm-map-caption lx-map-caption">
-                <span>Drag to explore · select a glowing deck to book</span>
-                <span className="hm-free-note"><i aria-hidden="true" />{isLive ? `${totalFree} free` : '— free'}</span>
-              </figcaption>
+            <figure className="lx-hero-visual" aria-label="Bayzo parking deck at night with EV charging on the roof">
+              <img
+                className="lx-hero-deck-img"
+                src="/images/hero-deck.webp"
+                alt="Glowing multi-level Bayzo parking deck at night, EV chargers on the roof"
+                loading="eager"
+                fetchPriority="high"
+              />
+              <span className="lx-hero-chip lx-chip-open" role="status">
+                <span className="lx-live-dot" aria-hidden="true" />
+                {isLive ? <><b>{totalFree}</b>&nbsp;Bays Open</> : 'Live bays connecting…'}
+              </span>
+              <span className="lx-hero-chip lx-chip-ev">
+                <span className="lx-chip-bolt" aria-hidden="true">⚡</span> EV Ready
+              </span>
+              <button
+                type="button"
+                className="lx-hero-chip lx-chip-price"
+                onClick={scrollToDecks}
+                aria-label={isLive && cheapest ? `Decks from ${formatINR(cheapest.pricePerHour)} per hour. See decks` : 'See decks and prices'}
+              >
+                {isLive && cheapest ? <>from <b>{formatINR(cheapest.pricePerHour)}/hr</b></> : 'See prices'} <span aria-hidden="true">→</span>
+              </button>
             </figure>
           </div>
 
@@ -313,7 +274,7 @@ export default function Home({ lots, isLive }: { lots: Lot[]; isLive: boolean })
             onSubmit={(e) => { e.preventDefault(); scrollToDecks(); }}
           >
             <div className="hm-field">
-              <label htmlFor="search-area">📍 Where</label>
+              <label htmlFor="search-area">Where</label>
               <select
                 id="search-area"
                 value={area}
@@ -326,7 +287,7 @@ export default function Home({ lots, isLive }: { lots: Lot[]; isLive: boolean })
               </select>
             </div>
             <div className="hm-field">
-              <label htmlFor="search-what">🔎 Near</label>
+              <label htmlFor="search-what">Near</label>
               <input
                 id="search-what"
                 type="search"
@@ -337,7 +298,7 @@ export default function Home({ lots, isLive }: { lots: Lot[]; isLive: boolean })
               />
             </div>
             <div className="hm-field hm-field-time">
-              <label htmlFor="search-arriving">🕐 Arriving</label>
+              <label htmlFor="search-arriving">Arriving</label>
               <input
                 id="search-arriving"
                 type="time"
@@ -372,7 +333,7 @@ export default function Home({ lots, isLive }: { lots: Lot[]; isLive: boolean })
       <section className="hm-section hm-full hm-bg-white lx-section" id="areas">
         <Reveal>
           <div className="hm-head lx-head">
-            <p className="lx-kicker">Start with your area</p>
+            <p className="lx-kicker"><span className="lx-kicker-no">01</span> Start with your area</p>
             <h2>Wherever you&rsquo;re headed in Bengaluru</h2>
             <p className="hm-head-sub">Tap an area — we&rsquo;ll show only decks near you, with live free-bay counts.</p>
           </div>
@@ -384,13 +345,13 @@ export default function Home({ lots, isLive }: { lots: Lot[]; isLive: boolean })
                 type="button"
                 className={`hm-area-card lx-area-card${area === tile.name ? ' active' : ''}`}
                 onClick={() => pickArea(tile.name)}
-                aria-label={`Show parking in ${tile.name}, ${tile.free} bays free`}
+                aria-label={isLive ? `Show parking in ${tile.name}, ${tile.free} bays free` : `Show parking in ${tile.name}`}
                 aria-pressed={area === tile.name}
               >
                 <span className="hm-area-art lx-area-art" aria-hidden="true">
                   <Photo src={areaImage(tile.name)} alt="" area={tile.name} seed={tile.seed} />
                   <span className="lx-area-free">
-                    <span className="lx-live-dot" aria-hidden="true" />{tile.free} free
+                    <span className="lx-live-dot" aria-hidden="true" />{isLive ? `${tile.free} free` : '— free'}
                   </span>
                 </span>
                 <span className="hm-area-body">
@@ -413,7 +374,7 @@ export default function Home({ lots, isLive }: { lots: Lot[]; isLive: boolean })
       <section className="hm-section hm-full hm-bg-concrete lx-section" id="find-parking">
         <Reveal>
           <div className="hm-head lx-head">
-            <p className="lx-kicker">Live availability</p>
+            <p className="lx-kicker"><span className="lx-kicker-no">02</span> Live availability</p>
             <h2>Decks with a bay waiting for you</h2>
             <p className="hm-head-sub">
               Real counts, updated live. The bar shows how full each deck is —
@@ -468,7 +429,7 @@ export default function Home({ lots, isLive }: { lots: Lot[]; isLive: boolean })
           </div>
         ) : filtered.length === 0 ? (
           <div className="empty-state lx-empty">
-            <p className="lx-empty-icon" aria-hidden="true">🅿️</p>
+            <p className="lx-empty-icon" aria-hidden="true">P</p>
             <h3>No bays match that search — yet</h3>
             <p>Try another area. New decks join Bayzo as the city grows.</p>
             <p style={{ marginTop: '1.2rem' }}>
@@ -547,7 +508,7 @@ export default function Home({ lots, isLive }: { lots: Lot[]; isLive: boolean })
                       </p>
 
                       <div className="lx-lot-meta">
-                        <span>{lot.amenities.includes('EV Charging') ? '⚡ EV charging' : '🚗 Car & bike'}</span>
+                        <span>{lot.amenities.includes('EV Charging') ? '⚡ EV charging' : 'Car & bike'}</span>
                         <span><ClockIcon /> {lot.openHours}</span>
                         <span>Height {(2.2 + (lot.id % 5) * 0.2).toFixed(1)}m</span>
                       </div>
@@ -571,11 +532,88 @@ export default function Home({ lots, isLive }: { lots: Lot[]; isLive: boolean })
         )}
       </section>
 
+      {/* ------------------------------------------------- explore in 3D */}
+      <section className="hm-section hm-full hm-bg-concrete lx-section lx-3d-section" id="explore-3d">
+        <Reveal>
+          <div className="hm-head lx-head">
+            <p className="lx-kicker"><span className="lx-kicker-no">03</span> The city, lit in gold</p>
+            <h2>Explore Bengaluru in 3D</h2>
+            <p className="hm-head-sub">
+              Drag to fly over the city. Every glowing pin is a real Bayzo deck —
+              select one to see live bays and book.
+            </p>
+          </div>
+        </Reveal>
+        <Reveal delay={40}>
+          <figure className="hm-map-card lx-map-card lx-3d-card">
+            <div className="hm-map-frame lx-map-frame lx-3d-frame" aria-label="3D live map of Bayzo parking decks across Bengaluru">
+              {mapUnavailable ? (
+                <div className="hm-map-fallback" aria-hidden="true">
+                  <AreaArt area="MG Road" seed={3} />
+                </div>
+              ) : (
+                <ErrorBoundary
+                  onError={() => setMapUnavailable(true)}
+                  fallback={(
+                    <div className="hm-map-fallback" aria-hidden="true">
+                      <AreaArt area="MG Road" seed={3} />
+                    </div>
+                  )}
+                >
+                  <Suspense fallback={(
+                    <div className="hm-map-skeleton lx-skeleton" role="status">
+                      <span className="hm-skel-pin" aria-hidden="true" />
+                      <p>Lighting up the city…</p>
+                      <span className="hm-skel-bar" aria-hidden="true" />
+                      <span className="hm-skel-bar hm-skel-bar-short" aria-hidden="true" />
+                    </div>
+                  )}>
+                    <CityMap3D
+                      lots={lots}
+                      onSelectLot={(lotId: number) => navigate({ name: 'lot', id: lotId })}
+                      onUnavailable={() => setMapUnavailable(true)}
+                    />
+                  </Suspense>
+                </ErrorBoundary>
+              )}
+            </div>
+            {isLive && mostFree && (
+              <button
+                type="button"
+                className="lx-float-card lx-float-a"
+                onClick={() => navigate({ name: 'lot', id: mostFree.id })}
+                aria-label={`${mostFree.name}, ${mostFree.availableSlots} bays free. View deck`}
+              >
+                <span className="lx-float-kicker"><span className="lx-live-dot" aria-hidden="true" /> Most bays free</span>
+                <b>{mostFree.name}</b>
+                <span>{mostFree.availableSlots} free · {formatINR(mostFree.pricePerHour)}/hr →</span>
+              </button>
+            )}
+            {isLive && cheapest && cheapest.id !== mostFree?.id && (
+              <button
+                type="button"
+                className="lx-float-card lx-float-b"
+                onClick={() => navigate({ name: 'lot', id: cheapest.id })}
+                aria-label={`Cheapest deck ${cheapest.name} at ${formatINR(cheapest.pricePerHour)} per hour. View deck`}
+              >
+                <span className="lx-float-kicker">Best price</span>
+                <b>{formatINR(cheapest.pricePerHour)}/hr · {cheapest.area}</b>
+                <span>{cheapest.name} →</span>
+              </button>
+            )}
+            <figcaption className="hm-map-caption lx-map-caption">
+              <span>Drag to explore · select a glowing deck to book</span>
+              <span className="hm-free-note"><i aria-hidden="true" />{isLive ? `${totalFree} free` : '— free'}</span>
+            </figcaption>
+          </figure>
+        </Reveal>
+      </section>
+
       {/* ------------------------------------------------------ live map */}
       <section className="hm-section hm-full hm-bg-white lx-section" id="live-map">
         <Reveal>
           <div className="hm-head lx-head">
-            <p className="lx-kicker">Real streets, live counts</p>
+            <p className="lx-kicker"><span className="lx-kicker-no">04</span> Real streets, live counts</p>
             <h2>Every deck, on the real map</h2>
             <p className="hm-head-sub">
               Yellow pins show free bays right now. Tap a pin to see the deck,
@@ -610,7 +648,7 @@ export default function Home({ lots, isLive }: { lots: Lot[]; isLive: boolean })
         <div className="wrap hm-section lx-section">
           <Reveal>
             <div className="hm-head lx-head lx-head-center">
-              <p className="lx-kicker">Simple, in plain words</p>
+              <p className="lx-kicker"><span className="lx-kicker-no">05</span> Simple, in plain words</p>
               <h2>Parked in under a minute</h2>
               <p className="hm-head-sub">Three steps. That&rsquo;s the whole app.</p>
             </div>
@@ -619,15 +657,15 @@ export default function Home({ lots, isLive }: { lots: Lot[]; isLive: boolean })
           <div className="lx-steps">
             {[
               {
-                num: '1', icon: '🅿️', title: 'Pick your bay',
+                num: '1', icon: 'P', title: 'Pick your bay',
                 body: 'Choose a deck near where you are going and tap a free bay. We lock it for you alone — nobody else can take it.',
               },
               {
-                num: '2', icon: '📲', title: 'Pay by UPI',
+                num: '2', icon: '₹', title: 'Pay by UPI',
                 body: 'Scan the QR with GPay, PhonePe or any UPI app. Enter the UTR number and your booking is confirmed instantly.',
               },
               {
-                num: '3', icon: '🎟️', title: 'Scan QR at the gate',
+                num: '3', icon: 'QR', title: 'Scan QR at the gate',
                 body: 'Show your QR pass at entry, park, and scan again when you leave. Done — no cash, no tickets, no circling.',
               },
             ].map((step, i) => (
@@ -645,7 +683,7 @@ export default function Home({ lots, isLive }: { lots: Lot[]; isLive: boolean })
 
           <Reveal delay={120}>
             <div className="lx-price-strip" role="note">
-              <span>💛 <b>Honest pricing:</b> the price on the card is the full price.</span>
+              <span><b>Honest pricing:</b> the price on the card is the full price.</span>
               <span>No convenience fee</span>
               <span>No surge later</span>
               <span>Full refund if you cancel 2+ hrs early</span>
@@ -658,7 +696,7 @@ export default function Home({ lots, isLive }: { lots: Lot[]; isLive: boolean })
       <section className="hm-section hm-full hm-bg-white lx-section" id="why-bayzo">
         <Reveal>
           <div className="hm-head lx-head">
-            <p className="lx-kicker">Why Bayzo feels different</p>
+            <p className="lx-kicker"><span className="lx-kicker-no">06</span> Why Bayzo feels different</p>
             <h2>Built so two drivers never get one bay</h2>
             <p className="hm-head-sub">Small details, engineered seriously — so parking stops being the worst part of your trip.</p>
           </div>
@@ -667,7 +705,7 @@ export default function Home({ lots, isLive }: { lots: Lot[]; isLive: boolean })
         <div className="lx-bento">
           <Reveal className="lx-bento-wide">
             <article className="lx-bento-card lx-bento-hero">
-              <span className="lx-bento-icon" aria-hidden="true">🔒</span>
+              <span className="lx-bento-icon" aria-hidden="true">⬢</span>
               <h3>Your bay is locked, only for you</h3>
               <p>
                 The second you book, that exact bay is held in our system and
@@ -698,7 +736,7 @@ export default function Home({ lots, isLive }: { lots: Lot[]; isLive: boolean })
 
           <Reveal delay={140}>
             <article className="lx-bento-card">
-              <span className="lx-bento-icon" aria-hidden="true">📈</span>
+              <span className="lx-bento-icon" aria-hidden="true">↗</span>
               <h3>Know before you go</h3>
               <p>Demand forecast shows busy hours for every deck, so you can arrive when bays are plenty.</p>
               <div className="lx-demand" aria-hidden="true">
@@ -712,7 +750,7 @@ export default function Home({ lots, isLive }: { lots: Lot[]; isLive: boolean })
 
           <Reveal delay={80}>
             <article className="lx-bento-card">
-              <span className="lx-bento-icon" aria-hidden="true">🎟️</span>
+              <span className="lx-bento-icon lx-bento-icon-sm" aria-hidden="true">QR</span>
               <h3>QR pass, zero paper</h3>
               <p>One scan in, one scan out. Overstay is priced fairly per started hour, after a 15-minute grace.</p>
             </article>
@@ -720,7 +758,7 @@ export default function Home({ lots, isLive }: { lots: Lot[]; isLive: boolean })
 
           <Reveal delay={140}>
             <article className="lx-bento-card">
-              <span className="lx-bento-icon" aria-hidden="true">📲</span>
+              <span className="lx-bento-icon" aria-hidden="true">₹</span>
               <h3>UPI, the way India pays</h3>
               <p>No cards, no wallet top-ups. Pay from the UPI app you already use, refund straight back the same way.</p>
             </article>
@@ -728,12 +766,18 @@ export default function Home({ lots, isLive }: { lots: Lot[]; isLive: boolean })
 
           <Reveal delay={200} className="lx-bento-wide">
             <article className="lx-bento-card lx-bento-owner">
-              <span className="lx-bento-icon" aria-hidden="true">🏙️</span>
+              <span className="lx-bento-icon" aria-hidden="true">⌂</span>
               <h3>Empty bays become income</h3>
               <p>
                 Deck owners list in minutes, watch live bookings, and get UPI
                 settlements — while drivers finally find parking. The city wins both ways.
               </p>
+              <div className="lx-owner-metrics" aria-label="Owner benefits">
+                <span><b>{isLive ? totalFree : '—'}</b><small>bays booked live</small></span>
+                <span><b>UPI</b><small>settled to you</small></span>
+                <span><b>QR</b><small>gate, no hardware</small></span>
+                <span><b>0</b><small>listing fee</small></span>
+              </div>
               <button
                 type="button"
                 className="lx-text-link"
@@ -761,7 +805,7 @@ export default function Home({ lots, isLive }: { lots: Lot[]; isLive: boolean })
           <Reveal>
             <p className="lx-voices-note">
               Highest rated right now: <b>{topRated.name}</b> in {topRated.area} · ★ {topRated.rating.toFixed(1)} ·{' '}
-              {formatINR(topRated.pricePerHour)}/hr · {totalBays} bays live across the network.
+              {formatINR(topRated.pricePerHour)}/hr · {totalBays} total bays · {totalFree} free now across the network.
             </p>
           </Reveal>
         )}
@@ -772,7 +816,7 @@ export default function Home({ lots, isLive }: { lots: Lot[]; isLive: boolean })
         <div className="lx-faq-wrap">
           <Reveal>
             <div className="hm-head lx-head lx-head-center">
-              <p className="lx-kicker">Questions, answered simply</p>
+              <p className="lx-kicker"><span className="lx-kicker-no">07</span> Questions, answered simply</p>
               <h2>Everything drivers ask us</h2>
               <p className="hm-head-sub">No fine print. If it matters, it&rsquo;s written here.</p>
             </div>
@@ -826,6 +870,12 @@ export default function Home({ lots, isLive }: { lots: Lot[]; isLive: boolean })
                 <li>UPI payments settled straight to you</li>
                 <li>Gate QR scanning, zero extra hardware</li>
               </ul>
+              <div className="lx-cta-stats" aria-label="Bayzo owner numbers">
+                <span><b>{isLive ? lots.length : '—'}</b><small>live decks</small></span>
+                <span><b>{isLive ? totalBays : '—'}</b><small>total bays</small></span>
+                <span><b>{isLive ? totalFree : '—'}</b><small>free right now</small></span>
+                <span><b>★ {isLive ? avgRating.toFixed(1) : '—'}</b><small>driver rating</small></span>
+              </div>
               <button
                 type="button"
                 className="btn btn-yellow hm-cta-btn lx-btn-shine"

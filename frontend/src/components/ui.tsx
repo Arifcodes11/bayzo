@@ -312,10 +312,10 @@ export function AreaArt({ area, seed = 0 }: { area: string; seed?: number }) {
             opacity={yours ? 1 : 0.96}
           />
         ))}
-        <text x="227" y="148" textAnchor="middle" fontFamily="'Space Grotesk', sans-serif" fontWeight="700" fontSize="17" fill="#ffc700">P</text>
+        <text x="227" y="148" textAnchor="middle" fontFamily="'Sora', sans-serif" fontWeight="700" fontSize="17" fill="#ffc700">P</text>
         {/* roof sign, seated on the deck's top edge (clear of slice crop) */}
         <rect x="178" y="38" width="44" height="36" rx="10" fill="#ffc700" stroke="#111111" strokeWidth="3" />
-        <text x="200" y="64" textAnchor="middle" fontFamily="'Space Grotesk', sans-serif" fontWeight="700" fontSize="22" fill="#111111">P</text>
+        <text x="200" y="64" textAnchor="middle" fontFamily="'Sora', sans-serif" fontWeight="700" fontSize="22" fill="#111111">P</text>
       </g>
 
       {/* trees */}
