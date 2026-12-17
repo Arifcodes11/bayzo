@@ -3211,3 +3211,7 @@ html:not([data-theme='dark']) .lx-head h2{color:#141310}
 @media (prefers-reduced-motion:reduce){
   .reveal{transform:none}
 }
+
+/* 3D section overflow guard */
+.hm-3d, .lx-3d { overflow: hidden; max-width: 100%; }
+body { overflow-x: hidden; }
