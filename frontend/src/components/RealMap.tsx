@@ -15,8 +15,8 @@ type L = typeof Leaflet;
 
 const LIGHT_TILES = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 const LIGHT_ATTR = '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a> contributors';
-const DARK_TILES = 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png';
-const DARK_ATTR = '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions" target="_blank" rel="noreferrer">CARTO</a>';
+const DARK_TILES = LIGHT_TILES; // CARTO basemaps now require an API key; OSM tiles + CSS dark filter instead (free, no key)
+const DARK_ATTR = LIGHT_ATTR;
 
 function currentTheme(): 'light' | 'dark' {
   return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
@@ -98,6 +98,7 @@ export default function RealMap({
           const dark = currentTheme() === 'dark';
           if (tilesRef.current) tilesRef.current.remove();
           tilesRef.current = Lib.tileLayer(dark ? DARK_TILES : LIGHT_TILES, {
+            className: dark ? 'bayzo-tiles-dark' : '',
             attribution: dark ? DARK_ATTR : LIGHT_ATTR,
             maxZoom: 19,
             subdomains: 'abcd',

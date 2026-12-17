@@ -1802,3 +1802,6 @@ tbody tr:hover { background: var(--surface-2); }
   .ai-typing i, .payment-check { animation: none; }
   .photo-img { transition: none; }
 }
+
+/* Dark map: invert OSM tiles (CARTO requires API key now) */
+.bayzo-tiles-dark { filter: invert(90%) hue-rotate(180deg) brightness(0.9) contrast(0.9); }
