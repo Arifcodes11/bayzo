@@ -258,17 +258,17 @@ const PALETTES: Record<CityTheme, Palette> = {
     chipBg: 'rgba(255,255,255,0.88)', chipText: '#111111',
   },
   dark: {
-    skyTop: '#1d1c17', skyBottom: '#111110', fog: 0x111110,
+    skyTop: '#0d0c0a', skyBottom: '#050505', fog: 0x070706,
     ground: '#171713', groundSpeckA: 'rgba(255,255,255,0.025)', groundSpeckB: 'rgba(0,0,0,0.16)',
-    slab: 0x23231e, park: 0x1f3320, parkAlt: 0x27402a, river: 0x1d3a4a,
-    gridRoad: 0x2c2c26, road: 0x23231e, dash: 0xffc700, dashOpacity: 0.8,
-    facade: '#26261f', facadeShade: 'rgba(0,0,0,0.35)', windowLit: true,
-    roofs: [0x1b1b18, 0x242420, 0x2a2118, 0x1e2a22],
+    slab: 0x14120e, park: 0x16281a, parkAlt: 0x1c3320, river: 0x14242e,
+    gridRoad: 0x2a2416, road: 0x1c1912, dash: 0xffc700, dashOpacity: 1,
+    facade: '#191713', facadeShade: 'rgba(0,0,0,0.5)', windowLit: true,
+    roofs: [0x141210, 0x1d1912, 0x2a2114, 0x171a16],
     buildings: ['#8a7a5f', '#7a6a55', '#6f7a68', '#8a6a5a', '#5f6b7a', '#7d7466'],
     treeA: 0x2e5d3a, treeB: 0x3d7350, trunk: 0x4a3828,
-    platform: '#1d1d19', platformEdge: 0xffc700, platformBase: 0x191916,
-    hemiSky: 0x9db4d6, hemiGround: 0x201d16, hemiIntensity: 0.8,
-    sun: 0xffe3ae, sunIntensity: 2.4, emissiveIntensity: 1.15,
+    platform: '#161410', platformEdge: 0xffc700, platformBase: 0x0e0d0b,
+    hemiSky: 0xffe0a3, hemiGround: 0x1a160e, hemiIntensity: 0.75,
+    sun: 0xffd98a, sunIntensity: 2.6, emissiveIntensity: 1.9,
     labelBg: 'rgba(17,17,17,0.92)', labelStroke: 'rgba(255,199,0,0.55)', labelText: '#F4F3EE',
     chipBg: 'rgba(17,17,17,0.82)', chipText: '#F4F3EE',
   },
@@ -563,7 +563,7 @@ function buildCity(
     emissiveMap.repeat.set(2, [2, 4, 6][bucketIdx]);
     const mat = new THREE.MeshStandardMaterial({
       map,
-      emissive: theme === 'dark' ? 0xffbe78 : 0x465a6e,
+      emissive: theme === 'dark' ? 0xffb84d : 0x465a6e,
       emissiveMap,
       emissiveIntensity: pal.emissiveIntensity,
       roughness: 0.92,
@@ -1160,7 +1160,7 @@ export default function CityMap3D(props: CityMap3DProps) {
   return (
     <div
       ref={containerRef}
-      style={{ ...wrapperStyle, background: theme === 'dark' ? '#141412' : '#e9efe0' }}
+      style={{ ...wrapperStyle, background: theme === 'dark' ? '#070706' : '#e9efe0' }}
       aria-label="3D map of Bayzo parking decks"
     >
       {!failed && <div ref={tooltipRef} style={tooltipStyle} />}

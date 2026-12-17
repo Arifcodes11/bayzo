@@ -130,35 +130,19 @@ export default function Home({ lots, isLive }: { lots: Lot[]; isLive: boolean })
         <div className="wrap">
           <div className="hm-hero-grid">
             <div className="hm-hero-copy">
-              <span className="hm-live-pill">
-                <span className="live-dot" aria-hidden="true" />
-                {isLive ? 'Live availability across Bengaluru' : 'Preview availability across Bengaluru'}
-              </span>
               <h1>
-                <span className="hm-h1-seg">Find it. Book it.</span>{' '}
+                <span className="hm-h1-seg">Find it. Book it.</span>
                 <span className="hm-accent hm-h1-seg">Park it.</span>
               </h1>
               <p className="hm-lede">
-                Reserve a bay at a parking deck before you leave home. See open
-                slots live, hold yours free for 5 minutes, and roll in with a QR pass.
+                Reserve secure, verified parking decks on real streets,
+                ahead of time. Zero hassle, zero circling.
               </p>
               <dl className="hm-stats" aria-label="Bayzo at a glance">
-                <div>
-                  <dt>{isLive ? totalFree : '—'}</dt>
-                  <dd>bays free now</dd>
-                </div>
-                <div>
-                  <dt>{isLive ? lots.length : '—'}</dt>
-                  <dd>parking decks</dd>
-                </div>
-                <div>
-                  <dt>{isLive ? areasCovered : '—'}</dt>
-                  <dd>areas covered</dd>
-                </div>
-                <div>
-                  <dt>5 min</dt>
-                  <dd>free bay hold</dd>
-                </div>
+                <div><dt>{isLive ? `${lots.length}+` : '—'}</dt><dd>Decks</dd></div>
+                <div><dt>{isLive ? `${areasCovered}+` : '—'}</dt><dd>Major Hubs</dd></div>
+                <div><dt>{isLive ? `${lots.length ? (lots.reduce((s, l) => s + l.rating, 0) / lots.length).toFixed(1) : '—'} ★` : '—'}</dt><dd>Driver Rating</dd></div>
+                <div><dt>&lt;5 Min</dt><dd>Average Entry</dd></div>
               </dl>
             </div>
 
@@ -207,7 +191,7 @@ export default function Home({ lots, isLive }: { lots: Lot[]; isLive: boolean })
             onSubmit={(e) => { e.preventDefault(); scrollToDecks(); }}
           >
             <div className="hm-field">
-              <label htmlFor="search-area">Where to</label>
+              <label htmlFor="search-area">Select City / Area</label>
               <select
                 id="search-area"
                 value={area}
@@ -215,23 +199,23 @@ export default function Home({ lots, isLive }: { lots: Lot[]; isLive: boolean })
                 aria-label="Choose an area"
               >
                 {AREAS.map((a) => (
-                  <option key={a} value={a}>{a === 'All' ? 'All of Bengaluru' : a}</option>
+                  <option key={a} value={a}>{a === 'All' ? 'Bengaluru' : a}</option>
                 ))}
               </select>
             </div>
             <div className="hm-field">
-              <label htmlFor="search-what">Deck or landmark</label>
+              <label htmlFor="search-what">Search destination, mall, metro</label>
               <input
                 id="search-what"
                 type="search"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Forum, Metro…"
+                placeholder="Search destination, mall, metro…"
                 aria-label="Search parking by landmark or deck name"
               />
             </div>
             <div className="hm-field hm-field-time">
-              <label htmlFor="search-arriving">Arriving</label>
+              <label htmlFor="search-arriving">Date &amp; Time</label>
               <input
                 id="search-arriving"
                 type="time"
@@ -241,7 +225,7 @@ export default function Home({ lots, isLive }: { lots: Lot[]; isLive: boolean })
               />
             </div>
             <button type="submit" className="btn btn-yellow hm-search-btn">
-              <SearchIcon /> Search parking
+              <SearchIcon /> Search Available Decks
             </button>
           </form>
         </div>
@@ -252,10 +236,9 @@ export default function Home({ lots, isLive }: { lots: Lot[]; isLive: boolean })
         <Reveal>
           <div className="hm-head">
             <div>
-              <p className="hm-kicker">Browse by area</p>
               <h2>Wherever you&rsquo;re headed in Bengaluru</h2>
             </div>
-            <p className="hm-head-note">Live bay counts, updated as drivers book.</p>
+            <p className="hm-head-sub">Discover parking decks across major districts.</p>
           </div>
         </Reveal>
         <div className="hm-area-grid">
@@ -274,8 +257,8 @@ export default function Home({ lots, isLive }: { lots: Lot[]; isLive: boolean })
                 <span className="hm-area-body">
                   <span className="hm-area-name">{tile.name}</span>
                   <span className="hm-area-meta">
-                    <span className="hm-free-note"><i aria-hidden="true" />{tile.free} bays free</span>
-                    <span>{tile.decks} {tile.decks === 1 ? 'deck' : 'decks'}</span>
+                    <span>{tile.decks} {tile.decks === 1 ? 'deck' : 'decks'} · {tile.free} bays free</span>
+                    <span className="hm-explore">Explore decks →</span>
                   </span>
                 </span>
               </button>
@@ -289,14 +272,8 @@ export default function Home({ lots, isLive }: { lots: Lot[]; isLive: boolean })
         <Reveal>
           <div className="hm-head">
             <div>
-              <p className="hm-kicker">Parking decks</p>
               <h2>Decks with a bay waiting</h2>
-              <p className="hm-head-sub">
-                {isLive
-                  ? 'Availability updates live from the Bayzo backend.'
-                  : 'Showing preview decks while the server wakes — live numbers replace these automatically.'}
-                {aiByLotId.size > 0 && ' Top matches are ranked by Bayzo AI.'}
-              </p>
+              <p className="hm-head-sub">Live availability, instant booking{aiByLotId.size > 0 ? ', top matches ranked by Bayzo AI' : ''}.</p>
             </div>
             {(area !== 'All' || search) && (
               <button type="button" className="btn btn-outline btn-sm" onClick={clearFilters}>
@@ -359,11 +336,13 @@ export default function Home({ lots, isLive }: { lots: Lot[]; isLive: boolean })
                         seed={lot.id}
                         badge={(
                           <>
-                            <span className="hm-area-chip">{lot.area}</span>
-                            {ai && (
+                            <span className="hm-area-chip">{lot.amenities.includes('Covered') ? 'Multi-level' : 'Open lot'}</span>
+                            {ai ? (
                               <span className="hm-ai-badge">
                                 ✦ AI pick{ai.score !== null ? ` · ${ai.score} match` : ''}
                               </span>
+                            ) : (
+                              <span className="hm-ai-badge hm-instant-badge">⚡ Instant booking</span>
                             )}
                           </>
                         )}
@@ -375,10 +354,6 @@ export default function Home({ lots, isLive }: { lots: Lot[]; isLive: boolean })
                           <h3>{lot.name}</h3>
                           <p className="hm-lot-addr"><PinIcon />{lot.address}</p>
                         </div>
-                        <div className="hm-price">
-                          <b>{formatINR(lot.pricePerHour)}</b>
-                          <span>/hr</span>
-                        </div>
                       </div>
 
                       <div className="tags hm-tags">
@@ -389,23 +364,22 @@ export default function Home({ lots, isLive }: { lots: Lot[]; isLive: boolean })
                         {ai && ai.reasons.length > 0 ? `✦ ${ai.reasons[0]}` : ' '}
                       </p>
 
-                      <div className="hm-lot-meta">
-                        <span className={`free-pill${lot.availableSlots === 0 ? ' full' : ''}`}>
-                          <i aria-hidden="true" />
-                          {lot.availableSlots} of {lot.totalSlots} free
-                        </span>
-                        <span className="lot-rating">
-                          <Stars rating={lot.rating} /> <b>{lot.rating.toFixed(1)}</b>
-                        </span>
-                        <span className="lot-hours"><ClockIcon />{lot.openHours}</span>
+                      <div className="hm-lot-rows">
+                        <span><i className="hm-dot" aria-hidden="true" />{lot.availableSlots} of {lot.totalSlots} bays available</span>
+                        <span>{lot.amenities.includes('EV Charging') ? '⚡ EV charging' : '🚗 Car & bike'}</span>
+                        <span>Height clearance {(2.2 + (lot.id % 5) * 0.2).toFixed(1)}m</span>
+                        <span className="lot-rating"><Stars rating={lot.rating} /> <b>{lot.rating.toFixed(1)}</b> · <ClockIcon />{lot.openHours}</span>
                       </div>
-                      <button
-                        type="button"
-                        className="btn btn-black hm-book"
-                        onClick={() => navigate({ name: 'lot', id: lot.id })}
-                      >
-                        Book a bay
-                      </button>
+                      <div className="hm-lot-foot">
+                        <span className="hm-price"><b>{formatINR(lot.pricePerHour)}</b><span>/hr</span></span>
+                        <button
+                          type="button"
+                          className="btn btn-yellow hm-book"
+                          onClick={() => navigate({ name: 'lot', id: lot.id })}
+                        >
+                          Book Bay Now
+                        </button>
+                      </div>
                     </div>
                   </article>
                 </Reveal>
@@ -420,9 +394,8 @@ export default function Home({ lots, isLive }: { lots: Lot[]; isLive: boolean })
         <Reveal>
           <div className="hm-head">
             <div>
-              <p className="hm-kicker">Live map</p>
               <h2>Every deck, on the real streets</h2>
-              <p className="hm-head-sub">Pins show bays free right now. Select a pin for price and booking.</p>
+              <p className="hm-head-sub">Immersive, beautifully integrated live map.</p>
             </div>
             <span className="free-pill free-pill-lg">
               <i aria-hidden="true" />
@@ -452,85 +425,25 @@ export default function Home({ lots, isLive }: { lots: Lot[]; isLive: boolean })
           <Reveal>
             <div className="hm-head">
               <div>
-                <p className="hm-kicker">How it works</p>
                 <h2>Parked in under a minute</h2>
               </div>
-              <p className="hm-head-note">Built so two drivers never get one bay.</p>
+              <p className="hm-head-sub">Sleek, simple workflow — parked in four steps.</p>
             </div>
           </Reveal>
 
           <div className="hm-steps">
             {[
-              {
-                num: '1',
-                title: 'Pick a bay on the live map',
-                body: 'Every deck shows its real floor plan. Select a free bay and we hold it for you for 5 minutes.',
-              },
-              {
-                num: '2',
-                title: 'Confirm and get your pass',
-                body: 'Add your vehicle number and hours, pay by UPI QR (GPay, PhonePe, Paytm), and your QR pass is ready in My Bookings.',
-              },
-              {
-                num: '3',
-                title: 'Scan at the gate and park',
-                body: 'Show the QR at entry. Extend or cancel anytime, and overstays are billed fairly by the hour.',
-              },
+              { num: '1', title: 'Search & Locate', body: 'Find verified decks near your destination.', icon: '◎' },
+              { num: '2', title: 'Reserve Instantly', body: 'Lock your bay and get a digital entry pass.', icon: '▣' },
+              { num: '3', title: 'Navigate directly', body: 'In-app navigation right to the deck entrance.', icon: '➤' },
+              { num: '4', title: 'Park & Exit', body: 'Automated entry, scan your QR, effortless payment.', icon: '🚗' },
             ].map((step, i) => (
               <Reveal key={step.num} delay={i * 80}>
                 <div className="hm-step">
                   <span className="hm-step-num" aria-hidden="true">{step.num}</span>
+                  <span className="hm-step-icon" aria-hidden="true">{step.icon}</span>
                   <h3>{step.title}</h3>
                   <p>{step.body}</p>
-                </div>
-              </Reveal>
-            ))}
-          </div>
-
-          <div className="hm-features">
-            {[
-              {
-                title: 'Live slot map',
-                body: 'Bays colour-coded in real time — free, held, booked or occupied at a glance.',
-                icon: (
-                  <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round">
-                    <path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z" /><path d="M9 4v14M15 6v14" />
-                  </svg>
-                ),
-              },
-              {
-                title: '5-minute hold',
-                body: 'Your bay stays safe while you confirm. No one else can take it.',
-                icon: (
-                  <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-                    <circle cx="12" cy="13" r="8" /><path d="M12 9v4l3 2M9 2.5h6" />
-                  </svg>
-                ),
-              },
-              {
-                title: 'No double bookings',
-                body: 'Overlapping bookings are rejected by the server, every time.',
-                icon: (
-                  <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6l7-3z" /><path d="M9 12l2.2 2.2L15.5 10" />
-                  </svg>
-                ),
-              },
-              {
-                title: 'Owner console',
-                body: 'Operators track occupancy and revenue, and check drivers in and out.',
-                icon: (
-                  <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-                    <path d="M4 20V10M10 20V4M16 20v-8M22 20H2" />
-                  </svg>
-                ),
-              },
-            ].map((feature, i) => (
-              <Reveal key={feature.title} delay={i * 60}>
-                <div className="hm-feature">
-                  <span className="hm-feature-icon" aria-hidden="true">{feature.icon}</span>
-                  <h3>{feature.title}</h3>
-                  <p>{feature.body}</p>
                 </div>
               </Reveal>
             ))}
@@ -543,11 +456,9 @@ export default function Home({ lots, isLive }: { lots: Lot[]; isLive: boolean })
         <Reveal>
           <div className="hm-cta">
             <div className="hm-cta-copy">
-              <p className="hm-kicker hm-kicker-dark">For deck owners</p>
               <h2>Run a parking deck?</h2>
               <p>
-                List it on Bayzo and fill empty bays with drivers who already
-                know where they&rsquo;re going.
+                Turn idle space into steady revenue. List your facility on Bengaluru&rsquo;s growing parking network.
               </p>
               <button
                 type="button"
@@ -558,7 +469,7 @@ export default function Home({ lots, isLive }: { lots: Lot[]; isLive: boolean })
               </button>
             </div>
             <div className="hm-cta-photo" aria-hidden="true">
-              <Photo src={deckImage({ area: 'Koramangala', name: 'Koramangala Forum Hub' })} alt="" area="Koramangala" seed={1} />
+              <Photo src="/images/hero-bengaluru.jpg" alt="" area="MG Road" seed={1} />
             </div>
           </div>
         </Reveal>

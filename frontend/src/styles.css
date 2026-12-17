@@ -2371,3 +2371,94 @@ footer { padding: 3.2rem 0 6.5rem; }
   .hm-search { grid-template-columns: 1fr; }
   .hm-map-frame { height: 330px; }
 }
+
+/* ===== Reference-match home (2026-12-17): dark premium PARK.IT layout,
+   Bayzo branding. Dark = near-black + golden 3D; light = same layout. */
+[data-theme='dark'] body { background:#070706; }
+.hm-section { padding-block:2.6rem; }
+.hm-head { margin-bottom:1.4rem; align-items:flex-start; flex-direction:column; gap:.2rem; }
+.hm-head h2 { font-size:1.72rem; font-weight:700; }
+.hm-head-sub { font-size:.9rem; margin-top:.25rem; color:var(--faint); }
+[data-theme='dark'] .hm, [data-theme='dark'] .hm-hero, [data-theme='dark'] .hm-bg-white,
+[data-theme='dark'] .hm-bg-concrete, [data-theme='dark'] .hm-band { background:#070706; border:none; }
+.hm-hero { border-bottom:none; background:radial-gradient(900px 500px at 85% 0%,rgba(255,199,0,.10),transparent 60%),var(--bg-soft); }
+[data-theme='dark'] .hm-hero { background:radial-gradient(1000px 560px at 88% -10%,rgba(255,183,0,.13),transparent 62%),#070706; }
+.hm-hero-grid { grid-template-columns:.82fr 1.18fr; padding-block:3.2rem 1.6rem; align-items:center; }
+.hm-hero h1 { font-size:clamp(2.6rem,3.6vw,3.9rem); line-height:1.08; white-space:normal; margin:0 0 1rem; }
+.hm-h1-seg { display:block; white-space:nowrap; }
+.hm-accent { background:none; color:#e8a900; padding:0; margin:0; }
+[data-theme='dark'] .hm-accent { color:var(--yellow); }
+.hm-lede { font-size:.98rem; max-width:420px; }
+.hm-stats { gap:.6rem; margin-top:1.6rem; }
+.hm-stats > div { border:1px solid var(--line); border-radius:10px; padding:.55rem .8rem; margin:0; background:var(--surface); min-width:86px; }
+[data-theme='dark'] .hm-stats > div { background:#121210; border-color:#26241d; }
+.hm-stats dt { font-size:1.05rem; color:#c98f00; }
+[data-theme='dark'] .hm-stats dt { color:var(--yellow); }
+.hm-stats dd { font-size:.68rem; margin-top:.1rem; }
+/* 3D blends into hero in dark, soft frame in light */
+.hm-map-card { border:none; box-shadow:none; background:transparent; overflow:visible; }
+.hm-map-frame { height:clamp(420px,32vw,540px); border-radius:20px; }
+[data-theme='dark'] .hm-map-frame { background:#070706; border-radius:0;
+  -webkit-mask-image:radial-gradient(115% 105% at 55% 45%,#000 58%,transparent 98%);
+  mask-image:radial-gradient(115% 105% at 55% 45%,#000 58%,transparent 98%); }
+.hm-map-caption { border:none; justify-content:flex-end; font-size:.78rem; padding:.4rem .2rem; }
+.hm-map-caption span:first-child { display:none; }
+/* search bar like ref */
+.hm-search { border-radius:14px; padding:.45rem; margin-bottom:2.6rem; grid-template-columns:1fr 1.25fr .8fr auto; }
+[data-theme='dark'] .hm-search { background:#100f0d; border-color:#2a2820; }
+.hm-field label { text-transform:none; letter-spacing:0; font-size:.72rem; }
+.hm-search-btn { border-radius:9px; }
+/* areas */
+.hm-area-grid { gap:1rem; }
+.hm-area-card { border-radius:14px; }
+[data-theme='dark'] .hm-area-card { background:#121210; border-color:#26241d; }
+.hm-area-art { height:118px; }
+.hm-area-body { padding:.8rem .95rem .9rem; }
+.hm-area-name { font-size:.98rem; }
+.hm-area-meta { flex-direction:column; align-items:flex-start; gap:.3rem; font-size:.78rem; }
+.hm-explore { color:#c98f00; font-weight:700; }
+[data-theme='dark'] .hm-explore { color:var(--yellow); }
+/* decks */
+.chip { border-radius:999px; }
+[data-theme='dark'] .chip { background:#151410; border-color:#2a2820; color:#d8d5c9; }
+[data-theme='dark'] .chip.active { background:#f4f3ee; color:#111; }
+.hm-lot-grid { gap:1.25rem; }
+.hm-lot-card { border-radius:16px; }
+[data-theme='dark'] .hm-lot-card { background:#121210; border-color:#26241d; }
+.hm-lot-art { height:190px; }
+.hm-area-chip { background:rgba(10,10,9,.82); font-size:.68rem; }
+.hm-ai-badge { font-size:.68rem; }
+.hm-lot-body { padding:1rem 1.1rem 1.1rem; gap:.55rem; }
+.hm-lot-title h3 { font-size:1.02rem; min-height:0; }
+.hm-lot-addr { font-size:.8rem; }
+.hm-tags, .hm-ai-note { display:none; }
+.hm-lot-rows { display:grid; grid-template-columns:1fr auto; gap:.35rem 1rem; font-size:.82rem; color:var(--muted); }
+.hm-dot { display:inline-block; width:7px; height:7px; border-radius:50%; background:var(--green); margin-right:.45rem; }
+.hm-lot-foot { display:flex; align-items:center; justify-content:space-between; gap:1rem; margin-top:auto; padding-top:.7rem; border-top:1px solid var(--line); }
+.hm-price b { font-size:1.25rem; }
+.hm-book { width:auto; padding:.62rem 1.15rem; border-radius:9px; font-size:.88rem; }
+.hm .real-map, .hm-map-suspense { height:460px; border-radius:16px; }
+/* steps */
+.hm-steps { grid-template-columns:repeat(4,1fr); gap:1.1rem; margin-top:1.6rem; }
+.hm-step { text-align:center; padding:1.7rem 1.2rem 1.4rem; border-radius:16px; position:relative; }
+[data-theme='dark'] .hm-step { background:#121210; border-color:#26241d; }
+.hm-step-num { position:absolute; top:-15px; left:50%; transform:translateX(-50%); width:30px; height:30px; border-radius:50%; font-size:.95rem; margin:0; }
+.hm-step-icon { display:block; font-size:1.5rem; color:#c98f00; margin:.4rem 0 .7rem; }
+[data-theme='dark'] .hm-step-icon { color:var(--yellow); }
+.hm-step h3 { font-size:1rem; }
+.hm-step p { font-size:.85rem; }
+/* CTA */
+.hm-cta { border-radius:18px; grid-template-columns:1fr 1.1fr; background:#0d0c0a; }
+.hm-cta-copy { padding:2.2rem 2.4rem; }
+.hm-cta h2 { font-size:1.7rem; }
+.hm-cta-photo { min-height:240px; }
+.hm-cta-photo .photo-shade { background:linear-gradient(90deg,#0d0c0a 0%,transparent 45%); }
+.hm-cta-btn { border-radius:9px; }
+/* nav + footer slim dark */
+.nav { background:rgba(7,7,6,.94); border-bottom:1px solid #1e1d18; }
+footer { background:#0a0a09; }
+.footer-grid { grid-template-columns:1.6fr 1fr 1fr 1.2fr; }
+.store-badge { background:#171713 !important; color:#f4f3ee !important; border:1px solid #333128; border-radius:9px; padding:.55rem 1rem !important; font-weight:650; margin-top:1rem; }
+@media (max-width:1080px){ .hm-hero-grid{grid-template-columns:1fr} .hm-steps{grid-template-columns:repeat(2,1fr)} .hm-search{grid-template-columns:1fr 1fr} }
+@media (max-width:820px){ .hm-cta{grid-template-columns:1fr} .hm-cta-photo{order:2;min-height:180px} }
+@media (max-width:560px){ .hm-steps{grid-template-columns:1fr} .hm-search{grid-template-columns:1fr} .hm-h1-seg{white-space:normal} }

@@ -202,12 +202,12 @@ export default function App() {
           </button>
 
           <nav className="nav-links" aria-label="Main navigation">
-            <button type="button" className="nav-link" onClick={() => goSection('find-parking')}>Find parking</button>
-            <button type="button" className="nav-link" onClick={() => goSection('areas')}>Areas</button>
-            <button type="button" className="nav-link" onClick={() => goSection('how-it-works')}>How it works</button>
+            <button type="button" className="nav-link" onClick={() => goSection('find-parking')}>Find Parking</button>
+            <button type="button" className="nav-link" onClick={() => goSection('find-parking')}>Decks</button>
+            <button type="button" className="nav-link" onClick={() => goSection('how-it-works')}>Pricing</button>
             <button type="button" className={`nav-link${view.name === 'list-space' ? ' active' : ''}`}
               onClick={() => navigate(user ? { name: 'list-space' } : { name: 'auth' })}>
-              List your space
+              For Owners
             </button>
             {user && (
               <button type="button" className={`nav-link${view.name === 'bookings' ? ' active' : ''}`} onClick={() => navigate({ name: 'bookings' })}>
@@ -289,18 +289,18 @@ export default function App() {
                 <LogoMark size={38} />
                 <LogoWord />
               </span>
-              <p>Park before you arrive. Parking reservations for Bengaluru.</p>
+              <p>Reserve secure, verified parking decks ahead of time. Park before you arrive.</p><div className="footer-stores"><InstallButton className="store-badge" /></div>
             </div>
             <div className="footer-col">
-              <h4>Explore</h4>
+              <h4>Company</h4>
               <ul>
-                <li><button type="button" onClick={() => goSection('find-parking')}>Find parking</button></li>
-                <li><button type="button" onClick={() => goSection('areas')}>Areas</button></li>
-                <li><button type="button" onClick={() => goSection('how-it-works')}>How it works</button></li>
+                <li><button type="button" onClick={() => goSection('find-parking')}>Find Parking</button></li>
+                <li><button type="button" onClick={() => goSection('find-parking')}>Decks</button></li>
+                <li><button type="button" onClick={() => goSection('how-it-works')}>Pricing</button></li>
               </ul>
             </div>
             <div className="footer-col">
-              <h4>Account</h4>
+              <h4>Product</h4>
               <ul>
                 {user ? (
                   <>
@@ -317,7 +317,7 @@ export default function App() {
               </ul>
             </div>
             <div className="footer-col">
-              <h4>Business</h4>
+              <h4>Legal &amp; Support</h4>
               <ul>
                 <li><button type="button" onClick={() => navigate(user ? { name: 'list-space' } : { name: 'auth' })}>List your space</button></li>
                 <li>
@@ -336,7 +336,7 @@ export default function App() {
             </div>
           </div>
           <div className="footer-bottom">
-            <span>© 2026 Bayzo · Bengaluru, India</span>
+            <span>© Copyright Bayzo Bengaluru 2026 · Privacy · Terms</span>
             <span>
               Built by <b>Mohammed Arif</b> ·{' '}
               <a href="https://github.com/Arifcodes11/bayzo" target="_blank" rel="noreferrer">github.com/Arifcodes11/bayzo</a>
