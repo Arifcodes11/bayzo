@@ -12,6 +12,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -24,6 +25,7 @@ import java.util.List;
  * Bengaluru parking lots with a lively mix of slots (only when no lots exist).
  */
 @Component
+@Order(100) // after SchemaMigration
 public class DataSeeder implements CommandLineRunner {
 
     private static final Logger log = LoggerFactory.getLogger(DataSeeder.class);
@@ -70,7 +72,7 @@ public class DataSeeder implements CommandLineRunner {
             log.info("Seeded demo user demo@parkpulse.app");
         }
         if (!userRepository.existsByEmailIgnoreCase("admin@parkpulse.app")) {
-            userRepository.save(new User("ParkPulse Admin", "admin@parkpulse.app",
+            userRepository.save(new User("Bayzo Admin", "admin@parkpulse.app",
                     passwordEncoder.encode("Admin@123"), "+91 90000 00000", Role.ADMIN));
             log.info("Seeded admin user admin@parkpulse.app");
         }

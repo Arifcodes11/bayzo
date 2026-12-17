@@ -59,4 +59,5 @@ npm run preview    # serve the production build locally
   rebrand so existing sessions survive) and sent as
   `Authorization: Bearer`.
 - Demo accounts (seeded by the backend): `demo@parkpulse.app / Demo@123`
-  (driver), `admin@parkpulse.app / Admin@123` (owner console).
+  (driver), `owner@bayzo.app / Owner@123` (deck owner),
+  `admin@parkpulse.app / Admin@123` (admin console).

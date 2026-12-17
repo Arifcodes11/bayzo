@@ -12,7 +12,7 @@ public class HealthController {
     public Map<String, String> health() {
         return Map.of(
                 "status", "UP",
-                "app", "ParkPulse",
+                "app", "Bayzo",
                 "version", "1.0.0");
     }
 }

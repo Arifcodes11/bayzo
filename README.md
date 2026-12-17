@@ -1,58 +1,103 @@
-# ParkPulse 🅿️
+# Bayzo 🟡
 
-**Park before you arrive.** A smart parking reservation platform for Bengaluru — search parking decks, see a live slot map, hold a bay for 5 minutes, book it, and roll in with a QR pass.
+**Park before you arrive.** Bayzo is a smart parking reservation platform for Bengaluru — find a deck on a real map or 3D city view, see live bays in 2D/3D, hold yours for 5 minutes, pay by UPI QR, and roll in with a QR gate pass.
 
 Built by [Mohammed Arif](https://github.com/Arifcodes11) — Java Backend Developer.
 
+[![Java](https://img.shields.io/badge/Java-8%20%7C%2011%20%7C%2017-orange)](https://github.com/Arifcodes11/bayzo)
+[![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.3-green)](https://spring.io/projects/spring-boot)
+[![React](https://img.shields.io/badge/React-TypeScript-blue)](https://react.dev)
+[![Live](https://img.shields.io/badge/Live-bayzo-yellow)](https://parkpulse-seven.vercel.app)
+
+- 🌐 **Live app:** https://parkpulse-seven.vercel.app
+- ⚙️ **API health:** https://parkpulse-api-p78b.onrender.com/api/health
+- 📖 **API docs (Swagger):** https://parkpulse-api-p78b.onrender.com/swagger-ui.html
+- 💻 **Source:** https://github.com/Arifcodes11/bayzo
+
+> Free-tier note: the backend sleeps after ~15 idle minutes; the first request can take ~1 minute to wake it. The frontend shows a waking banner with preview data meanwhile.
+
+## Demo accounts
+
+| Role | Email | Password |
+|---|---|---|
+| Driver | `demo@parkpulse.app` | `Demo@123` |
+| Owner | `owner@bayzo.app` | `Owner@123` |
+| Admin | `admin@parkpulse.app` | `Admin@123` |
+
 ## Why this project
 
-Parking in Bengaluru is a concurrency problem disguised as a map problem: two drivers, one bay, same second. ParkPulse solves it the way production systems do — transactional booking with overlap checks in PostgreSQL, short-lived Redis holds with TTL, JWT-secured role-based APIs, and Kafka events for every booking lifecycle change.
+Parking in Bengaluru is a concurrency problem disguised as a map problem: two drivers, one bay, same second. Bayzo solves it the way production systems do — transactional booking with overlap checks in PostgreSQL, short-lived Redis holds with TTL, UPI payment windows that free unpaid bays, JWT-secured role-based APIs, and Kafka events for every booking/payment lifecycle change.
 
 ## Architecture
 
 ```
-React + TypeScript (Vercel)
+React + TypeScript PWA (Vercel)
+  ├── 3D city map + 3D parking deck (three.js, lazy-loaded)
+  ├── Real map (Leaflet + OpenStreetMap, live availability pins)
+  └── AI assistant chat · notifications · installable PWA
         │  REST + JWT
         ▼
-Spring Boot 3 · Java 17 (Render, Docker)
-   ├── Spring Security + JWT auth (USER / ADMIN roles)
-   ├── Booking engine — overlap guard, holds, extend/cancel, overstay billing
-   ├── PostgreSQL (Neon) — source of truth
-   ├── Redis (Upstash) — 5-minute slot holds + cache
-   └── Kafka (Aiven) — parkpulse.booking-events (created / cancelled / check-in / check-out)
+Spring Boot 3 · Java 17 (Render, Docker) — Maven multi-module
+  ├── bayzo-rules   (Java 8)  pricing, refund policy, demand scoring — pure logic
+  ├── bayzo-notify  (Java 11) HttpClient: Resend email + Gemini AI client
+  └── bayzo-app     (Java 17) REST API, security, booking/payment engine
+        ├── PostgreSQL (Neon) — source of truth
+        ├── Redis (Upstash) — 5-minute slot holds (in-memory fallback)
+        └── Kafka (Aiven) — booking/payment events (optional at runtime)
 ```
 
-The backend is a modular monolith: one deployable that fits free-tier hosting, with module boundaries (auth, lots, bookings, admin, events) that map cleanly to future microservices. Kafka and Redis are both optional at runtime — the app books correctly with either asleep, which matters on free tiers.
+One deployable that fits free-tier hosting, with module boundaries that map cleanly to future microservices. Redis and Kafka are both optional at runtime — Bayzo books correctly with either asleep.
 
 ## Features
 
-- **Live slot map** — parking-bay grid grouped by floor, colour-coded available / held / booked / occupied / maintenance, auto-refreshing
-- **5-minute holds** — Redis TTL hold with countdown, so nobody can snatch your bay mid-booking
-- **Double-booking guard** — overlapping confirmed bookings for a slot are rejected transactionally
-- **QR parking pass** — booking code, vehicle, slot and time in a scannable pass
-- **Admin console** — revenue/occupancy stats, check-in & check-out, overstay fees, add lots and slots
-- **Auth** — signup/login with BCrypt passwords and stateless JWT, role-based access
-- **Resilient frontend** — instant preview data + "waking up the Java server" state while the free-tier backend cold-starts
+- **Live bay maps, three ways** — 3D city diorama with clickable deck pins, 3D parking deck (orbit, click a bay to hold it), 2D bay grid, plus a real OpenStreetMap with directions
+- **5-minute holds** — Redis TTL hold with countdown; nobody can snatch your bay mid-booking
+- **UPI QR payments** — pay to the Bayzo UPI ID, confirm with UTR; 10-minute payment window frees unpaid bays; refund policy 100% (≥2h before) / 50% (<2h) / 0% (after start)
+- **Double-booking guard** — overlapping bookings for a bay are rejected transactionally
+- **QR gate pass + scanner** — ticket-style pass; gate staff scan to check in/out with overstay fees (15-min grace)
+- **Owner onboarding** — list your deck, admin approval, owner dashboard (revenue, occupancy, bookings)
+- **AI** — Gemini assistant grounded in live availability, scored deck recommendations, 12-hour demand forecast with best-time/price hints (rule-based fallback without a key)
+- **Notifications** — in-app bell + best-effort email on booking/payment/refund/check-in/reminders
+- **Auth & roles** — BCrypt + stateless JWT; DRIVER / OWNER / ADMIN
+- **PWA** — installable, offline app shell, Bayzo black/yellow design with light/dark themes
 
 ## Tech stack
 
 | Layer | Tech |
 |---|---|
-| Backend | Java 17, Spring Boot 3, Spring Security, Spring Data JPA, Bean Validation |
-| Database | PostgreSQL (Neon, free) · H2 for zero-config local dev |
-| Cache / holds | Redis (Upstash, free) with in-memory fallback |
-| Events | Apache Kafka (Aiven, free) — optional, off the critical path |
-| Frontend | React, TypeScript, Vite, hand-written CSS design system |
+| Backend | Java 8 + 11 + 17 modules, Spring Boot 3, Spring Security, Spring Data JPA |
+| Database | PostgreSQL (Neon) · H2 for zero-config local dev/tests |
+| Cache / holds | Redis (Upstash) with in-memory fallback |
+| Events | Apache Kafka (Aiven), off the critical path |
+| AI | Google Gemini (free tier) + Java 8 scoring/forecast rules |
+| Payments | UPI QR intent + UTR confirmation |
+| Frontend | React, TypeScript, Vite, three.js, Leaflet/OSM, hand-written CSS |
 | Hosting | Render (backend, Docker) · Vercel (frontend) — $0/month |
-| Tests | JUnit 5, Mockito, MockMvc |
+| Tests | JUnit 5, MockMvc — rules, API and Phase 1 flows |
+
+## Key API endpoints
+
+| Area | Endpoints |
+|---|---|
+| Auth | `POST /api/auth/signup` · `POST /api/auth/login` · `GET /api/auth/me` |
+| Decks | `GET /api/lots` · `GET /api/lots/{id}` (live slot map) |
+| Booking | `POST /api/bookings/hold` · `POST /api/bookings` · `GET /api/bookings/my` · cancel/extend |
+| Payments | `POST /api/payments/{bookingId}/confirm` (UTR) · `GET /api/admin/payments` |
+| Owner | `POST/GET /api/owner/decks` · `GET /api/owner/bookings` · admin approvals |
+| Gate | `POST /api/gate/scan` (QR payload → check-in/out + overstay) |
+| AI | `POST /api/ai/chat` · `GET /api/ai/recommendations` · `GET /api/ai/demand/{lotId}` |
+| Notifications | `GET /api/notifications/my` · mark read / read-all |
+
+Full contract in Swagger UI (link above).
 
 ## Run locally
 
-Backend (zero config — H2 + in-memory holds):
+Backend (H2, zero config):
 
 ```bash
 cd backend
-mvn spring-boot:run        # http://localhost:8080 · Swagger at /swagger-ui.html
+mvn spring-boot:run -pl bayzo-app -am
+# API on http://localhost:8080 — try /api/health and /swagger-ui.html
 ```
 
 Frontend:
@@ -60,40 +105,24 @@ Frontend:
 ```bash
 cd frontend
 npm install
-npm run dev                # http://localhost:5173
+npm run dev
+# http://localhost:5173 (set VITE_API_URL if the API is elsewhere)
 ```
 
-Or the full stack with Postgres/Redis/Kafka via Docker Compose: `docker compose up --build`.
+Tests:
 
-## Demo accounts
-
-| Role | Email | Password |
-|---|---|---|
-| Driver | `demo@parkpulse.app` | `Demo@123` |
-| Admin | `admin@parkpulse.app` | `Admin@123` |
-
-## API highlights
-
-```
-POST /api/auth/signup · /api/auth/login · GET /api/auth/me
-GET  /api/lots · GET /api/lots/{id}            (live slot map)
-POST /api/bookings/hold                        (5-min Redis hold)
-POST /api/bookings · GET /api/bookings/my
-POST /api/bookings/{id}/cancel · /extend
-GET  /api/admin/stats · /api/admin/bookings
-POST /api/admin/bookings/{id}/checkin · /checkout
+```bash
+cd backend && mvn test
 ```
 
-Full interactive docs at `/swagger-ui.html` on the backend.
+## Configuration (environment)
 
-## Deployment (free tier)
+`DB_URL/DB_USERNAME/DB_PASSWORD` (prod Postgres), `JWT_SECRET`, `CORS_ORIGINS`,
+`REDIS_URL`, `KAFKA_*`, `UPI_VPA` (payments go live when set),
+`GEMINI_API_KEY` + `GEMINI_MODEL` (AI chat), `RESEND_API_KEY` + `EMAIL_FROM` (email).
+All optional locally — sensible demo/fallback behaviour when unset. Never commit secrets.
 
-- **Neon** PostgreSQL (Singapore) → `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`
-- **Upstash** Redis (Mumbai) → `REDIS_URL`
-- **Aiven** Kafka free tier → `KAFKA_BOOTSTRAP_SERVERS`, `KAFKA_USERNAME`, `KAFKA_PASSWORD`, `KAFKA_CA_CERT` (project CA PEM)
-- **Render** free Docker web service (`render.yaml` blueprint included, JVM tuned to `-Xmx320m`)
-- **Vercel** Hobby for the frontend (`VITE_API_URL` points at the Render backend)
+## Roadmap
 
-## License
-
-MIT — built as a portfolio project. Seed parking decks are illustrative.
+Real deck partnerships, verified payment gateway, phone OTP login, monthly passes,
+owner payouts, and splitting modules into microservices as traffic demands.

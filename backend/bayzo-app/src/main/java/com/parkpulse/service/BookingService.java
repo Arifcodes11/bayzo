@@ -343,7 +343,7 @@ public class BookingService {
 
     private String generateBookingCode() {
         for (int attempt = 0; attempt < 20; attempt++) {
-            StringBuilder code = new StringBuilder("PP-");
+            StringBuilder code = new StringBuilder("BZ-");
             for (int i = 0; i < 6; i++) {
                 code.append(CODE_ALPHABET.charAt(RANDOM.nextInt(CODE_ALPHABET.length())));
             }

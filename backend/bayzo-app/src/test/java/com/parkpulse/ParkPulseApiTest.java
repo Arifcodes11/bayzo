@@ -70,7 +70,7 @@ class ParkPulseApiTest {
         mockMvc.perform(get("/api/health"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("UP"))
-                .andExpect(jsonPath("$.app").value("ParkPulse"))
+                .andExpect(jsonPath("$.app").value("Bayzo"))
                 .andExpect(jsonPath("$.version").value("1.0.0"));
 
         MvcResult result = mockMvc.perform(get("/api/lots"))
@@ -202,7 +202,7 @@ class ParkPulseApiTest {
                         .content(bookingBody))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.bookingCode").value(
-                        org.hamcrest.Matchers.matchesPattern("PP-[A-Z0-9]{6}")))
+                        org.hamcrest.Matchers.matchesPattern("BZ-[A-Z0-9]{6}")))
                 .andExpect(jsonPath("$.status").value("PENDING_PAYMENT"))
                 .andExpect(jsonPath("$.vehicleNumber").value("KA05MN1234"))
                 .andExpect(jsonPath("$.qrPayload").isNotEmpty())

@@ -38,7 +38,7 @@ public class Notification {
     /** Related booking id when applicable, else null. */
     private Long bookingId;
 
-    @Column(name = "is_read", nullable = false)
+    @Column(name = "is_read", nullable = false, columnDefinition = "boolean not null default false")
     private boolean read;
 
     @Column(nullable = false, updatable = false)

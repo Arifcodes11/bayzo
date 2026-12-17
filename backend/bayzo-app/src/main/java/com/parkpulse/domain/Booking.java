@@ -62,6 +62,7 @@ public class Booking {
     private BigDecimal overstayFee;
 
     /** True once the "starts within 1 hour" reminder has been sent. */
+    @Column(name = "reminder_sent", nullable = false, columnDefinition = "boolean not null default false")
     private boolean reminderSent;
 
     @Column(nullable = false, updatable = false)

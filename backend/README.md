@@ -1,6 +1,6 @@
 # Bayzo Backend
 
-Smart parking reservation backend for **Bayzo** (formerly ParkPulse) — live
+Smart parking reservation backend for **Bayzo** — live
 slot maps, 5-minute slot holds, UPI QR payments, owner deck onboarding, gate
 QR scanning, notifications, and an AI assistant for Bengaluru parking lots.
 

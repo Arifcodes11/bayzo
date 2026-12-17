@@ -1,6 +1,6 @@
 spring:
   application:
-    name: ParkPulse
+    name: Bayzo
   # Default profile: zero-config H2 so `mvn spring-boot:run` just works.
   datasource:
     url: jdbc:h2:mem:parkpulse;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
