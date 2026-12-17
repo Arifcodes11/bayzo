@@ -1,98 +1,245 @@
-# Bayzo 🟡
+<div align="center">
 
-**Park before you arrive.** Bayzo is a smart parking reservation platform for Bengaluru — find a deck on a real map or 3D city view, see live bays in 2D/3D, hold yours for 5 minutes, pay by UPI QR, and roll in with a QR gate pass.
+<img src="https://capsule-render.vercel.app/api?type=waving&height=180&color=0:111111,55:1a1a12,100:FFC700&text=BAYZO&fontSize=72&fontColor=FFC700&fontAlignY=38&desc=Park%20before%20you%20arrive.&descAlignY=58&descSize=20&animation=fadeIn" width="100%" alt="Bayzo header wave"/>
 
-Built by [Mohammed Arif](https://github.com/Arifcodes11) — Java Backend Developer.
+<a href="https://bayzo-seven.vercel.app">
+  <img src="frontend/public/images/hero-deck.webp" width="920" alt="Bayzo — glowing multi-storey parking deck with EV charging, Bengaluru at night"/>
+</a>
 
-[![Java](https://img.shields.io/badge/Java-8%20%7C%2011%20%7C%2017-orange)](https://github.com/Arifcodes11/bayzo)
-[![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.3-green)](https://spring.io/projects/spring-boot)
-[![React](https://img.shields.io/badge/React-TypeScript-blue)](https://react.dev)
-[![Live](https://img.shields.io/badge/Live-bayzo-yellow)](https://bayzo-seven.vercel.app)
+<br/>
 
-- 🌐 **Live app:** https://bayzo-seven.vercel.app
-- ⚙️ **API health:** https://bayzo-api.onrender.com/api/health
-- 📖 **API docs (Swagger):** https://bayzo-api.onrender.com/swagger-ui.html
-- 💻 **Source:** https://github.com/Arifcodes11/bayzo
+<a href="https://bayzo-seven.vercel.app">
+  <img src="https://readme-typing-svg.demolab.com?font=Sora&weight=700&size=26&duration=2600&pause=900&color=FFC700&center=true&vCenter=true&width=760&lines=Find+it.+Book+it.+Park+it.;Live+bays+across+Bengaluru;Pay+by+UPI.+Scan+QR.+Roll+in.;AI+picks+the+best+deck+for+you" alt="Find it. Book it. Park it."/>
+</a>
 
-> Free-tier note: the backend sleeps after ~15 idle minutes; the first request can take ~1 minute to wake it. The frontend shows a waking banner with preview data meanwhile.
+<p>
+  <b>Bayzo</b> is a smart parking reservation platform for Bengaluru — see live bays on a real map
+  and a 3D city, hold yours for 5 minutes, pay by UPI QR, and roll in with a QR gate pass.
+  <br/><i>No circling. No double-booking. No paper tickets.</i>
+</p>
 
-## Demo accounts
+<p>
+  <a href="https://bayzo-seven.vercel.app"><img src="https://img.shields.io/badge/%F0%9F%9A%80_Live_Demo-bayzo--seven.vercel.app-FFC700?style=for-the-badge&logo=vercel&logoColor=111111" alt="Live demo"/></a>
+  <a href="https://bayzo-api.onrender.com/swagger-ui.html"><img src="https://img.shields.io/badge/%F0%9F%93%96_API_Docs-Swagger-111111?style=for-the-badge&logo=swagger&logoColor=FFC700" alt="API docs"/></a>
+  <a href="https://bayzo-api.onrender.com/api/health"><img src="https://img.shields.io/badge/%E2%9A%99%EF%B8%8F_API_Health-bayzo--api.onrender.com-2FD16B?style=for-the-badge&logo=render&logoColor=white" alt="API health"/></a>
+  <a href="https://github.com/Arifcodes11/bayzo/stargazers"><img src="https://img.shields.io/github/stars/Arifcodes11/bayzo?style=for-the-badge&logo=github&color=FFC700&labelColor=111111" alt="GitHub stars"/></a>
+</p>
 
-| Role | Email | Password |
+<p>
+  <img src="https://img.shields.io/badge/Java-8_%7C_11_%7C_17-ED8B00?style=flat-square&logo=openjdk&logoColor=white" alt="Java 8, 11 and 17"/>
+  <img src="https://img.shields.io/badge/Spring_Boot-3.3-6DB33F?style=flat-square&logo=springboot&logoColor=white" alt="Spring Boot 3.3"/>
+  <img src="https://img.shields.io/badge/React-TypeScript-61DAFB?style=flat-square&logo=react&logoColor=111111" alt="React and TypeScript"/>
+  <img src="https://img.shields.io/badge/Apache_Kafka-Events-231F20?style=flat-square&logo=apachekafka&logoColor=white" alt="Apache Kafka"/>
+  <img src="https://img.shields.io/badge/Redis-5--min_Holds-DC382D?style=flat-square&logo=redis&logoColor=white" alt="Redis holds"/>
+  <img src="https://img.shields.io/badge/PostgreSQL-Neon-4169E1?style=flat-square&logo=postgresql&logoColor=white" alt="PostgreSQL on Neon"/>
+  <img src="https://img.shields.io/badge/Gemini_AI-3.5_Flash--Lite-8E75B2?style=flat-square&logo=googlegemini&logoColor=white" alt="Gemini AI"/>
+  <img src="https://img.shields.io/badge/UPI-QR_Payments-097939?style=flat-square&logo=googlepay&logoColor=white" alt="UPI QR payments"/>
+  <img src="https://img.shields.io/badge/PWA-Installable-5A0FC8?style=flat-square&logo=pwa&logoColor=white" alt="Installable PWA"/>
+  <img src="https://img.shields.io/badge/Hosting-%240_Free_Tier-111111?style=flat-square&logo=render&logoColor=FFC700" alt="Zero-cost free-tier hosting"/>
+  <img src="https://img.shields.io/badge/Status-Live-2FD16B?style=flat-square&logo=statuspage&logoColor=white" alt="Live status"/>
+</p>
+
+<p>
+  <a href="#-features">Features</a> ·
+  <a href="#-how-it-works">How it works</a> ·
+  <a href="#%EF%B8%8F-architecture">Architecture</a> ·
+  <a href="#-screenshots">Screenshots</a> ·
+  <a href="#-demo-accounts">Demo accounts</a> ·
+  <a href="#-run-locally">Run locally</a> ·
+  <a href="#-roadmap">Roadmap</a>
+</p>
+
+</div>
+
+> ⏳ **Free-tier note:** the backend sleeps after ~15 idle minutes, so the first request can take ~1 minute to wake it. The frontend shows a friendly “connecting to live availability” state meanwhile — then real bays, real prices.
+
+---
+
+## ✨ Features
+
+| | Feature | What it does |
 |---|---|---|
-| Driver | `demo@bayzo.app` | `Demo@123` |
-| Owner | `owner@bayzo.app` | `Owner@123` |
-| Admin | `admin@bayzo.app` | `Admin@123` |
+| 🗺️ | **Live bays, three ways** | Golden 3D city with clickable deck pins, a 3D parking deck you can orbit and click to hold a bay, a 2D bay grid — plus a real OpenStreetMap with live pins and directions |
+| ⏱️ | **5-minute holds** | Redis TTL hold with countdown, so nobody snatches your bay mid-booking (in-memory fallback if Redis sleeps) |
+| 🔒 | **Double-booking guard** | Overlapping bookings for the same bay are rejected transactionally in PostgreSQL — two drivers never get one bay |
+| 💸 | **UPI QR payments** | Pay to `bayzo@ybl`, confirm with your 12-digit UTR; a 10-minute payment window frees unpaid bays automatically |
+| ↩️ | **Fair refunds** | 100% back ≥2h before start · 50% under 2h · 0% after start — computed by the Java 8 rules engine |
+| 🎫 | **QR gate pass + scanner** | Ticket-style `BZ-XXXXXX` pass; gate staff scan to check in/out, with overstay fees after a 15-minute grace |
+| 🤖 | **Gemini AI assistant** | Chat grounded in live availability, scored “AI picks”, and a 12-hour demand forecast with best-time & price hints |
+| 🏢 | **Owner onboarding** | List your deck, admin approval, then a live owner dashboard — revenue, occupancy, bookings |
+| 🔔 | **Notifications** | In-app bell + best-effort email on booking, payment, refund, check-in and reminders |
+| 🔐 | **Auth & roles** | BCrypt + stateless JWT with `DRIVER` / `OWNER` / `ADMIN` role-based APIs |
+| 📱 | **Installable PWA** | Offline app shell, Bayzo black-and-gold design, light & dark themes |
+| 🆓 | **$0 to run** | Every service on a free tier, no card anywhere — and bookings keep working if Redis or Kafka naps |
 
-## Why this project
+---
 
-Parking in Bengaluru is a concurrency problem disguised as a map problem: two drivers, one bay, same second. Bayzo solves it the way production systems do — transactional booking with overlap checks in PostgreSQL, short-lived Redis holds with TTL, UPI payment windows that free unpaid bays, JWT-secured role-based APIs, and Kafka events for every booking/payment lifecycle change.
+## 🚗 How it works
 
-## Architecture
+<div align="center">
 
+**1 · Pick your bay** &nbsp;→&nbsp; **2 · Pay by UPI** &nbsp;→&nbsp; **3 · Scan QR at the gate**
+
+</div>
+
+1. **Pick your bay** — browse decks in MG Road, Koramangala, Indiranagar, Whitefield, HSR Layout and Electronic City. Tap a free bay in 3D or 2D; it’s held for you for 5 minutes.
+2. **Pay by UPI** — scan the QR (or tap the UPI intent on mobile), pay, and confirm with the UTR. Your booking flips to confirmed with a `BZ-XXXXXX` QR pass.
+3. **Scan QR at the gate** — staff scan your pass to check you in, and again on exit. Stay longer? Overstay is billed per started hour after a 15-minute grace.
+
+<details>
+<summary><b>💡 Why Bayzo? The engineering story</b></summary>
+
+<br/>
+
+Parking in Bengaluru is a **concurrency problem disguised as a map problem**: two drivers, one bay, same second.
+Bayzo solves it the way production systems do — transactional booking with overlap checks in PostgreSQL,
+short-lived Redis holds with TTL, UPI payment windows that free unpaid bays, JWT-secured role-based APIs,
+and Kafka events for every booking and payment lifecycle change.
+
+One deployable that fits free-tier hosting, with module boundaries that map cleanly to future
+microservices. Redis and Kafka are both optional at runtime — Bayzo books correctly with either asleep.
+
+</details>
+
+---
+
+## 🏗️ Architecture
+
+```mermaid
+flowchart TB
+    subgraph FE["🌐 Frontend · Vercel"]
+        UI["React + TypeScript PWA<br/>Sora / Manrope · light + dark"]
+        CITY["3D city + 3D deck<br/>three.js, lazy-loaded"]
+        MAP["Real map<br/>Leaflet + OpenStreetMap"]
+        CHAT["AI chat · notifications<br/>installable PWA"]
+    end
+
+    subgraph BE["⚙️ Backend · Render · Docker · Maven multi-module"]
+        APP["bayzo-app · Java 17<br/>Spring Boot 3.3 · REST · JWT security<br/>booking + payment engine"]
+        RULES["bayzo-rules · Java 8<br/>pricing · refunds · demand scoring<br/>pure logic, no Spring"]
+        NOTIFY["bayzo-notify · Java 11<br/>HttpClient · Resend email<br/>Gemini AI client"]
+        APP --> RULES
+        APP --> NOTIFY
+    end
+
+    subgraph DATA["🗄️ Data & events · all free tier"]
+        PG[("PostgreSQL · Neon<br/>source of truth")]
+        REDIS[("Redis · Upstash<br/>5-min holds + fallback")]
+        KAFKA["Kafka · Aiven<br/>booking/payment events"]
+    end
+
+    GEMINI["🤖 Gemini 3.5 Flash-Lite"]
+    UPI["💸 UPI · bayzo@ybl"]
+
+    UI -->|"REST + JWT"| APP
+    CITY --> UI
+    MAP --> UI
+    CHAT --> UI
+    APP --> PG
+    APP --> REDIS
+    APP -.->|"off critical path"| KAFKA
+    NOTIFY --> GEMINI
+    APP --> UPI
+
+    style FE fill:#111111,stroke:#FFC700,color:#ffffff
+    style BE fill:#17170f,stroke:#FFC700,color:#ffffff
+    style DATA fill:#0f1410,stroke:#2FD16B,color:#ffffff
+    style APP fill:#FFC700,stroke:#111111,color:#111111
+    style RULES fill:#26261a,stroke:#FFC700,color:#ffffff
+    style NOTIFY fill:#26261a,stroke:#FFC700,color:#ffffff
 ```
-React + TypeScript PWA (Vercel)
-  ├── 3D city map + 3D parking deck (three.js, lazy-loaded)
-  ├── Real map (Leaflet + OpenStreetMap, live availability pins)
-  └── AI assistant chat · notifications · installable PWA
-        │  REST + JWT
-        ▼
-Spring Boot 3 · Java 17 (Render, Docker) — Maven multi-module
-  ├── bayzo-rules   (Java 8)  pricing, refund policy, demand scoring — pure logic
-  ├── bayzo-notify  (Java 11) HttpClient: Resend email + Gemini AI client
-  └── bayzo-app     (Java 17) REST API, security, booking/payment engine
-        ├── PostgreSQL (Neon) — source of truth
-        ├── Redis (Upstash) — 5-minute slot holds (in-memory fallback)
-        └── Kafka (Aiven) — booking/payment events (optional at runtime)
-```
 
-One deployable that fits free-tier hosting, with module boundaries that map cleanly to future microservices. Redis and Kafka are both optional at runtime — Bayzo books correctly with either asleep.
+<details>
+<summary><b>🧩 Why three Java versions?</b></summary>
 
-## Features
+<br/>
 
-- **Live bay maps, three ways** — 3D city diorama with clickable deck pins, 3D parking deck (orbit, click a bay to hold it), 2D bay grid, plus a real OpenStreetMap with directions
-- **5-minute holds** — Redis TTL hold with countdown; nobody can snatch your bay mid-booking
-- **UPI QR payments** — pay to the Bayzo UPI ID, confirm with UTR; 10-minute payment window frees unpaid bays; refund policy 100% (≥2h before) / 50% (<2h) / 0% (after start)
-- **Double-booking guard** — overlapping bookings for a bay are rejected transactionally
-- **QR gate pass + scanner** — ticket-style pass; gate staff scan to check in/out with overstay fees (15-min grace)
-- **Owner onboarding** — list your deck, admin approval, owner dashboard (revenue, occupancy, bookings)
-- **AI** — Gemini assistant grounded in live availability, scored deck recommendations, 12-hour demand forecast with best-time/price hints (rule-based fallback without a key)
-- **Notifications** — in-app bell + best-effort email on booking/payment/refund/check-in/reminders
-- **Auth & roles** — BCrypt + stateless JWT; DRIVER / OWNER / ADMIN
-- **PWA** — installable, offline app shell, Bayzo black/yellow design with light/dark themes
+| Module | Java | Role |
+|---|---|---|
+| `bayzo-rules` | **8** | Pure business logic — pricing, refund policy, demand scoring. No framework, fully unit-tested. |
+| `bayzo-notify` | **11** | `java.net.http.HttpClient` integrations — Resend email and the Gemini AI client. |
+| `bayzo-app` | **17** | Spring Boot 3.3 application — REST API, security, booking/payment engine, gate scanner. |
 
-## Tech stack
+Bytecode targets 52 / 55 / 61 are verified in the build, so each module genuinely compiles
+and runs at its own language level inside one deployable JAR.
+
+</details>
+
+---
+
+## 📸 Screenshots
+
+<div align="center">
+
+<img src="frontend/public/images/hero-bengaluru.jpg" width="920" alt="Bengaluru at golden hour — Bayzo's home city"/>
+
+<br/><br/>
+
+<img src="frontend/public/images/deck-koramangala.jpg" width="49%" alt="Koramangala deck"/>
+<img src="frontend/public/images/deck-mg-road.jpg" width="49%" alt="MG Road deck"/>
+
+<img src="frontend/public/images/deck-indiranagar.jpg" width="49%" alt="Indiranagar deck"/>
+<img src="frontend/public/images/deck-whitefield.jpg" width="49%" alt="Whitefield deck"/>
+
+<img src="frontend/public/images/area-hsr-layout.jpg" width="49%" alt="HSR Layout"/>
+<img src="frontend/public/images/deck-electronic-city.jpg" width="49%" alt="Electronic City deck"/>
+
+<sub>Deck and area imagery: AI-generated + Pexels free-license photos — see <a href="frontend/public/images/CREDITS.md">image credits</a>.</sub>
+
+</div>
+
+---
+
+## 🔑 Demo accounts
+
+Try every role live at **[bayzo-seven.vercel.app](https://bayzo-seven.vercel.app)**:
+
+| Role | Email | Password | What to try |
+|---|---|---|---|
+| 🚗 Driver | `demo@bayzo.app` | `Demo@123` | Hold a bay, book, pay by UPI QR, view your QR pass |
+| 🏢 Owner | `owner@bayzo.app` | `Owner@123` | Owner dashboard, list a deck, gate scanner |
+| 🛡️ Admin | `admin@bayzo.app` | `Admin@123` | Approve deck applications, payments, gate scan |
+
+> The 6 Bengaluru decks are demo seed data — the booking, payment-window, QR and gate flows are fully real inside the app.
+
+---
+
+## 🧰 Tech stack
 
 | Layer | Tech |
 |---|---|
-| Backend | Java 8 + 11 + 17 modules, Spring Boot 3, Spring Security, Spring Data JPA |
-| Database | PostgreSQL (Neon) · H2 for zero-config local dev/tests |
-| Cache / holds | Redis (Upstash) with in-memory fallback |
-| Events | Apache Kafka (Aiven), off the critical path |
-| AI | Google Gemini (free tier) + Java 8 scoring/forecast rules |
-| Payments | UPI QR intent + UTR confirmation |
-| Frontend | React, TypeScript, Vite, three.js, Leaflet/OSM, hand-written CSS |
-| Hosting | Render (backend, Docker) · Vercel (frontend) — $0/month |
-| Tests | JUnit 5, MockMvc — rules, API and Phase 1 flows |
+| ☕ Backend | Java **8 + 11 + 17** multi-module Maven, Spring Boot 3.3, Spring Security, Spring Data JPA |
+| 🐘 Database | PostgreSQL (Neon) · H2 for zero-config local dev and tests |
+| ⚡ Cache / holds | Redis (Upstash) with in-memory fallback |
+| 📨 Events | Apache Kafka (Aiven), off the critical path |
+| 🤖 AI | Google Gemini **3.5 Flash-Lite** + Java 8 scoring/forecast rules with graceful fallback |
+| 💸 Payments | UPI QR intent (`bayzo@ybl`) + UTR confirmation |
+| 🎨 Frontend | React, TypeScript, Vite, three.js, Leaflet + OpenStreetMap, hand-written CSS, PWA |
+| ☁️ Hosting | Vercel (frontend) · Render Docker (backend) — **$0/month** |
+| 🧪 Tests | JUnit 5, MockMvc — rules, API and end-to-end booking/payment/gate flows |
 
-## Key API endpoints
+---
+
+## 🔌 API highlights
 
 | Area | Endpoints |
 |---|---|
-| Auth | `POST /api/auth/signup` · `POST /api/auth/login` · `GET /api/auth/me` |
-| Decks | `GET /api/lots` · `GET /api/lots/{id}` (live slot map) |
-| Booking | `POST /api/bookings/hold` · `POST /api/bookings` · `GET /api/bookings/my` · cancel/extend |
-| Payments | `POST /api/payments/{bookingId}/confirm` (UTR) · `GET /api/admin/payments` |
-| Owner | `POST/GET /api/owner/decks` · `GET /api/owner/bookings` · admin approvals |
-| Gate | `POST /api/gate/scan` (QR payload → check-in/out + overstay) |
-| AI | `POST /api/ai/chat` · `GET /api/ai/recommendations` · `GET /api/ai/demand/{lotId}` |
-| Notifications | `GET /api/notifications/my` · mark read / read-all |
+| 🔐 Auth | `POST /api/auth/signup` · `POST /api/auth/login` · `GET /api/auth/me` |
+| 🅿️ Decks | `GET /api/lots` · `GET /api/lots/{id}` — live slot map |
+| 🎟️ Booking | `POST /api/bookings/hold` · `POST /api/bookings` · `GET /api/bookings/my` · cancel / extend |
+| 💸 Payments | `POST /api/payments/{bookingId}/confirm` (UTR) · `GET /api/admin/payments` |
+| 🏢 Owner | `POST/GET /api/owner/decks` · `GET /api/owner/bookings` · admin approvals |
+| 🚧 Gate | `POST /api/gate/scan` — QR payload → check-in/out + overstay |
+| 🤖 AI | `POST /api/ai/chat` · `GET /api/ai/recommendations` · `GET /api/ai/demand/{lotId}` |
+| 🔔 Notifications | `GET /api/notifications/my` · mark read / read-all |
 
-Full contract in Swagger UI (link above).
+📖 Full contract: **[Swagger UI](https://bayzo-api.onrender.com/swagger-ui.html)** · ❤️ Health: **[/api/health](https://bayzo-api.onrender.com/api/health)**
 
-## Run locally
+---
 
-Backend (H2, zero config):
+## 💻 Run locally
+
+**Backend** — H2, zero config:
 
 ```bash
 cd backend
@@ -100,7 +247,7 @@ mvn spring-boot:run -pl bayzo-app -am
 # API on http://localhost:8080 — try /api/health and /swagger-ui.html
 ```
 
-Frontend:
+**Frontend:**
 
 ```bash
 cd frontend
@@ -109,20 +256,84 @@ npm run dev
 # http://localhost:5173 (set VITE_API_URL if the API is elsewhere)
 ```
 
-Tests:
+**Tests:**
 
 ```bash
 cd backend && mvn test
 ```
 
-## Configuration (environment)
+<details>
+<summary><b>⚙️ Configuration — environment variables</b></summary>
 
-`DB_URL/DB_USERNAME/DB_PASSWORD` (prod Postgres), `JWT_SECRET`, `CORS_ORIGINS`,
-`REDIS_URL`, `KAFKA_*`, `UPI_VPA` (payments go live when set),
-`GEMINI_API_KEY` + `GEMINI_MODEL` (AI chat), `RESEND_API_KEY` + `EMAIL_FROM` (email).
-All optional locally — sensible demo/fallback behaviour when unset. Never commit secrets.
+<br/>
 
-## Roadmap
+All optional locally; Bayzo falls back to demo behaviour when unset. **Never commit secrets.**
 
-Real deck partnerships, verified payment gateway, phone OTP login, monthly passes,
-owner payouts, and splitting modules into microservices as traffic demands.
+| Variable | Purpose |
+|---|---|
+| `DB_URL` / `DB_USERNAME` / `DB_PASSWORD` | Production PostgreSQL (Neon) |
+| `JWT_SECRET` | Signing key for auth tokens |
+| `CORS_ORIGINS` | Allowed frontend origins |
+| `REDIS_URL` | Upstash Redis for 5-minute holds |
+| `KAFKA_BOOTSTRAP_SERVERS` / `KAFKA_USERNAME` / `KAFKA_PASSWORD` / `KAFKA_CA_CERT` | Aiven Kafka events |
+| `UPI_VPA` | UPI ID shown on payment QR (live: `bayzo@ybl`) |
+| `GEMINI_API_KEY` / `GEMINI_MODEL` | AI chat (live model: `gemini-3.5-flash-lite`) |
+| `AI_PROVIDER` | AI provider switch |
+| `RESEND_API_KEY` / `EMAIL_FROM` | Transactional email (log-only without a key) |
+| `VITE_API_URL` | Frontend → API base URL |
+
+</details>
+
+---
+
+## ☁️ Deployment — the $0 stack
+
+| Piece | Service | Free tier |
+|---|---|---|
+| 🌐 Frontend | Vercel Hobby | `bayzo-seven.vercel.app` |
+| ⚙️ Backend | Render (Docker, Singapore) | `bayzo-api.onrender.com` |
+| 🐘 Database | Neon PostgreSQL | 1 GB |
+| ⚡ Redis | Upstash | 250 MB · 500K commands |
+| 📨 Kafka | Aiven Free-0 | Booking/payment events |
+| 🤖 AI | Google AI Studio | Gemini free tier |
+| 🗺️ Maps | OpenStreetMap + Leaflet | No API key, ever |
+
+No card added anywhere. If a service sleeps, Bayzo degrades gracefully instead of breaking.
+
+---
+
+## 🛣️ Roadmap
+
+- [x] Live booking, UPI payments, QR gate pass & scanner
+- [x] Owner onboarding with admin approvals
+- [x] Gemini AI assistant, recommendations & demand forecast
+- [x] 3D city, 3D deck, real street map, installable PWA
+- [ ] Real deck partnerships across Bengaluru
+- [ ] Verified payment gateway + automatic owner payouts
+- [ ] Phone OTP login and monthly passes
+- [ ] Own domain and public launch
+- [ ] Split modules into microservices as traffic demands
+
+---
+
+<div align="center">
+
+<a href="https://github.com/Arifcodes11/bayzo">
+  <img src="https://github-readme-stats.vercel.app/api/pin/?username=Arifcodes11&repo=bayzo&theme=dark&bg_color=111111&title_color=FFC700&text_color=ffffff&icon_color=FFC700&border_color=FFC700&hide_border=false" alt="Bayzo repository card"/>
+</a>
+
+### ⭐ Enjoying Bayzo? Star the repo — it helps more drivers find a bay.
+
+Built with ☕ Java and 🟡 by **[Mohammed Arif](https://github.com/Arifcodes11)** — Java Backend Developer, Bengaluru
+
+<p>
+  <a href="https://github.com/Arifcodes11"><img src="https://img.shields.io/badge/GitHub-Arifcodes11-111111?style=for-the-badge&logo=github&logoColor=FFC700" alt="GitHub"/></a>
+  <a href="https://www.linkedin.com/in/mohammed-arif-codes11/"><img src="https://img.shields.io/badge/LinkedIn-Mohammed_Arif-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white" alt="LinkedIn"/></a>
+  <a href="https://bayzo-seven.vercel.app"><img src="https://img.shields.io/badge/Try_Bayzo-Live-FFC700?style=for-the-badge&logo=vercel&logoColor=111111" alt="Try Bayzo live"/></a>
+</p>
+
+<sub>Bayzo · Park before you arrive. · Bengaluru, India</sub>
+
+<img src="https://capsule-render.vercel.app/api?type=waving&height=110&color=0:FFC700,55:1a1a12,100:111111&section=footer&animation=fadeIn" width="100%" alt="Bayzo footer wave"/>
+
+</div>
