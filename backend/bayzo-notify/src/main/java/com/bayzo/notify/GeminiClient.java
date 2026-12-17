@@ -23,7 +23,7 @@ public final class GeminiClient {
     private static final Logger LOG = Logger.getLogger(GeminiClient.class.getName());
     private static final String BASE_URL =
             "https://generativelanguage.googleapis.com/v1beta/models/";
-    public static final String DEFAULT_MODEL = "gemini-2.0-flash";
+    public static final String DEFAULT_MODEL = "gemini-2.5-flash";
 
     private final String apiKey;
     private final String model;

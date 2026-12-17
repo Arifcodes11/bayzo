@@ -141,7 +141,7 @@ ISO-8601 `Instant`s.
 | `CORS_ORIGINS` | no | Comma-separated origin patterns, default `http://localhost:5173,https://*.vercel.app` |
 | `UPI_VPA` | no | Real merchant VPA for UPI QR payments. Unset = demo mode (`bayzo.demo@okhdfcbank`, instant refunds, `demoMode:true`) |
 | `GEMINI_API_KEY` | no | Enables the Gemini AI assistant; without it chat uses the rule-based fallback |
-| `GEMINI_MODEL` | no | Default `gemini-2.0-flash` |
+| `GEMINI_MODEL` | no | Default `gemini-2.5-flash` |
 | `RESEND_API_KEY` | no | Enables Resend notification emails; without it emails are log-only |
 | `EMAIL_FROM` | no | Default `Bayzo <onboarding@resend.dev>` |
 | `REDIS_URL` | no | Upstash `rediss://default:<password>@<host>:6379`. Without it, holds use an in-memory store |
