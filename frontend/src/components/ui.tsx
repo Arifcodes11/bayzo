@@ -8,9 +8,9 @@ import { useCountUp, useInView } from '../hooks';
 export function LogoMark({ size = 40 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 64 64" role="img" aria-label="Bayzo logo" style={{ flex: 'none', display: 'block' }}>
-      <rect width="64" height="64" rx="15" fill="#FFC700" />
-      <path d="M32 53s-15.5-12.4-15.5-24.2A15.5 15.5 0 1 1 47.5 28.8C47.5 40.6 32 53 32 53z" fill="#111111" />
-      <circle cx="32" cy="28.5" r="6.2" fill="#FFC700" />
+      <rect width="64" height="64" rx="15" fill="#a9c6ee" />
+      <path d="M32 53s-15.5-12.4-15.5-24.2A15.5 15.5 0 1 1 47.5 28.8C47.5 40.6 32 53 32 53z" fill="#0a101c" />
+      <circle cx="32" cy="28.5" r="6.2" fill="#a9c6ee" />
     </svg>
   );
 }
@@ -71,7 +71,7 @@ export function Stars({ rating }: { rating: number }) {
   );
 }
 
-export function CarIcon({ color = '#d95f4b' }: { color?: string }) {
+export function CarIcon({ color = '#a9c6ee' }: { color?: string }) {
   return (
     <svg width="34" height="22" viewBox="0 0 34 22" aria-hidden="true">
       <path d="M4 16 L7 8 Q8 5.5 11 5 L23 5 Q26 5.5 27 8 L30 16" fill="none" stroke={color} strokeWidth="2" strokeLinejoin="round" />
@@ -93,10 +93,10 @@ export function BikeIcon({ color = '#128a43' }: { color?: string }) {
   );
 }
 
-export function BoltIcon({ color = '#ffc700' }: { color?: string }) {
+export function BoltIcon({ color = '#a9c6ee' }: { color?: string }) {
   return (
     <svg width="18" height="24" viewBox="0 0 18 24" aria-hidden="true">
-      <path d="M11 1 L3 14 H8.5 L7 23 L15 9.5 H9.5 Z" fill={color} stroke="#111111" strokeWidth="1.2" strokeLinejoin="round" />
+      <path d="M11 1 L3 14 H8.5 L7 23 L15 9.5 H9.5 Z" fill={color} stroke="#0a101c" strokeWidth="1.2" strokeLinejoin="round" />
     </svg>
   );
 }
@@ -104,8 +104,8 @@ export function BoltIcon({ color = '#ffc700' }: { color?: string }) {
 export function PinIcon() {
   return (
     <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true" style={{ flex: 'none', marginTop: 3 }}>
-      <path d="M12 21.5s-7.2-5.8-7.2-11.3a7.2 7.2 0 1 1 14.4 0C19.2 15.7 12 21.5 12 21.5z" fill="#111111" />
-      <circle cx="12" cy="10.2" r="2.9" fill="#FFC700" />
+      <path d="M12 21.5s-7.2-5.8-7.2-11.3a7.2 7.2 0 1 1 14.4 0C19.2 15.7 12 21.5 12 21.5z" fill="#0a101c" />
+      <circle cx="12" cy="10.2" r="2.9" fill="#a9c6ee" />
     </svg>
   );
 }
@@ -173,7 +173,7 @@ export function ThreeLoading({ label = 'Loading 3D live map…' }: { label?: str
 /* buildings, concrete sky, Bay Yellow signs + cars, Free Bay green    */
 /* trees. Seeded per area so every tile looks like its own place.      */
 /* ------------------------------------------------------------------ */
-const SKIES = ['#f4f3ee', '#f1ecdc', '#e9efe2', '#f6f0dc', '#eceade', '#eef0e6'];
+const SKIES = ['#edf1f7', '#f1ecdc', '#e9efe2', '#f6f0dc', '#eceade', '#eef0e6'];
 const GREENS = ['#2fd16b', '#25b558', '#3ecf74', '#1f9d4d'];
 
 function hashSeed(text: string, seed: number): number {
@@ -204,7 +204,7 @@ export function AreaArt({ area, seed = 0 }: { area: string; seed?: number }) {
   const towers = [8, 52, 296, 338].map((x) => {
     const h = 78 + Math.floor(rand() * 62);
     const w = 34 + Math.floor(rand() * 18);
-    const shade = ['#23231f', '#2e2e28', '#1a1a17', '#38382f'][Math.floor(rand() * 4)];
+    const shade = ['#23231f', '#223146', '#1a1a17', '#38382f'][Math.floor(rand() * 4)];
     return { x, y: 214 - h, w, h, shade };
   });
   const windows = towers.flatMap((t, ti) => {
@@ -219,13 +219,13 @@ export function AreaArt({ area, seed = 0 }: { area: string; seed?: number }) {
     return cells;
   });
 
-  // Deck bays: free (white/green), held (yellow), booked (warm grey), yours (black).
-  const bayFills = ['#ffffff', '#ffc700', '#b9b7ae', '#ffffff', '#e7f8ec', '#b9b7ae'];
+  // Deck bays: free (white/green), held (silver), booked (warm grey), yours (black).
+  const bayFills = ['#ffffff', '#a9c6ee', '#9fb0c6', '#ffffff', '#e7f8ec', '#9fb0c6'];
   const bays = [0, 1, 2, 3].flatMap((col) =>
     [0, 1, 2].map((row) => ({
       col,
       row,
-      fill: col === 2 && row === 1 ? '#111111' : bayFills[Math.floor(rand() * bayFills.length)],
+      fill: col === 2 && row === 1 ? '#0a101c' : bayFills[Math.floor(rand() * bayFills.length)],
       yours: col === 2 && row === 1,
     })),
   );
@@ -236,7 +236,7 @@ export function AreaArt({ area, seed = 0 }: { area: string; seed?: number }) {
     y: 188 + Math.floor(rand() * 10),
     shade: i % 2 === 0 ? green : '#1f9d4d',
   }));
-  const carColors = ['#ffc700', '#111111', '#2fd16b', '#ffffff'];
+  const carColors = ['#a9c6ee', '#0a101c', '#2fd16b', '#ffffff'];
   const car1 = carColors[Math.floor(rand() * carColors.length)];
   const car2 = carColors[Math.floor(rand() * carColors.length)];
 
@@ -246,8 +246,8 @@ export function AreaArt({ area, seed = 0 }: { area: string; seed?: number }) {
   return (
     <svg viewBox="0 -20 400 270" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
       <rect y="-20" width="400" height="270" fill={sky} />
-      <circle cx={sunX} cy={sunY} r="23" fill="#ffc700" />
-      <circle cx={sunX} cy={sunY} r="32" fill="#ffc700" opacity="0.22" />
+      <circle cx={sunX} cy={sunY} r="23" fill="#a9c6ee" />
+      <circle cx={sunX} cy={sunY} r="32" fill="#a9c6ee" opacity="0.22" />
       <g fill="#ffffff" opacity="0.85">
         <ellipse cx="66" cy="42" rx="34" ry="13" />
         <ellipse cx="92" cy="34" rx="22" ry="11" />
@@ -259,42 +259,42 @@ export function AreaArt({ area, seed = 0 }: { area: string; seed?: number }) {
         <rect key={i} x={t.x} y={t.y} width={t.w} height={t.h} rx="4" fill={t.shade} />
       ))}
       {windows.map((w) => (
-        <rect key={w.key} x={w.x} y={w.y} width="7" height="9" rx="1.5" fill={w.lit ? '#ffc700' : '#f4f3ee'} opacity={w.lit ? 0.95 : 0.55} />
+        <rect key={w.key} x={w.x} y={w.y} width="7" height="9" rx="1.5" fill={w.lit ? '#a9c6ee' : '#edf1f7'} opacity={w.lit ? 0.95 : 0.55} />
       ))}
 
       {/* area landmark touches */}
       {area === 'MG Road' && (
         <g>
-          <rect x="0" y="118" width="400" height="7" fill="#111111" />
+          <rect x="0" y="118" width="400" height="7" fill="#0a101c" />
           {[36, 132, 268, 364].map((x) => (
-            <rect key={x} x={x} y="125" width="9" height="89" fill="#2e2e28" />
+            <rect key={x} x={x} y="125" width="9" height="89" fill="#223146" />
           ))}
           <g>
             <rect x="150" y="92" width="104" height="26" rx="9" fill="#2fd16b" />
-            <rect x="158" y="99" width="88" height="9" rx="4" fill="#111111" opacity="0.75" />
-            <rect x="150" y="112" width="104" height="6" fill="#ffc700" />
+            <rect x="158" y="99" width="88" height="9" rx="4" fill="#0a101c" opacity="0.75" />
+            <rect x="150" y="112" width="104" height="6" fill="#a9c6ee" />
           </g>
         </g>
       )}
       {area === 'Electronic City' && (
         <g>
-          <path d="M0 150 Q200 116 400 150 L400 160 Q200 126 0 160 Z" fill="#2e2e28" />
+          <path d="M0 150 Q200 116 400 150 L400 160 Q200 126 0 160 Z" fill="#223146" />
           {[60, 200, 340].map((x) => (
-            <rect key={x} x={x} y="148" width="10" height="66" fill="#111111" />
+            <rect key={x} x={x} y="148" width="10" height="66" fill="#0a101c" />
           ))}
         </g>
       )}
       {area === 'Koramangala' && (
         <g>
-          <path d="M14 196 l30-14 30 14 z" fill="#ffc700" />
-          <rect x="20" y="196" width="48" height="18" fill="#111111" />
-          <rect x="27" y="201" width="34" height="8" rx="2" fill="#f4f3ee" opacity="0.85" />
+          <path d="M14 196 l30-14 30 14 z" fill="#a9c6ee" />
+          <rect x="20" y="196" width="48" height="18" fill="#0a101c" />
+          <rect x="27" y="201" width="34" height="8" rx="2" fill="#edf1f7" opacity="0.85" />
         </g>
       )}
 
       {/* the Bayzo parking deck */}
       <g>
-        <rect x="112" y="62" width="176" height="152" rx="12" fill="#ffffff" stroke="#111111" strokeWidth="3" />
+        <rect x="112" y="62" width="176" height="152" rx="12" fill="#ffffff" stroke="#0a101c" strokeWidth="3" />
         {[112, 163].map((y) => (
           <line key={y} x1="112" y1={y} x2="288" y2={y} stroke="#e3e1d6" strokeWidth="3" />
         ))}
@@ -307,15 +307,15 @@ export function AreaArt({ area, seed = 0 }: { area: string; seed?: number }) {
             height="29"
             rx="6"
             fill={fill}
-            stroke={fill === '#ffffff' || fill === '#e7f8ec' ? '#2fd16b' : '#111111'}
+            stroke={fill === '#ffffff' || fill === '#e7f8ec' ? '#2fd16b' : '#0a101c'}
             strokeWidth={fill === '#ffffff' || fill === '#e7f8ec' ? 2.4 : 1.4}
             opacity={yours ? 1 : 0.96}
           />
         ))}
-        <text x="227" y="148" textAnchor="middle" fontFamily="'Sora', sans-serif" fontWeight="700" fontSize="17" fill="#ffc700">P</text>
+        <text x="227" y="148" textAnchor="middle" fontFamily="'Sora', sans-serif" fontWeight="700" fontSize="17" fill="#a9c6ee">P</text>
         {/* roof sign, seated on the deck's top edge (clear of slice crop) */}
-        <rect x="178" y="38" width="44" height="36" rx="10" fill="#ffc700" stroke="#111111" strokeWidth="3" />
-        <text x="200" y="64" textAnchor="middle" fontFamily="'Sora', sans-serif" fontWeight="700" fontSize="22" fill="#111111">P</text>
+        <rect x="178" y="38" width="44" height="36" rx="10" fill="#a9c6ee" stroke="#0a101c" strokeWidth="3" />
+        <text x="200" y="64" textAnchor="middle" fontFamily="'Sora', sans-serif" fontWeight="700" fontSize="22" fill="#0a101c">P</text>
       </g>
 
       {/* trees */}
@@ -327,25 +327,25 @@ export function AreaArt({ area, seed = 0 }: { area: string; seed?: number }) {
         </g>
       ))}
 
-      {/* asphalt road with yellow dashes */}
-      <rect x="0" y="214" width="400" height="36" fill="#111111" />
-      <line x1="0" y1="232" x2="400" y2="232" stroke="#ffc700" strokeWidth="4" strokeDasharray="28 22" />
+      {/* asphalt road with silver dashes */}
+      <rect x="0" y="214" width="400" height="36" fill="#0a101c" />
+      <line x1="0" y1="232" x2="400" y2="232" stroke="#a9c6ee" strokeWidth="4" strokeDasharray="28 22" />
       {/* cars */}
       <g transform="translate(38 192)">
-        <path d="M7 17 L14 6 Q15 3 20 3 L38 3 Q43 3 45 7 L50 17" fill={car1} stroke="#111111" strokeWidth="2.2" strokeLinejoin="round" />
-        <rect x="18" y="6" width="20" height="7" rx="2" fill="#111111" opacity="0.8" />
-        <rect x="2" y="15.5" width="54" height="9" rx="4.5" fill={car1} stroke="#111111" strokeWidth="2.2" />
-        <circle cx="14" cy="25" r="4.6" fill="#111111" />
-        <circle cx="14" cy="25" r="2" fill="#f4f3ee" />
-        <circle cx="44" cy="25" r="4.6" fill="#111111" />
-        <circle cx="44" cy="25" r="2" fill="#f4f3ee" />
+        <path d="M7 17 L14 6 Q15 3 20 3 L38 3 Q43 3 45 7 L50 17" fill={car1} stroke="#0a101c" strokeWidth="2.2" strokeLinejoin="round" />
+        <rect x="18" y="6" width="20" height="7" rx="2" fill="#0a101c" opacity="0.8" />
+        <rect x="2" y="15.5" width="54" height="9" rx="4.5" fill={car1} stroke="#0a101c" strokeWidth="2.2" />
+        <circle cx="14" cy="25" r="4.6" fill="#0a101c" />
+        <circle cx="14" cy="25" r="2" fill="#edf1f7" />
+        <circle cx="44" cy="25" r="4.6" fill="#0a101c" />
+        <circle cx="44" cy="25" r="2" fill="#edf1f7" />
       </g>
       <g transform="translate(312 198) scale(0.82)">
-        <path d="M7 17 L14 6 Q15 3 20 3 L38 3 Q43 3 45 7 L50 17" fill={car2} stroke="#111111" strokeWidth="2.4" strokeLinejoin="round" />
-        <rect x="18" y="6" width="20" height="7" rx="2" fill="#111111" opacity="0.8" />
-        <rect x="2" y="15.5" width="54" height="9" rx="4.5" fill={car2} stroke="#111111" strokeWidth="2.4" />
-        <circle cx="14" cy="25" r="4.6" fill="#111111" />
-        <circle cx="44" cy="25" r="4.6" fill="#111111" />
+        <path d="M7 17 L14 6 Q15 3 20 3 L38 3 Q43 3 45 7 L50 17" fill={car2} stroke="#0a101c" strokeWidth="2.4" strokeLinejoin="round" />
+        <rect x="18" y="6" width="20" height="7" rx="2" fill="#0a101c" opacity="0.8" />
+        <rect x="2" y="15.5" width="54" height="9" rx="4.5" fill={car2} stroke="#0a101c" strokeWidth="2.4" />
+        <circle cx="14" cy="25" r="4.6" fill="#0a101c" />
+        <circle cx="44" cy="25" r="4.6" fill="#0a101c" />
       </g>
     </svg>
   );
@@ -464,7 +464,7 @@ export function ConfirmDialog({
           <button
             ref={confirmRef}
             type="button"
-            className={`btn modal-btn ${danger ? 'btn-danger' : 'btn-yellow'}`}
+            className={`btn modal-btn ${danger ? 'btn-danger' : 'btn-silver'}`}
             disabled={busy}
             onClick={onConfirm}
           >

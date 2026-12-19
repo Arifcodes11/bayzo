@@ -12,7 +12,7 @@ export interface Deck3DProps {
   onUnavailable?: () => void;
 }
 
-const YELLOW = 0xffc700;
+const SILVER = 0xa9c6ee;
 const GREEN = 0x2fd16b;
 const SLAB_TOP = 0.25;
 const BAY_W = 2.7;
@@ -28,9 +28,9 @@ const STATUS_LABEL: Record<SlotStatus, string> = {
 };
 const STATUS_DOT: Record<SlotStatus, string> = {
   AVAILABLE: '#2FD16B',
-  HELD: '#FFC700',
+  HELD: '#a9c6ee',
   BOOKED: '#9A958A',
-  OCCUPIED: '#E07856',
+  OCCUPIED: '#a9c6ee',
   MAINTENANCE: '#77746B',
 };
 const CAR_COLOURS = [0x8a8f96, 0x5b6b7a, 0x7a4a42, 0x4a5d50, 0xc8c2b4, 0x3c3f45, 0x97794f, 0x6b7a8a];
@@ -151,8 +151,8 @@ const chipStyle: CSSProperties = {
   zIndex: 3,
   pointerEvents: 'none',
   background: 'rgba(17,17,17,0.82)',
-  color: '#F4F3EE',
-  border: '1px solid rgba(255,199,0,0.35)',
+  color: '#edf1f7',
+  border: '1px solid rgba(127,176,232,0.35)',
   borderRadius: 999,
   padding: '6px 12px',
   fontSize: 12,
@@ -166,9 +166,9 @@ const tooltipStyle: CSSProperties = {
   top: 0,
   zIndex: 4,
   pointerEvents: 'none',
-  background: '#111111',
-  color: '#F4F3EE',
-  border: '1px solid rgba(255,199,0,0.5)',
+  background: '#0a101c',
+  color: '#edf1f7',
+  border: '1px solid rgba(127,176,232,0.5)',
   borderRadius: 10,
   padding: '6px 10px',
   fontSize: 12.5,
@@ -208,21 +208,21 @@ interface BayView {
 
 function drawBayLabel(label: CanvasLabel, slot: Slot, selected: boolean): void {
   label.redraw((ctx, w, h) => {
-    if (selected) drawPill(ctx, w, h, '#FFC700');
+    if (selected) drawPill(ctx, w, h, '#a9c6ee');
     else drawPill(ctx, w, h, 'rgba(17,17,17,0.9)', 'rgba(244,243,238,0.22)');
     ctx.beginPath();
     ctx.arc(42, h / 2, 16, 0, Math.PI * 2);
-    ctx.fillStyle = selected ? '#111111' : STATUS_DOT[slot.status];
+    ctx.fillStyle = selected ? '#0a101c' : STATUS_DOT[slot.status];
     ctx.fill();
     ctx.textBaseline = 'middle';
     ctx.textAlign = 'left';
-    ctx.fillStyle = selected ? '#111111' : '#F4F3EE';
+    ctx.fillStyle = selected ? '#0a101c' : '#edf1f7';
     ctx.font = `700 60px ${LABEL_FONT}`;
     ctx.fillText(slot.code, 74, h / 2 + 2, w - 168);
     if (slot.type !== 'CAR') {
       ctx.textAlign = 'right';
       ctx.font = `700 36px ${LABEL_FONT}`;
-      ctx.fillStyle = selected ? '#111111' : slot.type === 'EV' ? '#2FD16B' : '#CFCBC0';
+      ctx.fillStyle = selected ? '#0a101c' : slot.type === 'EV' ? '#2FD16B' : '#CFCBC0';
       ctx.fillText(slot.type, w - 30, h / 2 + 2);
     }
   });
@@ -284,15 +284,15 @@ function buildDeck(
   const pillarMat = new THREE.MeshStandardMaterial({ color: 0x3a3a36, roughness: 0.95 });
   const trimMat = new THREE.MeshStandardMaterial({ color: 0x45453f, roughness: 0.9 });
   const darkMat = new THREE.MeshStandardMaterial({ color: 0x1c1c1a, roughness: 0.9 });
-  const yellowMat = new THREE.MeshStandardMaterial({
-    color: YELLOW,
+  const silverMat = new THREE.MeshStandardMaterial({
+    color: SILVER,
     emissive: 0x6b5200,
     emissiveIntensity: 0.45,
     roughness: 0.6,
   });
   const lightBarMat = new THREE.MeshBasicMaterial({ color: 0xfff3d6 });
   const arrowMat = new THREE.MeshBasicMaterial({
-    color: YELLOW,
+    color: SILVER,
     transparent: true,
     opacity: 0.75,
     depthWrite: false,
@@ -351,7 +351,7 @@ function buildDeck(
   const hatchTexture = makeCanvasTexture(128, 128, (ctx, w, h) => {
     ctx.fillStyle = '#232320';
     ctx.fillRect(0, 0, w, h);
-    ctx.strokeStyle = 'rgba(255,199,0,0.32)';
+    ctx.strokeStyle = 'rgba(127,176,232,0.32)';
     ctx.lineWidth = 11;
     for (let x = -h; x < w + h; x += 30) {
       ctx.beginPath();
@@ -382,7 +382,7 @@ function buildDeck(
   const boltMat = new THREE.SpriteMaterial({ map: boltTexture, transparent: true, depthTest: false });
 
   const bikeTexture = makeCanvasTexture(176, 120, (ctx) => {
-    ctx.strokeStyle = '#F4F3EE';
+    ctx.strokeStyle = '#edf1f7';
     ctx.lineWidth = 8;
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
@@ -590,7 +590,7 @@ function buildDeck(
   pinGeo.translate(0, 0, -0.14);
   const selectedGroup = new THREE.Group();
   const selectedPin = new THREE.Group();
-  const selectedPinMesh = new THREE.Mesh(pinGeo, yellowMat);
+  const selectedPinMesh = new THREE.Mesh(pinGeo, silverMat);
   selectedPinMesh.castShadow = true;
   selectedPin.add(selectedPinMesh);
   selectedPin.position.y = 2.75;
@@ -598,7 +598,7 @@ function buildDeck(
   const selectedRingGeo = new THREE.RingGeometry(1.02, 1.2, 40);
   selectedRingGeo.rotateX(-Math.PI / 2);
   const selectedRingMat = new THREE.MeshBasicMaterial({
-    color: YELLOW,
+    color: SILVER,
     transparent: true,
     opacity: 0.8,
     depthWrite: false,
@@ -651,10 +651,10 @@ function buildDeck(
     const slab = box(group, slabMat, slabW, SLAB_TOP * 2, slabD, 0, 0, 0);
     slab.receiveShadow = true;
     // Yellow edge trim around the slab top.
-    box(group, yellowMat, slabW, 0.07, 0.16, 0, SLAB_TOP + 0.01, -slabD / 2 + 0.08);
-    box(group, yellowMat, slabW, 0.07, 0.16, 0, SLAB_TOP + 0.01, slabD / 2 - 0.08);
-    box(group, yellowMat, 0.16, 0.07, slabD, -slabW / 2 + 0.08, SLAB_TOP + 0.01, 0);
-    box(group, yellowMat, 0.16, 0.07, slabD, slabW / 2 - 0.08, SLAB_TOP + 0.01, 0);
+    box(group, silverMat, slabW, 0.07, 0.16, 0, SLAB_TOP + 0.01, -slabD / 2 + 0.08);
+    box(group, silverMat, slabW, 0.07, 0.16, 0, SLAB_TOP + 0.01, slabD / 2 - 0.08);
+    box(group, silverMat, 0.16, 0.07, slabD, -slabW / 2 + 0.08, SLAB_TOP + 0.01, 0);
+    box(group, silverMat, 0.16, 0.07, slabD, slabW / 2 - 0.08, SLAB_TOP + 0.01, 0);
 
     // Perimeter low walls (west wall leaves a gap at each aisle = entrance).
     const wall = (len: number, x: number, z: number, rotY: number) => {
@@ -690,7 +690,7 @@ function buildDeck(
       if (seenPillar.has(key)) return;
       seenPillar.add(key);
       box(group, pillarMat, 0.52, 3.6, 0.52, px, SLAB_TOP + 1.8, headZ, true);
-      box(group, yellowMat, 0.58, 0.55, 0.58, px, SLAB_TOP + 0.28, headZ);
+      box(group, silverMat, 0.58, 0.55, 0.58, px, SLAB_TOP + 0.28, headZ);
     });
 
     // Aisle paint: edge lines + direction arrows, ceiling light strips.
@@ -725,15 +725,15 @@ function buildDeck(
       for (const side of [-1, 1]) {
         const pz = aisleZ + side * (AISLE_W / 2 - 0.28);
         box(group, pillarMat, 0.48, 3.3, 0.48, -slabW / 2 + 0.12, SLAB_TOP + 1.65, pz, true);
-        box(group, yellowMat, 0.54, 0.55, 0.54, -slabW / 2 + 0.12, SLAB_TOP + 0.28, pz);
+        box(group, silverMat, 0.54, 0.55, 0.54, -slabW / 2 + 0.12, SLAB_TOP + 0.28, pz);
       }
       box(group, darkMat, 0.48, 0.52, AISLE_W + 0.5, -slabW / 2 + 0.12, SLAB_TOP + 3.38, aisleZ, true);
-      box(group, yellowMat, 0.52, 0.1, AISLE_W + 0.5, -slabW / 2 + 0.12, SLAB_TOP + 3.08, aisleZ);
+      box(group, silverMat, 0.52, 0.1, AISLE_W + 0.5, -slabW / 2 + 0.12, SLAB_TOP + 3.08, aisleZ);
       const sign = new CanvasLabel(560, 128, 5.6);
       sign.sprite.position.set(-slabW / 2 - 0.15, SLAB_TOP + 4.35, aisleZ);
       sign.redraw((ctx, w, h) => {
-        drawPill(ctx, w, h, '#FFC700');
-        ctx.fillStyle = '#111111';
+        drawPill(ctx, w, h, '#a9c6ee');
+        ctx.fillStyle = '#0a101c';
         ctx.font = `800 66px ${LABEL_FONT}`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
@@ -748,7 +748,7 @@ function buildDeck(
       const rampSlab = box(ramp, slabMat, 7, 0.28, AISLE_W - 1.1, 0, 0, 0);
       rampSlab.receiveShadow = true;
       for (const side of [-1, 1]) {
-        box(ramp, yellowMat, 7, 0.06, 0.2, 0, 0.17, side * (AISLE_W / 2 - 0.75));
+        box(ramp, silverMat, 7, 0.06, 0.2, 0, 0.17, side * (AISLE_W / 2 - 0.75));
       }
       group.add(ramp);
     }
@@ -782,7 +782,7 @@ function buildDeck(
       bay.padMat.color.setHex(0x111111);
       bay.padMat.emissive.setHex(0x000000);
       bay.baseOpacity = 1;
-      bay.frameMat.color.setHex(YELLOW);
+      bay.frameMat.color.setHex(SILVER);
       bay.pad.position.y = 0.15;
       bay.frame.position.y = 0.17;
     } else {
@@ -797,11 +797,11 @@ function buildDeck(
           bay.frameMat.color.setHex(GREEN);
           break;
         case 'HELD':
-          bay.padMat.color.setHex(YELLOW);
-          bay.padMat.emissive.setHex(YELLOW);
+          bay.padMat.color.setHex(SILVER);
+          bay.padMat.emissive.setHex(SILVER);
           bay.padMat.emissiveIntensity = 0.4;
           bay.baseOpacity = 0.3;
-          bay.frameMat.color.setHex(YELLOW);
+          bay.frameMat.color.setHex(SILVER);
           break;
         case 'BOOKED':
           bay.padMat.color.setHex(0x3a3833);

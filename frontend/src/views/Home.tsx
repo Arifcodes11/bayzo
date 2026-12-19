@@ -205,7 +205,7 @@ export default function Home({ lots, isLive }: { lots: Lot[]; isLive: boolean })
                 No circling. No waiting. No surprises.
               </p>
               <div className="lx-hero-ctas">
-                <button type="button" className="btn btn-yellow lx-btn-shine lx-cta-main" onClick={scrollToDecks}>
+                <button type="button" className="btn btn-silver lx-btn-shine lx-cta-main" onClick={scrollToDecks}>
                   Find my bay →
                 </button>
                 <button
@@ -245,7 +245,7 @@ export default function Home({ lots, isLive }: { lots: Lot[]; isLive: boolean })
             <figure className="lx-hero-visual" aria-label="Bayzo parking deck at night with EV charging on the roof">
               <img
                 className="lx-hero-deck-img"
-                src="/images/hero-deck.webp"
+                src="/images/hero-car-side.webp"
                 alt="Glowing multi-level Bayzo parking deck at night, EV chargers on the roof"
                 loading="eager"
                 fetchPriority="high"
@@ -307,7 +307,7 @@ export default function Home({ lots, isLive }: { lots: Lot[]; isLive: boolean })
                 aria-label="Arrival time"
               />
             </div>
-            <button type="submit" className="btn btn-yellow hm-search-btn lx-btn-shine">
+            <button type="submit" className="btn btn-silver hm-search-btn lx-btn-shine">
               <SearchIcon /> Search bays
             </button>
           </form>
@@ -433,7 +433,7 @@ export default function Home({ lots, isLive }: { lots: Lot[]; isLive: boolean })
             <h3>No bays match that search — yet</h3>
             <p>Try another area. New decks join Bayzo as the city grows.</p>
             <p style={{ marginTop: '1.2rem' }}>
-              <button type="button" className="btn btn-yellow lx-btn-shine" onClick={clearFilters}>
+              <button type="button" className="btn btn-silver lx-btn-shine" onClick={clearFilters}>
                 Show all decks
               </button>
             </p>
@@ -516,7 +516,7 @@ export default function Home({ lots, isLive }: { lots: Lot[]; isLive: boolean })
                         <span className="hm-price"><b>{formatINR(lot.pricePerHour)}</b><span>/hr · all-in</span></span>
                         <button
                           type="button"
-                          className="btn btn-yellow hm-book lx-btn-shine"
+                          className="btn btn-silver hm-book lx-btn-shine"
                           disabled={lot.availableSlots === 0}
                           onClick={() => navigate({ name: 'lot', id: lot.id })}
                         >
@@ -536,7 +536,7 @@ export default function Home({ lots, isLive }: { lots: Lot[]; isLive: boolean })
       <section className="hm-section hm-full hm-bg-concrete lx-section lx-3d-section" id="explore-3d">
         <Reveal>
           <div className="hm-head lx-head">
-            <p className="lx-kicker"><span className="lx-kicker-no">03</span> The city, lit in gold</p>
+            <p className="lx-kicker"><span className="lx-kicker-no">03</span> The city, lit in blue</p>
             <h2>Explore Bengaluru in 3D</h2>
             <p className="hm-head-sub">
               Drag to fly over the city. Every glowing pin is a real Bayzo deck —
@@ -616,7 +616,7 @@ export default function Home({ lots, isLive }: { lots: Lot[]; isLive: boolean })
             <p className="lx-kicker"><span className="lx-kicker-no">04</span> Real streets, live counts</p>
             <h2>Every deck, on the real map</h2>
             <p className="hm-head-sub">
-              Yellow pins show free bays right now. Tap a pin to see the deck,
+              Blue pins show free bays right now. Tap a pin to see the deck,
               price and directions.
             </p>
           </div>
@@ -744,7 +744,7 @@ export default function Home({ lots, isLive }: { lots: Lot[]; isLive: boolean })
                   <span key={i} style={{ height: `${h}%` }} className={h > 85 ? 'is-peak' : ''} />
                 ))}
               </div>
-              <p className="lx-bento-foot">Peak hours glow gold.</p>
+              <p className="lx-bento-foot">Peak hours glow blue.</p>
             </article>
           </Reveal>
 
@@ -854,7 +854,7 @@ export default function Home({ lots, isLive }: { lots: Lot[]; isLive: boolean })
       </section>
 
       {/* ----------------------------------------------------------- CTA */}
-      <section className="hm-section hm-full hm-bg-white lx-section" id="list-your-space">
+      <section className="hm-section hm-full lx-section hm-bg-owner" id="list-your-space">
         <Reveal>
           <div className="hm-cta lx-cta">
             <div className="hm-cta-copy">
@@ -878,15 +878,17 @@ export default function Home({ lots, isLive }: { lots: Lot[]; isLive: boolean })
               </div>
               <button
                 type="button"
-                className="btn btn-yellow hm-cta-btn lx-btn-shine"
+                className="btn btn-silver hm-cta-btn lx-btn-shine"
                 onClick={() => navigate(user ? { name: 'list-space' } : { name: 'auth' })}
               >
                 List your space →
               </button>
             </div>
-            <div className="hm-cta-photo lx-cta-photo" aria-hidden="true">
-              <Photo src="/images/hero-bengaluru.jpg" alt="" area="MG Road" seed={1} />
-            </div>
+            <div
+              className="hm-cta-photo lx-cta-photo owner-car-photo"
+              aria-hidden="true"
+              style={{ backgroundImage: "url('/images/owner-car-rear.webp')" }}
+            />
           </div>
         </Reveal>
       </section>
@@ -897,7 +899,7 @@ export default function Home({ lots, isLive }: { lots: Lot[]; isLive: boolean })
           <b>{isLive ? `${totalFree} bays free` : 'Live bays'}</b>
           <small>in Bengaluru now</small>
         </span>
-        <button type="button" className="btn btn-yellow lx-btn-shine" onClick={scrollToDecks}>
+        <button type="button" className="btn btn-silver lx-btn-shine" onClick={scrollToDecks}>
           Find my bay
         </button>
       </div>
