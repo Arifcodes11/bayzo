@@ -3473,3 +3473,13 @@ html:not([data-theme='dark']) .hm-bg-concrete{background:linear-gradient(180deg,
 .car-brand-badge-sm{font-size:.95rem!important;min-width:104px;min-height:46px;padding:.6rem 1rem!important}
 @media(max-width:640px){.car-brand-badge{font-size:.95rem!important;min-width:104px;min-height:46px}}
 .car-brand-badge{right:.9rem!important;bottom:.9rem!important}
+
+/* clean car imagery: no watermarked car-top; owner bottom mark cropped out */
+.why-lock-foot{grid-template-columns:minmax(0,560px) minmax(240px,1fr)}
+.why-x .why-car-strip{max-width:540px}
+.why-x .why-car-strip img{aspect-ratio:2304/1416;object-fit:contain;object-position:center}
+.lx-explorer-accent{min-height:132px}
+.lx-explorer-accent img{height:132px;object-fit:cover;object-position:center 58%}
+.owner-car-photo{background-size:auto 138%;background-position:center 28%}
+@media(max-width:900px){.why-lock-foot{grid-template-columns:1fr}.why-x .why-car-strip{max-width:540px;margin-inline:auto}}
+@media(max-width:860px){.owner-car-photo{background-size:cover;background-position:center 30%}}
