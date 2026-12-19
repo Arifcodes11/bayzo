@@ -562,7 +562,7 @@ export default function Home({ lots, isLive }: { lots: Lot[]; isLive: boolean })
             </div>
             <aside className="lx-explorer-list" aria-label="Live Bayzo decks">
               <div className="lx-explorer-accent" aria-hidden="true">
-                <img src="/images/car-top.webp" alt="" loading="lazy" />
+                <img src="/images/hero-car-side.webp" alt="" loading="lazy" />
                 <span>{isLive ? `${lots.length} decks · ${totalBays} bays` : 'Live decks'}</span>
               </div>
               <div className="lx-explorer-rows">
@@ -720,7 +720,7 @@ export default function Home({ lots, isLive }: { lots: Lot[]; isLive: boolean })
 
               <div className="why-lock-foot">
                 <div className="why-car-strip" aria-hidden="true">
-                  <img src="/images/car-top.webp" alt="" loading="lazy" />
+                  <img src="/images/hero-car-side.webp" alt="" loading="lazy" />
                   <span className="why-live-chip">● LIVE BAY LOCK</span>
                   <span className="why-ticket">A-03 · YOURS</span>
                 </div>
