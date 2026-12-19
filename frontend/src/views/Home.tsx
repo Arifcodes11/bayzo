@@ -261,7 +261,6 @@ export default function Home({ lots, isLive }: { lots: Lot[]; isLive: boolean })
               >
                 {isLive && cheapest ? <>from <b>{formatINR(cheapest.pricePerHour)}/hr</b></> : 'See prices'} <span aria-hidden="true">→</span>
               </button>
-              <span className="car-brand-badge" aria-hidden="true">CAR</span>
             </figure>
           </div>
 
@@ -565,7 +564,6 @@ export default function Home({ lots, isLive }: { lots: Lot[]; isLive: boolean })
               <div className="lx-explorer-accent" aria-hidden="true">
                 <img src="/images/car-top.webp" alt="" loading="lazy" />
                 <span>{isLive ? `${lots.length} decks · ${totalBays} bays` : 'Live decks'}</span>
-                <span className="car-brand-badge car-brand-badge-sm">CAR</span>
               </div>
               <div className="lx-explorer-rows">
                 {lots.map((lot) => {
@@ -725,7 +723,6 @@ export default function Home({ lots, isLive }: { lots: Lot[]; isLive: boolean })
                   <img src="/images/car-top.webp" alt="" loading="lazy" />
                   <span className="why-live-chip">● LIVE BAY LOCK</span>
                   <span className="why-ticket">A-03 · YOURS</span>
-                  <span className="car-brand-badge car-brand-badge-sm">CAR</span>
                 </div>
                 <dl className="why-lock-stats">
                   <div><dt>{isLive ? totalFree : '—'}</dt><dd>bays free right now</dd></div>
@@ -927,7 +924,6 @@ export default function Home({ lots, isLive }: { lots: Lot[]; isLive: boolean })
               aria-hidden="true"
               style={{ backgroundImage: "url('/images/owner-car-rear.webp')" }}
             >
-              <span className="car-brand-badge">CAR</span>
             </div>
           </div>
         </Reveal>
