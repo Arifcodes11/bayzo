@@ -261,7 +261,7 @@ export default function Home({ lots, isLive }: { lots: Lot[]; isLive: boolean })
               >
                 {isLive && cheapest ? <>from <b>{formatINR(cheapest.pricePerHour)}/hr</b></> : 'See prices'} <span aria-hidden="true">→</span>
               </button>
-              <span className="car-brand-badge" aria-hidden="true">BAYZO <i>•</i> LIVE DECKS</span>
+              <span className="car-brand-badge" aria-hidden="true">CAR</span>
             </figure>
           </div>
 
@@ -565,7 +565,7 @@ export default function Home({ lots, isLive }: { lots: Lot[]; isLive: boolean })
               <div className="lx-explorer-accent" aria-hidden="true">
                 <img src="/images/car-top.webp" alt="" loading="lazy" />
                 <span>{isLive ? `${lots.length} decks · ${totalBays} bays` : 'Live decks'}</span>
-                <span className="car-brand-badge car-brand-badge-sm">BAYZO <i>•</i> LIVE DECKS</span>
+                <span className="car-brand-badge car-brand-badge-sm">CAR</span>
               </div>
               <div className="lx-explorer-rows">
                 {lots.map((lot) => {
@@ -657,43 +657,97 @@ export default function Home({ lots, isLive }: { lots: Lot[]; isLive: boolean })
       </section>
 
       {/* ---------------------------------------------------- why Bayzo */}
-      <section className="hm-section hm-full lx-section why-premium" id="why-bayzo">
+      <section className="hm-section hm-full lx-section why-premium why-x" id="why-bayzo">
         <Reveal>
           <div className="hm-head lx-head">
             <p className="lx-kicker"><span className="lx-kicker-no">05</span> Why Bayzo feels different</p>
             <h2>Built so two drivers never get one bay</h2>
-            <p className="hm-head-sub">Small details, engineered seriously — so parking stops being the worst part of your trip.</p>
+            <p className="hm-head-sub">From the tap that locks your bay to the scan that opens the gate — every second is engineered, live and visible. No circling. No guessing. No &ldquo;sorry, it just filled up.&rdquo;</p>
           </div>
         </Reveal>
 
+        <div className="why-live-strip" role="status" aria-label="Live Bayzo network">
+          <span className="why-live-dot" aria-hidden="true" />
+          <b>{isLive ? 'Live network' : 'Connecting live'}</b>
+          <span>{isLive ? `${totalFree} bays free now` : 'fetching free bays…'}</span>
+          <span>{isLive ? `${lots.length} decks · ${totalBays} bays` : 'Bengaluru decks'}</span>
+          <span>{cheapest ? `from ${formatINR(cheapest.pricePerHour)}/hr` : 'honest hourly pricing'}</span>
+          <span>{avgRating ? `★ ${avgRating.toFixed(1)} average rating` : 'rated by drivers'}</span>
+        </div>
+
         <div className="lx-bento">
           <Reveal className="lx-bento-wide">
-            <article className="lx-bento-card lx-bento-hero">
-              <span className="lx-bento-icon" aria-hidden="true">⬢</span>
+            <article className="lx-bento-card lx-bento-hero why-lock-card">
+              <div className="why-card-top">
+                <span className="lx-bento-icon" aria-hidden="true">⬢</span>
+                <span className="why-hold-chip"><i aria-hidden="true" /> Bay held for you · 10:00 to pay</span>
+              </div>
               <h3>Your bay is locked, only for you</h3>
               <p>
                 The second you book, that exact bay is held in our system and
-                disappears for everyone else. No double-booking, no &ldquo;sorry,
-                someone just took it&rdquo; at the gate.
+                disappears for everyone else. A row lock in the database means
+                even two taps in the same second can never sell one bay twice —
+                no double-booking, no gate-side surprise.
               </p>
-              <div className="lx-bay-demo" aria-hidden="true">
-                {['A-01', 'A-02', 'A-03', 'A-04', 'A-05', 'A-06'].map((code, i) => (
-                  <span key={code} className={`lx-bay${i === 2 ? ' is-yours' : i % 2 ? ' is-taken' : ' is-free'}`}>
-                    {i === 2 ? 'YOURS' : code}
+
+              <div className="lx-bay-demo why-bays" aria-hidden="true">
+                {[
+                  { code: 'A-01', state: 'is-free', label: 'FREE' },
+                  { code: 'A-02', state: 'is-taken', label: 'TAKEN' },
+                  { code: 'A-03', state: 'is-yours', label: '🔒 YOURS' },
+                  { code: 'A-04', state: 'is-free', label: 'FREE' },
+                  { code: 'A-05', state: 'is-taken', label: 'TAKEN' },
+                  { code: 'A-06', state: 'is-free', label: 'FREE' },
+                ].map((bay) => (
+                  <span key={bay.code} className={`lx-bay ${bay.state}`}>
+                    <b>{bay.code}</b><small>{bay.label}</small>
                   </span>
                 ))}
               </div>
-              <p className="lx-bento-foot">Free · Held · Booked — always clear, always live.</p>
-              <div className="why-car-strip" aria-hidden="true"><img src="/images/car-top.webp" alt="" loading="lazy" /><span className="why-live-chip">● LIVE BAY LOCK</span><span className="why-ticket">A-03 · YOURS</span></div>
+              <p className="why-legend" aria-hidden="true"><span className="is-free">Free</span><span className="is-yours">Locked for you</span><span className="is-taken">Taken</span><em>always clear, always live</em></p>
+
+              <ol className="why-journey" aria-label="How the bay lock works">
+                {[
+                  { t: 'You book', d: 'Pick deck, time, bay' },
+                  { t: 'Bay locks', d: 'Held 10 min, only yours' },
+                  { t: 'QR pass issued', d: 'Code BZ-••••••, instant' },
+                  { t: 'Gate scan', d: 'Drive in, no paper' },
+                ].map((step, i) => (
+                  <li key={step.t} style={{ animationDelay: `${i * 0.9}s` }}>
+                    <span className="why-journey-dot" aria-hidden="true">{i + 1}</span>
+                    <b>{step.t}</b><small>{step.d}</small>
+                  </li>
+                ))}
+              </ol>
+
+              <div className="why-lock-foot">
+                <div className="why-car-strip" aria-hidden="true">
+                  <img src="/images/car-top.webp" alt="" loading="lazy" />
+                  <span className="why-live-chip">● LIVE BAY LOCK</span>
+                  <span className="why-ticket">A-03 · YOURS</span>
+                  <span className="car-brand-badge car-brand-badge-sm">CAR</span>
+                </div>
+                <dl className="why-lock-stats">
+                  <div><dt>{isLive ? totalFree : '—'}</dt><dd>bays free right now</dd></div>
+                  <div><dt>{isLive ? lots.length : '—'}</dt><dd>live decks, Bengaluru</dd></div>
+                  <div><dt>10 min</dt><dd>payment hold window</dd></div>
+                  <div><dt>0</dt><dd>double-booked bays</dd></div>
+                </dl>
+              </div>
             </article>
           </Reveal>
 
           <Reveal delay={80}>
-            <article className="lx-bento-card">
+            <article className="lx-bento-card why-detail-card">
               <span className="lx-bento-icon" aria-hidden="true">✦</span>
               <h3>AI picks your best bay</h3>
-              <p>Bayzo AI ranks decks by price, distance, rating and how full they are — and explains why, in plain words.</p>
-              <div className="why-rank" aria-hidden="true"><span><b>1</b> Best value <i style={{width:'92%'}} /></span><span><b>2</b> Closest <i style={{width:'76%'}} /></span><span><b>3</b> Most free <i style={{width:'64%'}} /></span></div>
+              <p>Bayzo AI ranks every deck by price, distance, rating and how full it is right now — then explains the pick in plain words, not a black box.</p>
+              <div className="why-rank" aria-hidden="true">
+                <span><b>1</b> Best value <em>92</em><i style={{width:'92%'}} /></span>
+                <span><b>2</b> Closest <em>76</em><i style={{width:'76%'}} /></span>
+                <span><b>3</b> Most free <em>64</em><i style={{width:'64%'}} /></span>
+              </div>
+              <p className="why-chip-row" aria-hidden="true"><span>₹ price</span><span>◎ distance</span><span>★ rating</span><span>▦ fullness</span></p>
               <button type="button" className="lx-text-link" onClick={scrollToDecks}>
                 See AI picks ↑
               </button>
@@ -701,50 +755,66 @@ export default function Home({ lots, isLive }: { lots: Lot[]; isLive: boolean })
           </Reveal>
 
           <Reveal delay={140}>
-            <article className="lx-bento-card">
+            <article className="lx-bento-card why-detail-card">
               <span className="lx-bento-icon" aria-hidden="true">↗</span>
               <h3>Know before you go</h3>
-              <p>Demand forecast shows busy hours for every deck, so you can arrive when bays are plenty.</p>
-              <div className="lx-demand" aria-hidden="true">
+              <p>Demand forecast shows the busy hours for every deck, so you arrive when bays are plenty — or book ahead when the peak glows.</p>
+              <div className="lx-demand why-demand" aria-hidden="true">
                 {[35, 55, 80, 95, 70, 45, 30, 50, 75, 60].map((h, i) => (
-                  <span key={i} style={{ height: `${h}%` }} className={h > 85 ? 'is-peak' : ''} />
+                  <span key={i} style={{ height: `${h}%`, animationDelay: `${i * 0.08}s` }} className={h > 85 ? 'is-peak' : ''} />
                 ))}
               </div>
-              <p className="lx-bento-foot">Peak hours glow blue.</p>
+              <p className="why-demand-axis" aria-hidden="true"><span>6 AM</span><span>peak 9 AM</span><span>6 PM</span></p>
+              <p className="why-chip-row" aria-hidden="true"><span>Best window · before 8 AM</span><span>Peak glows blue</span></p>
             </article>
           </Reveal>
 
           <Reveal delay={80}>
-            <article className="lx-bento-card">
+            <article className="lx-bento-card why-detail-card">
               <span className="lx-bento-icon lx-bento-icon-sm" aria-hidden="true">QR</span>
               <h3>QR pass, zero paper</h3>
-              <p>One scan in, one scan out. Overstay is priced fairly per started hour, after a 15-minute grace.</p>
-              <div className="why-qr" aria-hidden="true">{Array.from({length:49}).map((_,i)=><i key={i} className={(i*7+i*i)%3?'on':''} />)}<span>SCAN</span></div>
+              <p>Your booking code becomes a QR key. One scan in, one scan out — the gate toggles check-in and check-out automatically.</p>
+              <div className="why-qr-row" aria-hidden="true">
+                <div className="why-qr">{Array.from({length:49}).map((_,i)=><i key={i} className={(i*7+i*i)%3?'on':''} />)}<span className="why-scan-line" /></div>
+                <ol className="why-mini-steps">
+                  <li><b>Scan in</b><small>gate opens, timer starts</small></li>
+                  <li><b>Park</b><small>your locked bay waits</small></li>
+                  <li><b>Scan out</b><small>15-min grace, then fair hourly overstay</small></li>
+                </ol>
+              </div>
             </article>
           </Reveal>
 
           <Reveal delay={140}>
-            <article className="lx-bento-card">
+            <article className="lx-bento-card why-detail-card">
               <span className="lx-bento-icon" aria-hidden="true">₹</span>
               <h3>UPI, the way India pays</h3>
-              <p>No cards, no wallet top-ups. Pay from the UPI app you already use, refund straight back the same way.</p>
+              <p>No cards, no wallet top-ups, no convenience fee. Pay from the UPI app already on your phone; refunds travel straight back the same way.</p>
+              <ol className="why-pay-flow" aria-hidden="true">
+                <li>Scan QR</li><li>Pay UPI</li><li>Enter UTR</li><li>Confirmed ✓</li>
+              </ol>
               <div className="why-upi" aria-hidden="true"><span>GPay</span><span>PhonePe</span><span>Paytm</span><b>₹0 fees</b></div>
+              <p className="lx-bento-foot">Full refund 2+ hrs before start · 50% inside 2 hrs.</p>
             </article>
           </Reveal>
 
           <Reveal delay={200} className="lx-bento-wide">
-            <article className="lx-bento-card lx-bento-owner">
+            <article className="lx-bento-card lx-bento-owner why-detail-card">
               <span className="lx-bento-icon" aria-hidden="true">⌂</span>
               <h3>Empty bays become income</h3>
               <p>
-                Deck owners list in minutes, watch live bookings, and get UPI
-                settlements — while drivers finally find parking. The city wins both ways.
+                Deck owners list in minutes, pass a quick verification, then watch
+                live bookings land while UPI settlements flow straight to them.
+                Drivers finally find parking, owners finally fill bays — the city wins both ways.
               </p>
+              <ol className="why-pay-flow why-owner-flow" aria-hidden="true">
+                <li>List deck</li><li>Verified</li><li>Bays go live</li><li>UPI settled</li>
+              </ol>
               <div className="lx-owner-metrics" aria-label="Owner benefits">
-                <span><b>{isLive ? totalFree : '—'}</b><small>bays booked live</small></span>
+                <span><b>{isLive ? totalFree : '—'}</b><small>bays free live now</small></span>
                 <span><b>UPI</b><small>settled to you</small></span>
                 <span><b>QR</b><small>gate, no hardware</small></span>
-                <span><b>0</b><small>listing fee</small></span>
+                <span><b>₹0</b><small>listing fee</small></span>
               </div>
               <button
                 type="button"
@@ -773,7 +843,7 @@ export default function Home({ lots, isLive }: { lots: Lot[]; isLive: boolean })
           <Reveal>
             <p className="lx-voices-note">
               Highest rated right now: <b>{topRated.name}</b> in {topRated.area} · ★ {topRated.rating.toFixed(1)} ·{' '}
-              {formatINR(topRated.pricePerHour)}/hr · {totalBays} total bays · {totalFree} free now across the network.
+              {formatINR(topRated.pricePerHour)}/hr · {totalBays} total bays · {totalFree} free now across {areasCovered} areas.
             </p>
           </Reveal>
         )}
@@ -857,7 +927,7 @@ export default function Home({ lots, isLive }: { lots: Lot[]; isLive: boolean })
               aria-hidden="true"
               style={{ backgroundImage: "url('/images/owner-car-rear.webp')" }}
             >
-              <span className="car-brand-badge">BAYZO <i>•</i> LIVE DECKS</span>
+              <span className="car-brand-badge">CAR</span>
             </div>
           </div>
         </Reveal>
