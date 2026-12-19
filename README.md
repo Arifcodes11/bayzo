@@ -1,28 +1,28 @@
 <div align="center">
 
-<img src="https://capsule-render.vercel.app/api?type=waving&height=180&color=0:111111,55:1a1a12,100:FFC700&text=BAYZO&fontSize=72&fontColor=FFC700&fontAlignY=38&desc=Park%20before%20you%20arrive.&descAlignY=58&descSize=20&animation=fadeIn" width="100%" alt="Bayzo header wave"/>
+<img src="https://capsule-render.vercel.app/api?type=waving&height=180&color=0:070b14,55:173a6e,100:6ea8ff&text=BAYZO&fontSize=72&fontColor=dbeafe&fontAlignY=38&desc=Park%20before%20you%20arrive.&descAlignY=58&descSize=20&animation=fadeIn" width="100%" alt="Bayzo header wave"/>
 
 <a href="https://bayzo.vercel.app">
-  <img src="frontend/public/images/hero-deck.webp" width="920" alt="Bayzo — glowing multi-storey parking deck with EV charging, Bengaluru at night"/>
+  <img src="docs/assets/hero.png" width="920" alt="Bayzo — clean blue car in a premium parking deck, Find it. Book it. Park it."/>
 </a>
 
 <br/>
 
 <a href="https://bayzo.vercel.app">
-  <img src="https://readme-typing-svg.demolab.com?font=Sora&weight=700&size=26&duration=2600&pause=900&color=FFC700&center=true&vCenter=true&width=760&lines=Find+it.+Book+it.+Park+it.;Live+bays+across+Bengaluru;Pay+by+UPI.+Scan+QR.+Roll+in.;AI+picks+the+best+deck+for+you" alt="Find it. Book it. Park it."/>
+  <img src="https://readme-typing-svg.demolab.com?font=Sora&weight=700&size=26&duration=2600&pause=900&color=6ea8ff&center=true&vCenter=true&width=760&lines=Find+it.+Book+it.+Park+it.;Live+bays+across+Bengaluru;Pay+by+UPI.+Scan+QR.+Roll+in.;AI+picks+the+best+deck+for+you" alt="Find it. Book it. Park it."/>
 </a>
 
 <p>
-  <b>Bayzo</b> is a smart parking reservation platform for Bengaluru — see live bays on a real map
-  and a 3D city, hold yours for 5 minutes, pay by UPI QR, and roll in with a QR gate pass.
+  <b>Bayzo</b> is a smart parking reservation platform for Bengaluru — see live bays in the deck explorer
+  on a real map, hold yours for 10 minutes, pay by UPI QR, and roll in with a QR gate pass.
   <br/><i>No circling. No double-booking. No paper tickets.</i>
 </p>
 
 <p>
-  <a href="https://bayzo.vercel.app"><img src="https://img.shields.io/badge/%F0%9F%9A%80_Live_Demo-bayzo.vercel.app-FFC700?style=for-the-badge&logo=vercel&logoColor=111111" alt="Live demo"/></a>
-  <a href="https://bayzo-api.onrender.com/swagger-ui.html"><img src="https://img.shields.io/badge/%F0%9F%93%96_API_Docs-Swagger-111111?style=for-the-badge&logo=swagger&logoColor=FFC700" alt="API docs"/></a>
+  <a href="https://bayzo.vercel.app"><img src="https://img.shields.io/badge/%F0%9F%9A%80_Live_Demo-bayzo.vercel.app-173a6e?style=for-the-badge&logo=vercel&logoColor=111111" alt="Live demo"/></a>
+  <a href="https://bayzo-api.onrender.com/swagger-ui.html"><img src="https://img.shields.io/badge/%F0%9F%93%96_API_Docs-Swagger-111111?style=for-the-badge&logo=swagger&logoColor=6ea8ff" alt="API docs"/></a>
   <a href="https://bayzo-api.onrender.com/api/health"><img src="https://img.shields.io/badge/%E2%9A%99%EF%B8%8F_API_Health-bayzo--api.onrender.com-2FD16B?style=for-the-badge&logo=render&logoColor=white" alt="API health"/></a>
-  <a href="https://github.com/Arifcodes11/bayzo/stargazers"><img src="https://img.shields.io/github/stars/Arifcodes11/bayzo?style=for-the-badge&logo=github&color=FFC700&labelColor=111111" alt="GitHub stars"/></a>
+  <a href="https://github.com/Arifcodes11/bayzo/stargazers"><img src="https://img.shields.io/github/stars/Arifcodes11/bayzo?style=for-the-badge&logo=github&color=6ea8ff&labelColor=111111" alt="GitHub stars"/></a>
 </p>
 
 <p>
@@ -35,7 +35,7 @@
   <img src="https://img.shields.io/badge/Gemini_AI-3.5_Flash--Lite-8E75B2?style=flat-square&logo=googlegemini&logoColor=white" alt="Gemini AI"/>
   <img src="https://img.shields.io/badge/UPI-QR_Payments-097939?style=flat-square&logo=googlepay&logoColor=white" alt="UPI QR payments"/>
   <img src="https://img.shields.io/badge/PWA-Installable-5A0FC8?style=flat-square&logo=pwa&logoColor=white" alt="Installable PWA"/>
-  <img src="https://img.shields.io/badge/Hosting-%240_Free_Tier-111111?style=flat-square&logo=render&logoColor=FFC700" alt="Zero-cost free-tier hosting"/>
+  <img src="https://img.shields.io/badge/Hosting-%240_Free_Tier-111111?style=flat-square&logo=render&logoColor=6ea8ff" alt="Zero-cost free-tier hosting"/>
   <img src="https://img.shields.io/badge/Status-Live-2FD16B?style=flat-square&logo=statuspage&logoColor=white" alt="Live status"/>
 </p>
 
@@ -59,7 +59,7 @@
 
 | | Feature | What it does |
 |---|---|---|
-| 🗺️ | **Live bays, three ways** | Golden 3D city with clickable deck pins, a 3D parking deck you can orbit and click to hold a bay, a 2D bay grid — plus a real OpenStreetMap with live pins and directions |
+| 🗺️ | **Live bays, three ways** | Live deck explorer with a real OpenStreetMap, pulsing pins and a synced glass deck list, a 3D parking deck you can orbit and click to hold a bay, plus a 2D bay grid |
 | ⏱️ | **5-minute holds** | Redis TTL hold with countdown, so nobody snatches your bay mid-booking (in-memory fallback if Redis sleeps) |
 | 🔒 | **Double-booking guard** | Overlapping bookings for the same bay are rejected transactionally in PostgreSQL — two drivers never get one bay |
 | 💸 | **UPI QR payments** | Pay to `bayzo@ybl`, confirm with your 12-digit UTR; a 10-minute payment window frees unpaid bays automatically |
@@ -69,7 +69,7 @@
 | 🏢 | **Owner onboarding** | List your deck, admin approval, then a live owner dashboard — revenue, occupancy, bookings |
 | 🔔 | **Notifications** | In-app bell + best-effort email on booking, payment, refund, check-in and reminders |
 | 🔐 | **Auth & roles** | BCrypt + stateless JWT with `DRIVER` / `OWNER` / `ADMIN` role-based APIs |
-| 📱 | **Installable PWA** | Offline app shell, Bayzo black-and-gold design, light & dark themes |
+| 📱 | **Installable PWA** | Offline app shell, Bayzo deep blue / black / silver design, light & dark themes |
 | 🆓 | **$0 to run** | Every service on a free tier, no card anywhere — and bookings keep working if Redis or Kafka naps |
 
 ---
@@ -109,7 +109,7 @@ microservices. Redis and Kafka are both optional at runtime — Bayzo books corr
 flowchart TB
     subgraph FE["🌐 Frontend · Vercel"]
         UI["React + TypeScript PWA<br/>Sora / Manrope · light + dark"]
-        CITY["3D city + 3D deck<br/>three.js, lazy-loaded"]
+        CITY["Live deck explorer + 3D deck<br/>map pins · three.js, lazy-loaded"]
         MAP["Real map<br/>Leaflet + OpenStreetMap"]
         CHAT["AI chat · notifications<br/>installable PWA"]
     end
@@ -141,12 +141,12 @@ flowchart TB
     NOTIFY --> GEMINI
     APP --> UPI
 
-    style FE fill:#111111,stroke:#FFC700,color:#ffffff
-    style BE fill:#17170f,stroke:#FFC700,color:#ffffff
+    style FE fill:#070b14,stroke:#6ea8ff,color:#ffffff
+    style BE fill:#0b1626,stroke:#6ea8ff,color:#ffffff
     style DATA fill:#0f1410,stroke:#2FD16B,color:#ffffff
-    style APP fill:#FFC700,stroke:#111111,color:#111111
-    style RULES fill:#26261a,stroke:#FFC700,color:#ffffff
-    style NOTIFY fill:#26261a,stroke:#FFC700,color:#ffffff
+    style APP fill:#173a6e,stroke:#6ea8ff,color:#ffffff
+    style RULES fill:#10233f,stroke:#6ea8ff,color:#ffffff
+    style NOTIFY fill:#10233f,stroke:#6ea8ff,color:#ffffff
 ```
 
 <details>
@@ -171,7 +171,16 @@ and runs at its own language level inside one deployable JAR.
 
 <div align="center">
 
-<img src="frontend/public/images/hero-bengaluru.jpg" width="920" alt="Bengaluru at golden hour — Bayzo's home city"/>
+<img src="docs/assets/hero.png" width="920" alt="Bayzo home — clean blue car hero, Find it. Book it. Park it."/>
+
+<br/><br/>
+
+<img src="docs/assets/explorer.png" width="49%" alt="Bayzo live deck explorer — real map with pulsing pins and glass deck list"/>
+<img src="docs/assets/why.png" width="49%" alt="Why Bayzo — Live Bay Lock, your bay held only for you"/>
+
+<br/><br/>
+
+<img src="frontend/public/images/hero-bengaluru.jpg" width="920" alt="Bengaluru — Bayzo's home city"/>
 
 <br/><br/>
 
@@ -373,7 +382,7 @@ and [docs/PRINCIPLES.md](docs/PRINCIPLES.md) for the full model.
 <div align="center">
 
 <a href="https://github.com/Arifcodes11/bayzo">
-  <img src="https://github-readme-stats.vercel.app/api/pin/?username=Arifcodes11&repo=bayzo&theme=dark&bg_color=111111&title_color=FFC700&text_color=ffffff&icon_color=FFC700&border_color=FFC700&hide_border=false" alt="Bayzo repository card"/>
+  <img src="https://github-readme-stats.vercel.app/api/pin/?username=Arifcodes11&repo=bayzo&theme=dark&bg_color=070b14&title_color=6ea8ff&text_color=ffffff&icon_color=6ea8ff&border_color=6ea8ff&hide_border=false" alt="Bayzo repository card"/>
 </a>
 
 ### ⭐ Enjoying Bayzo? Star the repo — it helps more drivers find a bay.
@@ -381,13 +390,13 @@ and [docs/PRINCIPLES.md](docs/PRINCIPLES.md) for the full model.
 Built with ☕ Java and 🟡 by **[Mohammed Arif](https://github.com/Arifcodes11)** — Java Backend Developer, Bengaluru
 
 <p>
-  <a href="https://github.com/Arifcodes11"><img src="https://img.shields.io/badge/GitHub-Arifcodes11-111111?style=for-the-badge&logo=github&logoColor=FFC700" alt="GitHub"/></a>
+  <a href="https://github.com/Arifcodes11"><img src="https://img.shields.io/badge/GitHub-Arifcodes11-111111?style=for-the-badge&logo=github&logoColor=6ea8ff" alt="GitHub"/></a>
   <a href="https://www.linkedin.com/in/mohammed-arif-codes11/"><img src="https://img.shields.io/badge/LinkedIn-Mohammed_Arif-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white" alt="LinkedIn"/></a>
-  <a href="https://bayzo.vercel.app"><img src="https://img.shields.io/badge/Try_Bayzo-Live-FFC700?style=for-the-badge&logo=vercel&logoColor=111111" alt="Try Bayzo live"/></a>
+  <a href="https://bayzo.vercel.app"><img src="https://img.shields.io/badge/Try_Bayzo-Live-173a6e?style=for-the-badge&logo=vercel&logoColor=111111" alt="Try Bayzo live"/></a>
 </p>
 
 <sub>Bayzo · Park before you arrive. · Bengaluru, India</sub>
 
-<img src="https://capsule-render.vercel.app/api?type=waving&height=110&color=0:FFC700,55:1a1a12,100:111111&section=footer&animation=fadeIn" width="100%" alt="Bayzo footer wave"/>
+<img src="https://capsule-render.vercel.app/api?type=waving&height=110&color=0:6ea8ff,55:173a6e,100:070b14&section=footer&animation=fadeIn" width="100%" alt="Bayzo footer wave"/>
 
 </div>
