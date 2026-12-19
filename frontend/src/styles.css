@@ -3331,9 +3331,9 @@ html:not([data-theme='dark']) .hm-bg-concrete{background:linear-gradient(180deg,
 .why-premium .lx-bento-hero h3{color:#fff;font-size:1.65rem}
 .why-premium .lx-bento-hero p{color:#b9cfe9}
 .why-premium .lx-bento-icon{background:linear-gradient(145deg,#dbe9fb,#7fb0e8);color:#0a1c38;box-shadow:0 12px 28px -10px rgba(23,58,110,.65),inset 0 1px 0 #fff}
-.why-car-strip{position:relative;margin-top:1.2rem;border-radius:20px;overflow:hidden;min-height:190px;border:1px solid rgba(169,198,238,.45)}
-.why-car-strip img{width:100%;height:220px;object-fit:cover;object-position:center 58%;display:block;transform:scale(1.02);transition:transform 1.2s var(--ease)}
-.why-premium .lx-bento-hero:hover .why-car-strip img{transform:scale(1.09)}
+.why-car-strip{position:relative;margin:1.2rem auto 0;max-width:520px;border-radius:20px;overflow:hidden;border:1px solid rgba(169,198,238,.45);background:#0a1220}
+.why-car-strip img{width:100%;height:auto;aspect-ratio:1344/710;object-fit:contain;object-position:center;display:block;transition:transform 1.2s var(--ease)}
+.why-premium .lx-bento-hero:hover .why-car-strip img{transform:scale(1.03)}
 .why-car-strip::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(4,10,24,.55),transparent 55%),linear-gradient(0deg,rgba(4,10,24,.65),transparent 55%)}
 .why-live-chip,.why-ticket{position:absolute;z-index:1;font-size:.72rem;font-weight:800;letter-spacing:.12em;padding:.45rem .7rem;border-radius:999px;backdrop-filter:blur(8px)}
 .why-live-chip{left:1rem;top:1rem;color:#7dffb0;background:rgba(4,20,14,.55);border:1px solid rgba(47,209,107,.55)}
@@ -3356,7 +3356,7 @@ html:not([data-theme='dark']) .hm-bg-concrete{background:linear-gradient(180deg,
 #faq .lx-faq{border:1px solid rgba(111,159,216,.35);background:linear-gradient(155deg,rgba(255,255,255,.94),rgba(224,237,252,.8));box-shadow:0 18px 42px -28px rgba(10,32,68,.5)}
 [data-theme='dark'] #faq .lx-faq{background:linear-gradient(155deg,rgba(23,48,86,.8),rgba(7,15,30,.92))}
 #faq .lx-faq.is-open{border-color:rgba(127,176,232,.75);box-shadow:0 22px 48px -26px rgba(23,58,110,.65)}
-@media(max-width:640px){.why-car-strip img{height:170px}.why-qr span{display:none}}
+@media(max-width:640px){.why-car-strip{max-width:100%}.why-qr span{display:none}}
 @media(prefers-reduced-motion:reduce){.why-car-strip img{transition:none}}
 
 /* premium brand badge over car imagery (bottom-right) */
@@ -3379,3 +3379,97 @@ html:not([data-theme='dark']) .hm-bg-concrete{background:linear-gradient(180deg,
   .car-brand-badge{right:.7rem;bottom:.7rem;padding:.45rem .75rem;font-size:.62rem;letter-spacing:.18em}
   .lx-hero-visual .lx-chip-price{bottom:15%}
 }
+
+/* ===== Why / Live Bay Lock expanded story (bayzo-final7) ===== */
+.why-x .hm-head-sub{max-width:760px}
+.why-live-strip{display:flex;flex-wrap:wrap;align-items:center;gap:.55rem 1.1rem;margin:0 auto 1.6rem;padding:.85rem 1.25rem;border-radius:999px;border:1px solid rgba(111,159,216,.45);background:linear-gradient(120deg,rgba(255,255,255,.88),rgba(219,233,250,.72));box-shadow:0 18px 42px -26px rgba(10,32,68,.55);font-size:.9rem;color:var(--muted);width:fit-content;max-width:100%}
+[data-theme='dark'] .why-live-strip{background:linear-gradient(120deg,rgba(23,48,86,.85),rgba(7,15,30,.92));color:#b9cfe9}
+.why-live-strip b{color:var(--ink);letter-spacing:.02em}
+[data-theme='dark'] .why-live-strip b{color:#fff}
+.why-live-dot{width:10px;height:10px;border-radius:50%;background:#2fd16b;box-shadow:0 0 0 0 rgba(47,209,107,.55);animation:why-ping 1.8s ease-out infinite}
+@keyframes why-ping{70%{box-shadow:0 0 0 9px rgba(47,209,107,0)}100%{box-shadow:0 0 0 0 rgba(47,209,107,0)}}
+.why-card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap}
+.why-hold-chip{display:inline-flex;align-items:center;gap:.5rem;padding:.5rem .85rem;border-radius:999px;font-size:.78rem;font-weight:800;letter-spacing:.06em;color:#b9ffd2;background:rgba(4,26,16,.55);border:1px solid rgba(47,209,107,.55)}
+.why-hold-chip i{width:8px;height:8px;border-radius:50%;background:#2fd16b;animation:why-ping 1.8s ease-out infinite}
+.why-bays .lx-bay{display:grid;gap:.25rem;place-items:center;padding:.95rem .35rem}
+.why-bays .lx-bay b{font-size:.92rem}
+.why-bays .lx-bay small{font-size:.62rem;font-weight:800;letter-spacing:.14em;opacity:.85}
+.why-x .lx-bay.is-free{border-color:rgba(47,209,107,.7);color:#7dffb0;background:rgba(47,209,107,.12)}
+.why-x .lx-bay.is-taken{color:#8fa8c8;background:rgba(255,255,255,.05);border-color:rgba(143,168,200,.4)}
+.why-legend{display:flex;flex-wrap:wrap;gap:.5rem 1.1rem;align-items:center;margin-top:.8rem;font-size:.8rem;font-weight:700;color:#b9cfe9}
+.why-legend span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:.45rem;vertical-align:-1px}
+.why-legend .is-free::before{background:#2fd16b}
+.why-legend .is-yours::before{background:#a9c6ee}
+.why-legend .is-taken::before{background:#5b7295}
+.why-legend em{font-style:normal;opacity:.75;font-weight:600}
+.why-journey{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;list-style:none;margin:1.7rem 0 0;padding:1.25rem 0 0}
+.why-journey::before{content:"";position:absolute;top:calc(1.25rem + 17px);left:12%;right:12%;height:2px;background:linear-gradient(90deg,transparent,rgba(127,176,232,.75),rgba(47,209,107,.75),transparent);background-size:200% 100%;animation:why-flow 3.6s linear infinite}
+@keyframes why-flow{to{background-position:-200% 0}}
+.why-journey li{position:relative;display:grid;justify-items:center;text-align:center;gap:.3rem;animation:why-step 3.6s ease-in-out infinite}
+@keyframes why-step{0%,100%{transform:translateY(0)}12%{transform:translateY(-5px)}30%{transform:translateY(0)}}
+.why-journey-dot{position:relative;z-index:1;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;font-weight:800;font-size:.85rem;color:#081426;background:linear-gradient(145deg,#fff,#a9c6ee);border:2px solid rgba(127,176,232,.8);box-shadow:0 10px 24px -8px rgba(127,176,232,.8)}
+.why-journey li:last-child .why-journey-dot{background:linear-gradient(145deg,#d8ffe6,#2fd16b);border-color:rgba(47,209,107,.85)}
+.why-journey b{color:#fff;font-size:.95rem}
+.why-journey small{color:#a9c0dd;font-size:.8rem;line-height:1.45;max-width:150px}
+.why-lock-foot{display:grid;grid-template-columns:minmax(0,460px) 1fr;gap:1.4rem;align-items:center;margin-top:1.6rem}
+.why-x .why-car-strip{max-width:440px;margin:0;width:100%}
+.why-x .why-car-strip img{aspect-ratio:1344/710;object-fit:contain}
+.why-lock-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:.8rem;margin:0}
+.why-lock-stats div{padding:1rem;border-radius:18px;border:1px solid rgba(169,198,238,.35);background:rgba(255,255,255,.05)}
+.why-lock-stats dt{font-family:var(--font-display);font-size:1.55rem;font-weight:800;color:#fff;line-height:1.1}
+.why-lock-stats dd{margin:.25rem 0 0;font-size:.8rem;font-weight:700;letter-spacing:.04em;color:#a9c0dd}
+.why-detail-card{display:flex;flex-direction:column}
+.why-detail-card .lx-text-link{margin-top:auto;padding-top:1.1rem;text-align:left}
+.why-rank span{grid-template-columns:1.6rem 1fr auto;align-items:center}
+.why-rank em{font-style:normal;font-family:var(--font-mono);font-size:.8rem;color:var(--faint)}
+.why-rank i{transform-origin:left;animation:why-grow 1.4s var(--ease) both}
+@keyframes why-grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.why-chip-row{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:1rem}
+.why-chip-row span{padding:.42rem .75rem;border-radius:999px;font-size:.78rem;font-weight:800;border:1px solid rgba(111,159,216,.45);background:rgba(169,198,238,.16);color:var(--ink)}
+[data-theme='dark'] .why-chip-row span{color:#dbe9fb}
+.why-demand span{transform-origin:bottom;animation:why-rise 1.1s var(--ease) both}
+@keyframes why-rise{from{transform:scaleY(.15)}to{transform:scaleY(1)}}
+.why-demand-axis{display:flex;justify-content:space-between;margin-top:.55rem;font-size:.72rem;font-weight:800;letter-spacing:.08em;color:var(--faint);text-transform:uppercase}
+.why-qr-row{display:flex;gap:1.2rem;align-items:center;margin-top:1.15rem}
+.why-x .why-qr{margin-top:0;flex:none;overflow:hidden}
+.why-scan-line{position:absolute;left:6px;right:6px;top:8px;height:3px;border-radius:99px;background:linear-gradient(90deg,transparent,#2fd16b,transparent);box-shadow:0 0 14px rgba(47,209,107,.9);animation:why-scan 2.6s ease-in-out infinite}
+@keyframes why-scan{0%,100%{top:8px}50%{top:calc(100% - 11px)}}
+.why-mini-steps{list-style:none;display:grid;gap:.7rem;margin:0;padding:0}
+.why-mini-steps li{display:grid;gap:.1rem;padding-left:1rem;border-left:2px solid rgba(111,159,216,.5)}
+.why-mini-steps b{font-size:.92rem;color:var(--ink)}
+[data-theme='dark'] .why-mini-steps b{color:#fff}
+.why-mini-steps small{color:var(--muted);line-height:1.45}
+.why-pay-flow{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem;list-style:none;margin:1.15rem 0 0;padding:0}
+.why-pay-flow li{position:relative;padding:.5rem .8rem;border-radius:999px;font-size:.82rem;font-weight:800;color:var(--ink);border:1px solid rgba(111,159,216,.5);background:rgba(169,198,238,.16)}
+[data-theme='dark'] .why-pay-flow li{color:#dbe9fb}
+.why-pay-flow li:not(:last-child)::after{content:"→";position:absolute;right:-.85rem;top:50%;transform:translateY(-50%);color:#7fb0e8;font-weight:800}
+.why-pay-flow li:last-child{background:linear-gradient(120deg,#173a6e,#4d84c4);color:#fff;border:none}
+.why-owner-flow{margin-bottom:.2rem}
+@media(max-width:900px){.why-lock-foot{grid-template-columns:1fr}.why-x .why-car-strip{max-width:440px;margin-inline:auto}.why-journey{grid-template-columns:repeat(2,1fr)}.why-journey::before{display:none}}
+@media(max-width:560px){.why-live-strip{border-radius:22px}.why-qr-row{flex-direction:column;align-items:flex-start}.why-lock-stats{grid-template-columns:repeat(2,1fr)}}
+@media(prefers-reduced-motion:reduce){.why-live-dot,.why-hold-chip i,.why-journey li,.why-journey::before,.why-scan-line,.why-rank i,.why-demand span{animation:none}}
+
+/* Badge pinned exactly bottom-right over image corner (all car imagery) */
+.car-brand-badge{left:auto!important;right:.65rem!important;bottom:.65rem!important;z-index:6!important;background:linear-gradient(135deg,rgba(23,58,110,.94),rgba(7,11,20,.96))!important}
+.lx-explorer-accent .car-brand-badge{left:auto!important;right:.65rem!important;bottom:.65rem!important}
+.why-x .why-ticket{right:1rem;bottom:auto;top:1rem}
+.why-x .why-car-strip .car-brand-badge{right:.65rem!important;bottom:.65rem!important}
+.owner-car-photo .car-brand-badge{right:.65rem!important;bottom:.65rem!important}
+.lx-hero-visual .car-brand-badge{right:.65rem!important;bottom:.65rem!important}
+
+/* CAR badge: bold italic racing display, fully covers bottom-right corner */
+.car-brand-badge{
+  font-family:var(--font-display)!important;font-style:italic!important;font-weight:800!important;
+  font-size:1.05rem!important;letter-spacing:.28em!important;text-indent:.28em;
+  min-width:118px;min-height:50px;justify-content:center;
+  padding:.7rem 1.15rem!important;border-radius:14px!important;
+  color:#fff!important;transform:skewX(-8deg);
+  background:linear-gradient(120deg,rgba(23,58,110,.97),rgba(7,11,20,.98) 65%)!important;
+  border:1px solid rgba(169,198,238,.75)!important;
+  box-shadow:0 16px 38px -10px rgba(4,10,24,.95),inset 0 1px 0 rgba(255,255,255,.35),inset -14px 0 24px -12px rgba(127,176,232,.8)!important;
+  text-shadow:0 2px 14px rgba(127,176,232,.85);
+}
+.car-brand-badge::before{content:"";width:22px;height:3px;border-radius:99px;background:linear-gradient(90deg,transparent,#7fb0e8);margin-right:.15rem}
+.car-brand-badge-sm{font-size:.95rem!important;min-width:104px;min-height:46px;padding:.6rem 1rem!important}
+@media(max-width:640px){.car-brand-badge{font-size:.95rem!important;min-width:104px;min-height:46px}}
+.car-brand-badge{right:.9rem!important;bottom:.9rem!important}
