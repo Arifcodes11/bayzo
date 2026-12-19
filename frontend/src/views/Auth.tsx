@@ -145,7 +145,7 @@ export default function Auth() {
                 maxLength={72}
               />
             </div>
-            <button type="submit" className="btn btn-silver auth-submit" disabled={busy}>
+            <button type="submit" className="btn btn-yellow auth-submit" disabled={busy}>
               {busy
                 ? <><span className="spinner spinner-dark" /> {mode === 'login' ? 'Logging in…' : 'Creating account…'}</>
                 : mode === 'login' ? 'Log in →' : 'Create account →'}

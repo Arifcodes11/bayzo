@@ -1,7 +1,7 @@
-import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import { useApp } from '../context';
 import { AREAS } from '../data';
-import { scrollToSection, useCarJourney, useMouseTilt, useScrollScenes } from '../hooks';
+import { scrollToSection } from '../hooks';
 import { api } from '../api';
 import { Photo } from '../components/Photo';
 import { areaImage, deckImage } from '../images';
@@ -83,17 +83,12 @@ const VOICES: { quote: string; who: string }[] = [
 
 export default function Home({ lots, isLive }: { lots: Lot[]; isLive: boolean }) {
   const { navigate, user, serverOnline } = useApp();
-  const { rootRef, progressRef } = useScrollScenes<HTMLDivElement>();
-  useMouseTilt(rootRef);
-  useCarJourney(rootRef);
   const [search, setSearch] = useState('');
   const [area, setArea] = useState('All');
   const [arriving, setArriving] = useState(defaultArriving);
   const [mapUnavailable, setMapUnavailable] = useState(false);
   const [aiPicks, setAiPicks] = useState<AiRecommendation[]>([]);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
-  const dragRef = useRef<{ x: number; y: number } | null>(null);
-  const dragThetaRef = useRef(0);
 
   // AI recommendations: best-effort — badges simply hide on any error
   // (e.g. while the free-tier backend is still waking).
@@ -145,6 +140,7 @@ export default function Home({ lots, isLive }: { lots: Lot[]; isLive: boolean })
 
   const totalFree = lots.reduce((sum, l) => sum + l.availableSlots, 0);
   const totalBays = lots.reduce((sum, l) => sum + l.totalSlots, 0);
+  const areasCovered = new Set(lots.map((l) => l.area)).size;
   const avgRating = lots.length ? lots.reduce((s, l) => s + l.rating, 0) / lots.length : 0;
   const cheapest = lots.length ? [...lots].sort((a, b) => a.pricePerHour - b.pricePerHour)[0] : null;
   const mostFree = lots.length ? [...lots].sort((a, b) => b.availableSlots - a.availableSlots)[0] : null;
@@ -186,156 +182,155 @@ export default function Home({ lots, isLive }: { lots: Lot[]; isLive: boolean })
   ];
 
   return (
-    <div className="view-enter hm lx sc-root" ref={rootRef}>
-      {/* Photoreal car journey: 4 real angles crossfade + travel */}
-      <div className="car-film" aria-hidden="true">
-        <img className="car-angle car-angle-0" src="/images/car-front.webp" alt="" loading="eager" fetchPriority="high" />
-        <img className="car-angle car-angle-1" src="/images/car-side.webp" alt="" loading="lazy" />
-        <img className="car-angle car-angle-2" src="/images/car-rear.webp" alt="" loading="lazy" />
-        <img className="car-angle car-angle-3" src="/images/car-top.webp" alt="" loading="lazy" />
-        <span className="car-film-shade" />
-      </div>
+    <div className="view-enter hm lx">
       {/* ---------------------------------------------------------- hero */}
-      {/* Cinematic product film: black void, giant silver type
-          behind/over the user's photoreal car, minimal chapter text. */}
-      <section className="hp-track" data-scene="hero" data-scene-mode="pin" aria-label="Bayzo — find it, book it, park it">
-        <div className="hp-pin">
-          <div className="hp-particles" aria-hidden="true">
-            {Array.from({ length: 42 }, (_, i) => (
-              <i key={i} style={{
-                left: `${(i * 37.7) % 100}%`,
-                top: `${(i * 53.3) % 100}%`,
-                width: `${1 + (i % 3)}px`, height: `${1 + (i % 3)}px`,
-                animationDelay: `${(i % 9) * 0.7}s`,
-                opacity: 0.25 + (i % 5) * 0.13,
-              }} />
+      <section className="hm-hero lx-hero">
+        <div className="lx-hero-glow" aria-hidden="true" />
+        <div className="wrap">
+          <div className="hm-hero-grid lx-hero-grid">
+            <div className="hm-hero-copy lx-hero-copy">
+              <p className="lx-eyebrow" role="status">
+                <span className="lx-live-dot" aria-hidden="true" />
+                {isLive
+                  ? <><b>{totalFree} bays free</b>&nbsp;right now in Bengaluru</>
+                  : 'Connecting to live availability…'}
+              </p>
+              <h1>
+                <span className="hm-h1-seg">Find it. Book it.</span>
+                <span className="hm-accent hm-h1-seg lx-gold-word">Park it.</span>
+              </h1>
+              <p className="hm-lede lx-lede">
+                Book a parking bay <b>before you leave home</b>. Pay by UPI,
+                scan your QR at the gate, and drive straight in.
+                No circling. No waiting. No surprises.
+              </p>
+              <div className="lx-hero-ctas">
+                <button type="button" className="btn btn-yellow lx-btn-shine lx-cta-main" onClick={scrollToDecks}>
+                  Find my bay →
+                </button>
+                <button
+                  type="button"
+                  className="btn lx-btn-glass"
+                  onClick={() => scrollToSection('live-map')}
+                >
+                  <span className="lx-live-dot" aria-hidden="true" /> See live map
+                </button>
+              </div>
+              <ul className="lx-trust" aria-label="Why drivers trust Bayzo">
+                <li>✓ UPI payment</li>
+                <li>✓ QR gate entry</li>
+                <li>✓ Free cancellation*</li>
+                <li>★ {isLive ? avgRating.toFixed(1) : '—'} driver rating</li>
+              </ul>
+              <dl className="hm-stats lx-stats" aria-label="Bayzo at a glance">
+                <div>
+                  <dt>{isLive ? <CountUp value={totalFree} /> : '—'}</dt>
+                  <dd>Bays free now</dd>
+                </div>
+                <div>
+                  <dt>{isLive ? <CountUp value={lots.length} suffix="+" /> : '—'}</dt>
+                  <dd>Live decks</dd>
+                </div>
+                <div>
+                  <dt>{isLive ? <CountUp value={areasCovered} suffix="+" /> : '—'}</dt>
+                  <dd>Areas covered</dd>
+                </div>
+                <div>
+                  <dt>{isLive ? <>&lt;5<span className="lx-stat-unit"> min</span></> : '—'}</dt>
+                  <dd>Average entry</dd>
+                </div>
+              </dl>
+            </div>
+
+            <figure className="lx-hero-visual" aria-label="Bayzo parking deck at night with EV charging on the roof">
+              <img
+                className="lx-hero-deck-img"
+                src="/images/hero-deck.webp"
+                alt="Glowing multi-level Bayzo parking deck at night, EV chargers on the roof"
+                loading="eager"
+                fetchPriority="high"
+              />
+              <span className="lx-hero-chip lx-chip-open" role="status">
+                <span className="lx-live-dot" aria-hidden="true" />
+                {isLive ? <><b>{totalFree}</b>&nbsp;Bays Open</> : 'Live bays connecting…'}
+              </span>
+              <span className="lx-hero-chip lx-chip-ev">
+                <span className="lx-chip-bolt" aria-hidden="true">⚡</span> EV Ready
+              </span>
+              <button
+                type="button"
+                className="lx-hero-chip lx-chip-price"
+                onClick={scrollToDecks}
+                aria-label={isLive && cheapest ? `Decks from ${formatINR(cheapest.pricePerHour)} per hour. See decks` : 'See decks and prices'}
+              >
+                {isLive && cheapest ? <>from <b>{formatINR(cheapest.pricePerHour)}/hr</b></> : 'See prices'} <span aria-hidden="true">→</span>
+              </button>
+            </figure>
+          </div>
+
+          <form
+            className="hm-search lx-search"
+            role="search"
+            onSubmit={(e) => { e.preventDefault(); scrollToDecks(); }}
+          >
+            <div className="hm-field">
+              <label htmlFor="search-area">Where</label>
+              <select
+                id="search-area"
+                value={area}
+                onChange={(e) => setArea(e.target.value)}
+                aria-label="Choose an area"
+              >
+                {AREAS.map((a) => (
+                  <option key={a} value={a}>{a === 'All' ? 'All of Bengaluru' : a}</option>
+                ))}
+              </select>
+            </div>
+            <div className="hm-field">
+              <label htmlFor="search-what">Near</label>
+              <input
+                id="search-what"
+                type="search"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Mall, metro, landmark…"
+                aria-label="Search parking by landmark or deck name"
+              />
+            </div>
+            <div className="hm-field hm-field-time">
+              <label htmlFor="search-arriving">Arriving</label>
+              <input
+                id="search-arriving"
+                type="time"
+                value={arriving}
+                onChange={(e) => setArriving(e.target.value)}
+                aria-label="Arrival time"
+              />
+            </div>
+            <button type="submit" className="btn btn-yellow hm-search-btn lx-btn-shine">
+              <SearchIcon /> Search bays
+            </button>
+          </form>
+        </div>
+
+        {/* live ticker */}
+        <div className="lx-ticker" aria-hidden="true">
+          <div className="lx-ticker-track">
+            {[0, 1].map((copy) => (
+              <span className="lx-ticker-seq" key={copy}>
+                {tickerItems.map((item) => (
+                  <span className="lx-ticker-item" key={`${copy}-${item}`}>
+                    <i aria-hidden="true">✦</i>{item}
+                  </span>
+                ))}
+              </span>
             ))}
           </div>
-          <div className="hp-giant" aria-hidden="true">
-            <span className="hp-word hp-word-1">FIND IT.</span>
-            <span className="hp-word hp-word-2">BOOK IT.</span>
-            <span className="hp-word hp-word-3">PARK IT.</span>
-          </div>
-          <div className="hp-glow hp-glow-blue" aria-hidden="true" />
-          <div className="hp-glow hp-glow-silver" aria-hidden="true" />
-          <div className="hp-glow hp-glow-silver" aria-hidden="true" />
-          {/* Cinematic product film: the user's own photoreal car,
-              full-bleed, slow zoom/pan across chapters. No 3D model. */}
-          <div className="hp-drag" role="img" aria-label="Drag to orbit the car"
-            onPointerDown={(e) => { dragRef.current = { x: e.clientX, y: e.clientY }; (e.target as HTMLElement).setPointerCapture(e.pointerId); }}
-            onPointerMove={(e) => {
-              if (!dragRef.current) return;
-              dragThetaRef.current = Math.max(-1.6, Math.min(1.6, dragThetaRef.current + (e.clientX - dragRef.current.x) * 0.006));
-              rootRef.current?.style.setProperty('--dragx', `${dragThetaRef.current * 26}px`);
-              dragRef.current = { x: e.clientX, y: e.clientY };
-            }}
-            onPointerUp={() => { dragRef.current = null; }}
-            onPointerCancel={() => { dragRef.current = null; }} />
-          <div className="hp-giant hp-giant-over" aria-hidden="true">
-            <span className="hp-word hp-word-1">FIND IT.</span>
-            <span className="hp-word hp-word-2">BOOK IT.</span>
-            <span className="hp-word hp-word-3">PARK IT.</span>
-          </div>
-          <div className="hp-chapters">
-            <div className="hp-chapter hp-chapter-1">
-              <p className="hp-eyebrow">01 — Find</p>
-              <h1>Find it.</h1>
-              <p>Live bays across Bengaluru, before you leave home.</p>
-            </div>
-            <div className="hp-chapter hp-chapter-2">
-              <p className="hp-eyebrow">02 — Book</p>
-              <h2>Book it.</h2>
-              <p>Your exact bay locks for you alone. Pay by UPI.</p>
-            </div>
-            <div className="hp-chapter hp-chapter-3">
-              <p className="hp-eyebrow">03 — Park</p>
-              <h2>Park it.</h2>
-              <p>Scan your QR at the gate. Drive straight in.</p>
-            </div>
-          </div>
-          <div className="hp-foot">
-            <p role="status">
-              <span className="lx-live-dot" aria-hidden="true" />
-              {isLive ? `${totalFree} bays free now` : 'Connecting to live availability'}
-              {isLive && cheapest ? ` · from ${formatINR(cheapest.pricePerHour)}/hr` : ''}
-            </p>
-            <button type="button" className="hp-cta" onClick={scrollToDecks}>Find my bay</button>
-            <p className="hp-drag-hint">Drag to look around</p>
-          </div>
-          <p className="hp-scroll" aria-hidden="true">Scroll<span /></p>
         </div>
       </section>
 
-      {/* giant outline marquee, rows run opposite directions */}
-      <div className="wb-marquee" aria-hidden="true">
-        <div className="wb-marquee-row wb-marquee-a"><div className="wb-marquee-track">
-          {[0, 1].map((copy) => (
-            <span className="wb-marquee-seq" key={copy}>
-              {tickerItems.map((item) => <span className="wb-marquee-item" key={`${copy}-${item}`}>{item}<i>✦</i></span>)}
-            </span>
-          ))}
-        </div></div>
-        <div className="wb-marquee-row wb-marquee-b"><div className="wb-marquee-track">
-          {[0, 1].map((copy) => (
-            <span className="wb-marquee-seq" key={copy}>
-              {['FIND IT', 'BOOK IT', 'PARK IT', 'BAYZO', 'NO CIRCLING'].map((item) => (
-                <span className="wb-marquee-item wb-marquee-outline" key={`${copy}-${item}`}>{item}<i>✦</i></span>
-              ))}
-            </span>
-          ))}
-        </div></div>
-      </div>
-
-      <div className="sc-search-sticky"><div className="wrap">
-        {/* Scene 1b: search stays pinned under the nav while scenes scroll. */}
-        <form
-          className="hm-search lx-search sc-search"
-          role="search"
-          onSubmit={(e) => { e.preventDefault(); scrollToDecks(); }}
-        >
-          <div className="hm-field">
-            <label htmlFor="search-area">Where</label>
-            <select
-              id="search-area"
-              value={area}
-              onChange={(e) => setArea(e.target.value)}
-              aria-label="Choose an area"
-            >
-              {AREAS.map((a) => (
-                <option key={a} value={a}>{a === 'All' ? 'All of Bengaluru' : a}</option>
-              ))}
-            </select>
-          </div>
-          <div className="hm-field">
-            <label htmlFor="search-what">Near</label>
-            <input
-              id="search-what"
-              type="search"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Mall, metro, landmark…"
-              aria-label="Search parking by landmark or deck name"
-            />
-          </div>
-          <div className="hm-field hm-field-time">
-            <label htmlFor="search-arriving">Arriving</label>
-            <input
-              id="search-arriving"
-              type="time"
-              value={arriving}
-              onChange={(e) => setArriving(e.target.value)}
-              aria-label="Arrival time"
-            />
-          </div>
-          <button type="submit" className="btn btn-silver hm-search-btn lx-btn-shine">
-            <SearchIcon /> Search bays
-          </button>
-        </form>
-      </div></div>
-
       {/* --------------------------------------------------------- areas */}
-      <section className="hm-section hm-full hm-bg-white lx-section sc-areas wb-areas-track" id="areas" data-scene="areas" data-scene-mode="pin">
-       <div className="wb-areas-pin">
+      <section className="hm-section hm-full hm-bg-white lx-section" id="areas">
         <Reveal>
           <div className="hm-head lx-head">
             <p className="lx-kicker"><span className="lx-kicker-no">01</span> Start with your area</p>
@@ -343,9 +338,9 @@ export default function Home({ lots, isLive }: { lots: Lot[]; isLive: boolean })
             <p className="hm-head-sub">Tap an area — we&rsquo;ll show only decks near you, with live free-bay counts.</p>
           </div>
         </Reveal>
-        <div className="sc-area-viewport"><div className="hm-area-grid lx-area-grid sc-area-track" data-glide>
+        <div className="hm-area-grid lx-area-grid">
           {areaTiles.map((tile, idx) => (
-            <div key={tile.name} className="wb-area-cell" style={{ '--i': idx } as React.CSSProperties}>
+            <Reveal key={tile.name} delay={(idx % 3) * 80}>
               <button
                 type="button"
                 className={`hm-area-card lx-area-card${area === tile.name ? ' active' : ''}`}
@@ -370,15 +365,13 @@ export default function Home({ lots, isLive }: { lots: Lot[]; isLive: boolean })
                   </span>
                 </span>
               </button>
-            </div>
+            </Reveal>
           ))}
-        </div></div>
-        <p className="wb-areas-progress" aria-hidden="true"><i /></p>
-       </div>
+        </div>
       </section>
 
       {/* ------------------------------------------- decks (AI picks merged) */}
-      <section className="hm-section hm-full hm-bg-concrete lx-section sc-decks wb-decks" id="find-parking" data-scene="decks" data-scene-mode="enter" data-stack-scene>
+      <section className="hm-section hm-full hm-bg-concrete lx-section" id="find-parking">
         <Reveal>
           <div className="hm-head lx-head">
             <p className="lx-kicker"><span className="lx-kicker-no">02</span> Live availability</p>
@@ -440,13 +433,13 @@ export default function Home({ lots, isLive }: { lots: Lot[]; isLive: boolean })
             <h3>No bays match that search — yet</h3>
             <p>Try another area. New decks join Bayzo as the city grows.</p>
             <p style={{ marginTop: '1.2rem' }}>
-              <button type="button" className="btn btn-silver lx-btn-shine" onClick={clearFilters}>
+              <button type="button" className="btn btn-yellow lx-btn-shine" onClick={clearFilters}>
                 Show all decks
               </button>
             </p>
           </div>
         ) : (
-          <div className="hm-lot-grid lx-lot-grid wb-stack">
+          <div className="hm-lot-grid lx-lot-grid">
             {filtered.map((lot, idx) => {
               const ai = aiByLotId.get(lot.id);
               const shownAmenities = lot.amenities.slice(0, 3);
@@ -460,7 +453,7 @@ export default function Home({ lots, isLive }: { lots: Lot[]; isLive: boolean })
                 : level === 'plenty' ? 'Plenty of room'
                   : level === 'filling' ? 'Filling up' : 'Last few bays';
               return (
-                <div key={lot.id} className="wb-stack-card" data-stack-card style={{ '--i': idx } as React.CSSProperties}>
+                <Reveal key={lot.id} delay={(idx % 3) * 80}>
                   <article className={`hm-lot-card lx-lot-card${ai ? ' is-ai-pick' : ''}`}>
                     <div className="hm-lot-art lx-lot-art">
                       <Photo
@@ -497,15 +490,12 @@ export default function Home({ lots, isLive }: { lots: Lot[]; isLive: boolean })
                       <div className="lx-avail" aria-label={`${lot.availableSlots} of ${lot.totalSlots} bays free. ${levelText}.`}>
                         <div className="lx-avail-head">
                           <b className={`lx-avail-count lx-${level}`}>
-                            <CountUp value={lot.availableSlots} /> of {lot.totalSlots} bays free
+                            {lot.availableSlots} of {lot.totalSlots} bays free
                           </b>
                           <span className={`lx-avail-state lx-${level}`}>{levelText}</span>
                         </div>
                         <div className="lx-avail-bar" aria-hidden="true">
-                          <span
-                            className={`lx-avail-fill lx-${level}`}
-                            style={{ width: `${freePct}%`, transitionDelay: `${(idx % 3) * 140}ms` }}
-                          />
+                          <span className={`lx-avail-fill lx-${level}`} style={{ width: `${freePct}%` }} />
                         </div>
                       </div>
 
@@ -526,7 +516,7 @@ export default function Home({ lots, isLive }: { lots: Lot[]; isLive: boolean })
                         <span className="hm-price"><b>{formatINR(lot.pricePerHour)}</b><span>/hr · all-in</span></span>
                         <button
                           type="button"
-                          className="btn btn-silver hm-book lx-btn-shine"
+                          className="btn btn-yellow hm-book lx-btn-shine"
                           disabled={lot.availableSlots === 0}
                           onClick={() => navigate({ name: 'lot', id: lot.id })}
                         >
@@ -535,28 +525,18 @@ export default function Home({ lots, isLive }: { lots: Lot[]; isLive: boolean })
                       </div>
                     </div>
                   </article>
-                </div>
+                </Reveal>
               );
             })}
           </div>
         )}
       </section>
 
-      {/* giant silver stats */}
-      <section className="wb-stats" aria-label="Bayzo numbers">
-        <div className="wrap wb-stats-grid">
-          <div><b>{isLive ? <CountUp value={totalFree} /> : '—'}</b><span>bays free right now</span></div>
-          <div><b>{isLive ? <CountUp value={totalBays} /> : '—'}</b><span>total bays in network</span></div>
-          <div><b>{isLive ? <CountUp value={lots.length} /> : '—'}</b><span>live decks</span></div>
-          <div><b>{isLive ? avgRating.toFixed(1) : '—'}★</b><span>driver rating</span></div>
-        </div>
-      </section>
-
       {/* ------------------------------------------------- explore in 3D */}
-      <section className="hm-section hm-full hm-bg-concrete lx-section lx-3d-section sc-city wb-city" id="explore-3d" data-scene="city" data-scene-mode="enter">
+      <section className="hm-section hm-full hm-bg-concrete lx-section lx-3d-section" id="explore-3d">
         <Reveal>
           <div className="hm-head lx-head">
-            <p className="lx-kicker"><span className="lx-kicker-no">03</span> The city, lit in blue</p>
+            <p className="lx-kicker"><span className="lx-kicker-no">03</span> The city, lit in gold</p>
             <h2>Explore Bengaluru in 3D</h2>
             <p className="hm-head-sub">
               Drag to fly over the city. Every glowing pin is a real Bayzo deck —
@@ -589,7 +569,6 @@ export default function Home({ lots, isLive }: { lots: Lot[]; isLive: boolean })
                     </div>
                   )}>
                     <CityMap3D
-                      scrollProgressRef={progressRef}
                       lots={lots}
                       onSelectLot={(lotId: number) => navigate({ name: 'lot', id: lotId })}
                       onUnavailable={() => setMapUnavailable(true)}
@@ -637,7 +616,7 @@ export default function Home({ lots, isLive }: { lots: Lot[]; isLive: boolean })
             <p className="lx-kicker"><span className="lx-kicker-no">04</span> Real streets, live counts</p>
             <h2>Every deck, on the real map</h2>
             <p className="hm-head-sub">
-              Blue pins show free bays right now. Tap a pin to see the deck,
+              Yellow pins show free bays right now. Tap a pin to see the deck,
               price and directions.
             </p>
           </div>
@@ -665,7 +644,7 @@ export default function Home({ lots, isLive }: { lots: Lot[]; isLive: boolean })
       </section>
 
       {/* ------------------------------------------------ how it works */}
-      <section className="hm-band lx-band sc-how wb-how" id="how-it-works" data-scene="how" data-scene-mode="traverse" data-step-scene>
+      <section className="hm-band lx-band" id="how-it-works">
         <div className="wrap hm-section lx-section">
           <Reveal>
             <div className="hm-head lx-head lx-head-center">
@@ -675,37 +654,6 @@ export default function Home({ lots, isLive }: { lots: Lot[]; isLive: boolean })
             </div>
           </Reveal>
 
-          <div className="sc-how-grid">
-            <div className="sc-phone-wrap" aria-hidden="true">
-              <div className="sc-phone">
-                <span className="sc-phone-notch" />
-                <div className="sc-phone-screen is-active" data-phone>
-                  <p className="sc-phone-kicker">MG Road Metro Park</p>
-                  <div className="sc-phone-bays">
-                    {['A-01', 'A-02', 'A-03', 'A-04', 'A-05', 'A-06'].map((c, i) => (
-                      <span key={c} className={i === 2 ? 'is-yours' : i % 2 ? 'is-taken' : 'is-free'}>
-                        {i === 2 ? 'YOURS' : c}
-                      </span>
-                    ))}
-                  </div>
-                  <p className="sc-phone-foot">Bay A-03 locked for you</p>
-                </div>
-                <div className="sc-phone-screen" data-phone>
-                  <p className="sc-phone-kicker">Pay by UPI</p>
-                  <div className="sc-phone-qr"><i /><i /><i /><i /><i /><i /><i /><i /><i /></div>
-                  <p className="sc-phone-amount">₹160</p>
-                  <p className="sc-phone-foot">GPay · PhonePe · any UPI app</p>
-                </div>
-                <div className="sc-phone-screen" data-phone>
-                  <p className="sc-phone-kicker">Your QR pass</p>
-                  <div className="sc-phone-qr is-pass"><i /><i /><i /><i /><i /><i /><i /><i /><i /></div>
-                  <p className="sc-phone-amount">BZ-7K2P9Q</p>
-                  <p className="sc-phone-foot">Scan at the gate. Drive in.</p>
-                </div>
-              </div>
-            </div>
-            <div className="sc-steps-col">
-              <span className="sc-silver-line" aria-hidden="true"><i /></span>
           <div className="lx-steps">
             {[
               {
@@ -722,7 +670,7 @@ export default function Home({ lots, isLive }: { lots: Lot[]; isLive: boolean })
               },
             ].map((step, i) => (
               <Reveal key={step.num} delay={i * 110}>
-                <div className={`lx-step${i === 0 ? ' is-active' : ''}`} data-step>
+                <div className="lx-step">
                   <span className="lx-step-num" aria-hidden="true">{step.num}</span>
                   <span className="lx-step-icon" aria-hidden="true">{step.icon}</span>
                   <h3>{step.title}</h3>
@@ -731,8 +679,6 @@ export default function Home({ lots, isLive }: { lots: Lot[]; isLive: boolean })
                 </div>
               </Reveal>
             ))}
-          </div>
-            </div>
           </div>
 
           <Reveal delay={120}>
@@ -798,7 +744,7 @@ export default function Home({ lots, isLive }: { lots: Lot[]; isLive: boolean })
                   <span key={i} style={{ height: `${h}%` }} className={h > 85 ? 'is-peak' : ''} />
                 ))}
               </div>
-              <p className="lx-bento-foot">Peak hours glow blue.</p>
+              <p className="lx-bento-foot">Peak hours glow gold.</p>
             </article>
           </Reveal>
 
@@ -908,7 +854,7 @@ export default function Home({ lots, isLive }: { lots: Lot[]; isLive: boolean })
       </section>
 
       {/* ----------------------------------------------------------- CTA */}
-      <section className="hm-section hm-full hm-bg-white lx-section sc-owner wb-owner" id="list-your-space" data-scene="owner" data-scene-mode="enter">
+      <section className="hm-section hm-full hm-bg-white lx-section" id="list-your-space">
         <Reveal>
           <div className="hm-cta lx-cta">
             <div className="hm-cta-copy">
@@ -932,15 +878,14 @@ export default function Home({ lots, isLive }: { lots: Lot[]; isLive: boolean })
               </div>
               <button
                 type="button"
-                className="btn btn-silver hm-cta-btn lx-btn-shine"
+                className="btn btn-yellow hm-cta-btn lx-btn-shine"
                 onClick={() => navigate(user ? { name: 'list-space' } : { name: 'auth' })}
               >
                 List your space →
               </button>
             </div>
             <div className="hm-cta-photo lx-cta-photo" aria-hidden="true">
-              <img src="/images/car-rear.webp" alt="" loading="lazy"
-                style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+              <Photo src="/images/hero-bengaluru.jpg" alt="" area="MG Road" seed={1} />
             </div>
           </div>
         </Reveal>
@@ -952,7 +897,7 @@ export default function Home({ lots, isLive }: { lots: Lot[]; isLive: boolean })
           <b>{isLive ? `${totalFree} bays free` : 'Live bays'}</b>
           <small>in Bengaluru now</small>
         </span>
-        <button type="button" className="btn btn-silver lx-btn-shine" onClick={scrollToDecks}>
+        <button type="button" className="btn btn-yellow lx-btn-shine" onClick={scrollToDecks}>
           Find my bay
         </button>
       </div>

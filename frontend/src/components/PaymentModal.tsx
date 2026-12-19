@@ -145,7 +145,7 @@ export default function PaymentModal({
               Booking <b className="mono">{done.bookingCode}</b> at {done.lotName}, bay {done.slotCode},
               is confirmed. Show your QR pass at the gate.
             </p>
-            <button type="button" className="btn btn-silver payment-cta" onClick={() => onPaid(done)}>
+            <button type="button" className="btn btn-yellow payment-cta" onClick={() => onPaid(done)}>
               View my QR pass
             </button>
           </div>
@@ -230,7 +230,7 @@ export default function PaymentModal({
 
             <button
               type="button"
-              className="btn btn-silver payment-cta"
+              className="btn btn-yellow payment-cta"
               disabled={busy || !utrValid}
               onClick={() => void confirm()}
             >

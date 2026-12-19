@@ -7,7 +7,7 @@ interface BeforeInstallPromptEvent extends Event {
 
 /** "Install Bayzo" button — only rendered when the browser offers PWA
  *  installation via beforeinstallprompt. */
-export default function InstallButton({ className = 'btn btn-silver btn-sm' }: { className?: string }) {
+export default function InstallButton({ className = 'btn btn-yellow btn-sm' }: { className?: string }) {
   const [deferred, setDeferred] = useState<BeforeInstallPromptEvent | null>(null);
   const [installed, setInstalled] = useState(false);
 

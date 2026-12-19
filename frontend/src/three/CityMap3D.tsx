@@ -7,13 +7,11 @@ import { OrbitRig } from './orbit';
 
 export interface CityMap3DProps {
   lots: Lot[];
-  /** Home scroll-scene progress (0..1 for the "city" scene), if driven. */
-  scrollProgressRef?: { current: Record<string, number> };
   onSelectLot: (lotId: number) => void;
   onUnavailable?: () => void;
 }
 
-const SILVER = 0x8fb4ff;
+const YELLOW = 0xffc700;
 const GREEN = '#2FD16B';
 const CORAL = '#E4572E';
 
@@ -178,7 +176,7 @@ const tooltipStyle: CSSProperties = {
   pointerEvents: 'none',
   background: '#111111',
   color: '#F4F3EE',
-  border: '1px solid rgba(143,180,255,0.5)',
+  border: '1px solid rgba(255,199,0,0.5)',
   borderRadius: 10,
   padding: '6px 10px',
   fontSize: 12.5,
@@ -253,7 +251,7 @@ const PALETTES: Record<CityTheme, Palette> = {
     roofs: [0xc96f4a, 0xb85c43, 0x8a9a7b, 0xd9a441, 0x7d8fa3, 0xa4715c],
     buildings: ['#f6ead2', '#f2d8b8', '#e8dfc8', '#dfe6cf', '#f0cdb4', '#dde5ec', '#efe3d0', '#e6d3c3'],
     treeA: 0x4e9a51, treeB: 0x6db56a, trunk: 0x8a6a4f,
-    platform: '#3a3a34', platformEdge: 0x8fb4ff, platformBase: 0x2c2c28,
+    platform: '#3a3a34', platformEdge: 0xffc700, platformBase: 0x2c2c28,
     hemiSky: 0xfff4d6, hemiGround: 0xcfd8bd, hemiIntensity: 1.05,
     sun: 0xffe9bb, sunIntensity: 2.5, emissiveIntensity: 0.12,
     labelBg: 'rgba(255,255,255,0.96)', labelStroke: 'rgba(17,17,17,0.14)', labelText: '#111111',
@@ -263,15 +261,15 @@ const PALETTES: Record<CityTheme, Palette> = {
     skyTop: '#0d0c0a', skyBottom: '#050505', fog: 0x070706,
     ground: '#171713', groundSpeckA: 'rgba(255,255,255,0.025)', groundSpeckB: 'rgba(0,0,0,0.16)',
     slab: 0x14120e, park: 0x16281a, parkAlt: 0x1c3320, river: 0x14242e,
-    gridRoad: 0x2a2416, road: 0x1c1912, dash: 0x8fb4ff, dashOpacity: 1,
+    gridRoad: 0x2a2416, road: 0x1c1912, dash: 0xffc700, dashOpacity: 1,
     facade: '#191713', facadeShade: 'rgba(0,0,0,0.5)', windowLit: true,
     roofs: [0x141210, 0x1d1912, 0x2a2114, 0x171a16],
     buildings: ['#8a7a5f', '#7a6a55', '#6f7a68', '#8a6a5a', '#5f6b7a', '#7d7466'],
     treeA: 0x2e5d3a, treeB: 0x3d7350, trunk: 0x4a3828,
-    platform: '#161410', platformEdge: 0x8fb4ff, platformBase: 0x0e0d0b,
+    platform: '#161410', platformEdge: 0xffc700, platformBase: 0x0e0d0b,
     hemiSky: 0xffe0a3, hemiGround: 0x1a160e, hemiIntensity: 0.75,
     sun: 0xffd98a, sunIntensity: 2.6, emissiveIntensity: 1.9,
-    labelBg: 'rgba(17,17,17,0.92)', labelStroke: 'rgba(143,180,255,0.55)', labelText: '#F4F3EE',
+    labelBg: 'rgba(17,17,17,0.92)', labelStroke: 'rgba(255,199,0,0.55)', labelText: '#F4F3EE',
     chipBg: 'rgba(17,17,17,0.82)', chipText: '#F4F3EE',
   },
 };
@@ -397,7 +395,7 @@ function buildCity(
   const glow = new THREE.Mesh(
     new THREE.CircleGeometry(36, 40),
     new THREE.MeshBasicMaterial({
-      color: SILVER,
+      color: YELLOW,
       transparent: true,
       opacity: theme === 'dark' ? 0.045 : 0.0,
       blending: THREE.AdditiveBlending,
@@ -433,7 +431,7 @@ function buildCity(
   }
   scene.add(grid);
 
-  // --- Arterial roads with dashed silver centrelines -----------------------
+  // --- Arterial roads with dashed yellow centrelines -----------------------
   const roadMat = new THREE.MeshStandardMaterial({ color: pal.road, roughness: 1 });
   const dashPositions: { x: number; z: number; angle: number }[] = [];
   const studPositions: { x: number; z: number }[] = [];
@@ -692,7 +690,7 @@ function buildCity(
   const platformTexture = makeCanvasTexture(256, 256, (ctx, w, h) => {
     ctx.fillStyle = pal.platform;
     ctx.fillRect(0, 0, w, h);
-    ctx.strokeStyle = '#8fb4ff';
+    ctx.strokeStyle = '#FFC700';
     ctx.lineWidth = 6;
     ctx.strokeRect(9, 9, w - 18, h - 18);
     ctx.strokeStyle = 'rgba(244,243,238,0.55)';
@@ -706,7 +704,7 @@ function buildCity(
       ctx.lineTo(x, h - 20);
       ctx.stroke();
     }
-    ctx.fillStyle = 'rgba(143,180,255,0.8)';
+    ctx.fillStyle = 'rgba(255,199,0,0.8)';
     for (let x = 24; x < w - 24; x += 34) ctx.fillRect(x, h / 2 - 3, 20, 6);
     const carColours = ['#8a8f96', '#5b6b7a', '#7a4a42', '#c8c2b4', '#4a5d50'];
     for (let i = 0; i < 5; i++) {
@@ -744,7 +742,7 @@ function buildCity(
 
   const trimGeo = new THREE.BoxGeometry(5.85, 0.14, 5.85);
   const trimMat = new THREE.MeshStandardMaterial({
-    color: SILVER,
+    color: YELLOW,
     emissive: 0x6b5200,
     emissiveIntensity: 0.5,
     roughness: 0.6,
@@ -767,11 +765,10 @@ function buildCity(
   let viewAspect = 1.08;
   let viewFov = 46;
   let rigRef: OrbitRig | null = null;
-  let baseFit = 58;
 
   const setPinColour = (marker: Marker, free: number) => {
     if (free > 0) {
-      marker.pinMat.color.setHex(SILVER);
+      marker.pinMat.color.setHex(YELLOW);
       marker.pinMat.emissive.setHex(0x7a5c00);
     } else {
       marker.pinMat.color.setHex(0x6b6b66);
@@ -820,7 +817,7 @@ function buildCity(
         group.add(top);
 
         const ringMat = new THREE.MeshBasicMaterial({
-          color: SILVER,
+          color: YELLOW,
           transparent: true,
           opacity: 0.5,
           depthWrite: false,
@@ -832,7 +829,7 @@ function buildCity(
         group.add(ring);
 
         const beamMat = new THREE.MeshBasicMaterial({
-          color: SILVER,
+          color: YELLOW,
           transparent: true,
           opacity: 0.13,
           blending: THREE.AdditiveBlending,
@@ -845,7 +842,7 @@ function buildCity(
         group.add(beam);
 
         const pinMat = new THREE.MeshStandardMaterial({
-          color: SILVER,
+          color: YELLOW,
           emissive: 0x7a5c00,
           emissiveIntensity: 0.55,
           roughness: 0.35,
@@ -967,7 +964,6 @@ function buildCity(
     z: m.group.position.z,
   }));
   const initialFit = fitCityDistance(initialAnchors, viewAspect, viewFov);
-  baseFit = initialFit;
   const rig = new OrbitRig(camera, {
     target: CITY_TARGET.clone(),
     radius: initialFit,
@@ -1006,16 +1002,6 @@ function buildCity(
 
   return {
     update: (dt, elapsed) => {
-      // Scroll scene 4: as the section enters, the camera flies across
-      // the city (azimuth sweep + dolly-in) and pins light one by one.
-      // Any user drag takes over permanently (hasInteracted).
-      const intro = getProps().scrollProgressRef?.current.city;
-      const introP = typeof intro === 'number' ? Math.min(1, Math.max(0, intro)) : 1;
-      if (!rig.hasInteracted && !reducedMotion && introP < 0.999) {
-        const e = 1 - Math.pow(1 - introP, 3); // easeOutCubic
-        rig.setAzimuth(-0.62 + e * 0.94); // lands on the resting 0.32
-        rig.setRadius(baseFit * (1.38 - 0.38 * e));
-      }
       rig.update(dt);
       // Edge clamp: shift any label sprite inward (via its anchor) just
       // enough to stay inside the canvas, instead of clipping at the
@@ -1054,14 +1040,7 @@ function buildCity(
         }
         marker.label.sprite.center.set(clamp(centerX, 0.08, 0.92), clamp(centerY, 0.08, 0.92));
       }
-      let pinIndex = 0;
       for (const marker of markers.values()) {
-        // Pins light sequentially with scroll progress (all lit at rest).
-        const lit = reducedMotion
-          ? 1
-          : Math.min(1, Math.max(0, introP * (markers.size + 1) - pinIndex));
-        pinIndex += 1;
-        marker.pinMat.emissiveIntensity = 0.12 + lit * 0.55;
         const target = marker.lotId === hoveredId ? 1 : 0;
         marker.hoverT += (target - marker.hoverT) * Math.min(1, dt * 10);
         marker.pin.scale.setScalar(1 + marker.hoverT * 0.16);
@@ -1070,16 +1049,16 @@ function buildCity(
         if (reducedMotion) {
           marker.pin.position.y = 4.5 + marker.hoverT * 0.45;
           marker.badge.sprite.position.y = 5.24 + marker.hoverT * 0.45;
-          marker.ringMat.opacity = (0.35 + marker.hoverT * 0.3) * (0.25 + lit * 0.75);
+          marker.ringMat.opacity = 0.35 + marker.hoverT * 0.3;
           marker.ring.scale.setScalar(1);
-          marker.beamMat.opacity = 0.13 * (0.25 + lit * 0.75);
+          marker.beamMat.opacity = 0.13;
         } else {
           marker.pin.position.y = 4.5 + Math.sin(elapsed * 1.7 + marker.phase) * 0.28 + marker.hoverT * 0.45;
           marker.badge.sprite.position.y = 5.24 + Math.sin(elapsed * 1.7 + marker.phase) * 0.28 + marker.hoverT * 0.45;
           const pulse = (elapsed * 0.45 + marker.phase * 0.23) % 1;
           marker.ring.scale.setScalar(1 + pulse * 0.45);
-          marker.ringMat.opacity = ((1 - pulse) * 0.55 + marker.hoverT * 0.25) * (0.2 + lit * 0.8);
-          marker.beamMat.opacity = (0.11 + Math.sin(elapsed * 2 + marker.phase) * 0.04) * (0.2 + lit * 0.8);
+          marker.ringMat.opacity = (1 - pulse) * 0.55 + marker.hoverT * 0.25;
+          marker.beamMat.opacity = 0.11 + Math.sin(elapsed * 2 + marker.phase) * 0.04;
         }
       }
     },
@@ -1095,7 +1074,6 @@ function buildCity(
           z: m.group.position.z,
         }));
         const fit = fitCityDistance(anchors, aspect, viewFov);
-        baseFit = fit;
         rig.setRadiusLimits(26, Math.max(84, fit * 1.45));
         rig.setRadius(fit);
       }
