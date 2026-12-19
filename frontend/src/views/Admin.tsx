@@ -98,7 +98,7 @@ export default function Admin({ lots, refreshLots }: { lots: Lot[]; refreshLots:
           <h3>Owners only beyond this barrier</h3>
           <p>Log in with the demo owner account to see revenue, occupancy and check-ins.</p>
           <p style={{ marginTop: '1.3rem' }}>
-            <button type="button" className="btn btn-yellow" onClick={() => navigate({ name: 'auth' })}>Go to login</button>
+            <button type="button" className="btn btn-silver" onClick={() => navigate({ name: 'auth' })}>Go to login</button>
           </p>
         </div>
       </div>
@@ -252,7 +252,7 @@ export default function Admin({ lots, refreshLots }: { lots: Lot[]; refreshLots:
                       )}
                       {pending && (
                         <div className="pass-actions">
-                          <button type="button" className="btn btn-yellow" disabled={reviewBusyId === app.id}
+                          <button type="button" className="btn btn-silver" disabled={reviewBusyId === app.id}
                             onClick={() => void review(app, 'approve')}>
                             {reviewBusyId === app.id ? 'Working…' : 'Approve & go live'}
                           </button>
@@ -324,7 +324,7 @@ export default function Admin({ lots, refreshLots }: { lots: Lot[]; refreshLots:
       ) : stats ? (
         <div className="stat-grid">
           <Reveal delay={0}>
-          <div className="stat-card stat-card-yellow">
+          <div className="stat-card stat-card-silver">
               <p className="stat-label">Revenue today</p>
               <p className="stat-value"><CountUp value={Math.round(stats.todayRevenue)} format={(n) => formatINR(n)} /></p>
               <p className="stat-note">{formatINR(stats.totalRevenue)} all-time</p>
@@ -376,7 +376,7 @@ export default function Admin({ lots, refreshLots }: { lots: Lot[]; refreshLots:
                       <td><span className={statusClass(b.status)}>{statusLabel(b.status)}</span></td>
                       <td>
                         {['CONFIRMED', 'ACTIVE', 'BOOKED'].includes(b.status) && (
-                          <button type="button" className="btn btn-yellow btn-sm" disabled={busyId === b.id} onClick={() => void act(b, 'checkin')}>Check in</button>
+                          <button type="button" className="btn btn-silver btn-sm" disabled={busyId === b.id} onClick={() => void act(b, 'checkin')}>Check in</button>
                         )}
                         {b.status === 'CHECKED_IN' && (
                           <button type="button" className="btn btn-black btn-sm" disabled={busyId === b.id} onClick={() => void act(b, 'checkout')}>Check out</button>
@@ -418,7 +418,7 @@ export default function Admin({ lots, refreshLots }: { lots: Lot[]; refreshLots:
                 <label htmlFor="lot-amenities">Amenities (comma separated)</label>
                 <input id="lot-amenities" value={lotForm.amenities} onChange={(e) => setLotForm({ ...lotForm, amenities: e.target.value })} />
               </div>
-              <button type="submit" className="btn btn-yellow" style={{ width: '100%' }} disabled={formBusy}>
+              <button type="submit" className="btn btn-silver" style={{ width: '100%' }} disabled={formBusy}>
                 {formBusy ? 'Adding…' : 'Add parking deck'}
               </button>
             </form>

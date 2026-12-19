@@ -59,7 +59,7 @@ export default function Bookings() {
           <h3>Log in to see your QR passes</h3>
           <p>Your bookings, holds and parking passes live here once you&rsquo;re signed in.</p>
           <p style={{ marginTop: '1.3rem' }}>
-            <button type="button" className="btn btn-yellow" onClick={() => navigate({ name: 'auth' })}>Log in / Sign up</button>
+            <button type="button" className="btn btn-silver" onClick={() => navigate({ name: 'auth' })}>Log in / Sign up</button>
           </p>
         </div>
       </div>
@@ -115,7 +115,7 @@ export default function Bookings() {
           <h3>{error ? 'Bookings couldn’t load' : 'No bookings yet'}</h3>
           <p>{error || 'Your first QR pass is one free bay away. Bengaluru traffic waits for no one — but your bay will.'}</p>
           <p style={{ marginTop: '1.3rem' }}>
-            <button type="button" className="btn btn-yellow" onClick={() => (error ? void load() : navigate({ name: 'home' }))}>
+            <button type="button" className="btn btn-silver" onClick={() => (error ? void load() : navigate({ name: 'home' }))}>
               {error ? 'Retry' : 'Explore parking decks'}
             </button>
           </p>
@@ -179,12 +179,12 @@ export default function Bookings() {
                   {(b.status === 'PENDING_PAYMENT' || EXTENDABLE.includes(b.status) || CANCELLABLE.includes(b.status)) && (
                     <div className="pass-actions">
                       {b.status === 'PENDING_PAYMENT' && (
-                        <button type="button" className="btn btn-yellow" onClick={() => setPaying(b)}>
+                        <button type="button" className="btn btn-silver" onClick={() => setPaying(b)}>
                           Pay now · {formatINR(b.amount)}
                         </button>
                       )}
                       {EXTENDABLE.includes(b.status) && (
-                        <button type="button" className="btn btn-yellow" disabled={busyId === b.id} onClick={() => void act(b, 'extend')}>
+                        <button type="button" className="btn btn-silver" disabled={busyId === b.id} onClick={() => void act(b, 'extend')}>
                           {busyId === b.id ? 'Working…' : 'Extend time'}
                         </button>
                       )}
