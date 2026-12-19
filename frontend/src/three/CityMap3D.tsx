@@ -243,32 +243,32 @@ interface Palette {
 
 const PALETTES: Record<CityTheme, Palette> = {
   light: {
-    skyTop: '#fdf6df', skyBottom: '#e7efe0', fog: 0xe9efe0,
-    ground: '#e9e5d6', groundSpeckA: 'rgba(90,80,50,0.09)', groundSpeckB: 'rgba(255,255,255,0.35)',
-    slab: 0xd8d2bf, park: 0xa9cf92, parkAlt: 0x93c47d, river: 0x9fd3e8,
-    gridRoad: 0xb3ab94, road: 0x8a8676, dash: 0xffffff, dashOpacity: 1,
-    facade: '#f3ecdc', facadeShade: 'rgba(120,100,60,0.16)', windowLit: false,
-    roofs: [0xc96f4a, 0xb85c43, 0x8a9a7b, 0xd9a441, 0x7d8fa3, 0xa4715c],
-    buildings: ['#f6ead2', '#a9c6ee', '#e8dfc8', '#dfe6cf', '#a9c6ee', '#dde5ec', '#efe3d0', '#e6d3c3'],
+    skyTop: '#e8f0fa', skyBottom: '#dbe7f4', fog: 0xdfeaf6,
+    ground: '#d7e1ec', groundSpeckA: 'rgba(90,80,50,0.09)', groundSpeckB: 'rgba(255,255,255,0.35)',
+    slab: 0xb9c9dc, park: 0x7fb69a, parkAlt: 0x6aa68c, river: 0x9fd3e8,
+    gridRoad: 0x93a9c0, road: 0x5d7189, dash: 0xffffff, dashOpacity: 1,
+    facade: '#e6edf6', facadeShade: 'rgba(40,70,110,0.16)', windowLit: false,
+    roofs: [0x33506e, 0x476582, 0x5d7d99, 0x2a425e, 0x6d8aa8, 0x3d5a78],
+    buildings: ['#dbe7f4', '#a9c6ee', '#c8d8ea', '#e6edf6', '#9fb9d9', '#dde5ec', '#b8cde4', '#d2dfef'],
     treeA: 0x4e9a51, treeB: 0x6db56a, trunk: 0x8a6a4f,
     platform: '#3a3a34', platformEdge: 0xa9c6ee, platformBase: 0x2c2c28,
-    hemiSky: 0xfff4d6, hemiGround: 0xcfd8bd, hemiIntensity: 1.05,
-    sun: 0xffe9bb, sunIntensity: 2.5, emissiveIntensity: 0.12,
+    hemiSky: 0xdcecfc, hemiGround: 0x9db4cc, hemiIntensity: 1.15,
+    sun: 0xf2f7ff, sunIntensity: 2.7, emissiveIntensity: 0.12,
     labelBg: 'rgba(255,255,255,0.96)', labelStroke: 'rgba(17,17,17,0.14)', labelText: '#0a101c',
     chipBg: 'rgba(255,255,255,0.88)', chipText: '#0a101c',
   },
   dark: {
-    skyTop: '#0d0c0a', skyBottom: '#050505', fog: 0x070706,
-    ground: '#171713', groundSpeckA: 'rgba(255,255,255,0.025)', groundSpeckB: 'rgba(0,0,0,0.16)',
-    slab: 0x14120e, park: 0x16281a, parkAlt: 0x1c3320, river: 0x14242e,
-    gridRoad: 0x2a2416, road: 0x1c1912, dash: 0xa9c6ee, dashOpacity: 1,
-    facade: '#191713', facadeShade: 'rgba(0,0,0,0.5)', windowLit: true,
-    roofs: [0x141210, 0x1d1912, 0x2a2114, 0x171a16],
-    buildings: ['#8a7a5f', '#7a6a55', '#6f7a68', '#8a6a5a', '#5f6b7a', '#7d7466'],
+    skyTop: '#0a1424', skyBottom: '#04070e', fog: 0x08101e,
+    ground: '#0d1624', groundSpeckA: 'rgba(255,255,255,0.025)', groundSpeckB: 'rgba(0,0,0,0.16)',
+    slab: 0x101c2e, park: 0x12302a, parkAlt: 0x173b32, river: 0x14324e,
+    gridRoad: 0x243650, road: 0x16233a, dash: 0xa9c6ee, dashOpacity: 1,
+    facade: '#101a2a', facadeShade: 'rgba(0,0,0,0.5)', windowLit: true,
+    roofs: [0x16283f, 0x1d334f, 0x243d5c, 0x122136],
+    buildings: ['#33506e', '#2a425e', '#476582', '#3d5a78', '#5d7d99', '#243d5c'],
     treeA: 0x2e5d3a, treeB: 0x3d7350, trunk: 0x4a3828,
-    platform: '#161410', platformEdge: 0xa9c6ee, platformBase: 0x0e0d0b,
-    hemiSky: 0xffe0a3, hemiGround: 0x1a160e, hemiIntensity: 0.75,
-    sun: 0xffd98a, sunIntensity: 2.6, emissiveIntensity: 1.9,
+    platform: '#0d1624', platformEdge: 0xa9c6ee, platformBase: 0x08101e,
+    hemiSky: 0xa9c6ee, hemiGround: 0x0d1624, hemiIntensity: 1.0,
+    sun: 0xdcecfc, sunIntensity: 2.8, emissiveIntensity: 1.6,
     labelBg: 'rgba(17,17,17,0.92)', labelStroke: 'rgba(127,176,232,0.55)', labelText: '#edf1f7',
     chipBg: 'rgba(17,17,17,0.82)', chipText: '#edf1f7',
   },
@@ -326,6 +326,9 @@ function buildCity(
   sun.shadow.bias = -0.0002;
   sun.shadow.normalBias = 0.15;
   scene.add(sun);
+  const rim = new THREE.DirectionalLight(0x7fb0e8, theme === 'dark' ? 1.1 : 0.5);
+  rim.position.set(-40, 26, -34);
+  scene.add(rim);
 
   const rand = mulberry32(20261217);
   const reserved = [...AREA_SPOTS, ...FALLBACK_SPOTS];
@@ -476,7 +479,7 @@ function buildCity(
 
   const studs = new THREE.InstancedMesh(
     new THREE.SphereGeometry(0.15, 8, 6),
-    new THREE.MeshBasicMaterial({ color: theme === 'dark' ? 0xffd97a : 0x8a9a7b }),
+    new THREE.MeshBasicMaterial({ color: theme === 'dark' ? 0xcfe4ff : 0x5d7d99 }),
     studPositions.length,
   );
   {
@@ -556,7 +559,7 @@ function buildCity(
     emissiveMap.repeat.set(2, [2, 4, 6][bucketIdx]);
     const mat = new THREE.MeshStandardMaterial({
       map,
-      emissive: theme === 'dark' ? 0xffb84d : 0x465a6e,
+      emissive: theme === 'dark' ? 0x9fd0ff : 0x33506e,
       emissiveMap,
       emissiveIntensity: pal.emissiveIntensity,
       roughness: 0.92,
