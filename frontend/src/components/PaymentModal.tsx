@@ -145,7 +145,7 @@ export default function PaymentModal({
               Booking <b className="mono">{done.bookingCode}</b> at {done.lotName}, bay {done.slotCode},
               is confirmed. Show your QR pass at the gate.
             </p>
-            <button type="button" className="btn btn-yellow payment-cta" onClick={() => onPaid(done)}>
+            <button type="button" className="btn btn-silver payment-cta" onClick={() => onPaid(done)}>
               View my QR pass
             </button>
           </div>
@@ -176,7 +176,7 @@ export default function PaymentModal({
             <div className="payment-qr-wrap">
               {intent ? (
                 <div className="qr-frame payment-qr" role="img" aria-label={`UPI QR code to pay ${formatINR(amount)} to ${vpa || 'Bayzo'}`}>
-                  <QRCodeSVG value={intent} size={196} bgColor="#ffffff" fgColor="#111111" />
+                  <QRCodeSVG value={intent} size={196} bgColor="#ffffff" fgColor="#0a101c" />
                 </div>
               ) : (
                 <div className="payment-noqr" role="status">
@@ -230,7 +230,7 @@ export default function PaymentModal({
 
             <button
               type="button"
-              className="btn btn-yellow payment-cta"
+              className="btn btn-silver payment-cta"
               disabled={busy || !utrValid}
               onClick={() => void confirm()}
             >

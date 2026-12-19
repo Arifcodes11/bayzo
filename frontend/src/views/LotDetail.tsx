@@ -101,10 +101,10 @@ function DemandPanel({ lotId, pricePerHour }: { lotId: number; pricePerHour: num
 }
 
 function SlotIcon({ slot, mine }: { slot: Slot; mine: boolean }) {
-  if (slot.status === 'OCCUPIED') return <CarIcon color="#d95f4b" />;
-  if (slot.type === 'EV') return <BoltIcon color={mine ? '#ffc700' : slot.status === 'AVAILABLE' ? '#ffc700' : '#8a887e'} />;
-  if (slot.type === 'BIKE') return <BikeIcon color={mine ? '#ffffff' : slot.status === 'AVAILABLE' ? '#128a43' : '#8a887e'} />;
-  return <CarIcon color={mine ? '#ffc700' : slot.status === 'AVAILABLE' ? '#128a43' : slot.status === 'HELD' ? '#111111' : '#8a887e'} />;
+  if (slot.status === 'OCCUPIED') return <CarIcon color="#a9c6ee" />;
+  if (slot.type === 'EV') return <BoltIcon color={mine ? '#a9c6ee' : slot.status === 'AVAILABLE' ? '#a9c6ee' : '#71839c'} />;
+  if (slot.type === 'BIKE') return <BikeIcon color={mine ? '#ffffff' : slot.status === 'AVAILABLE' ? '#128a43' : '#71839c'} />;
+  return <CarIcon color={mine ? '#a9c6ee' : slot.status === 'AVAILABLE' ? '#128a43' : slot.status === 'HELD' ? '#0a101c' : '#71839c'} />;
 }
 
 function floorLabel(floor: string): string {
@@ -566,7 +566,7 @@ export default function LotDetail({ id }: { id: number }) {
           {user ? (
             <button
               type="button"
-              className="btn btn-yellow booking-cta"
+              className="btn btn-silver booking-cta"
               disabled={!hold || confirming}
               onClick={() => void confirmBooking()}
             >
@@ -575,7 +575,7 @@ export default function LotDetail({ id }: { id: number }) {
                 : hold ? 'Confirm & pay by UPI' : 'Hold a bay to continue'}
             </button>
           ) : (
-            <button type="button" className="btn btn-yellow booking-cta" onClick={() => navigate({ name: 'auth' })}>
+            <button type="button" className="btn btn-silver booking-cta" onClick={() => navigate({ name: 'auth' })}>
               Log in to book this bay
             </button>
           )}

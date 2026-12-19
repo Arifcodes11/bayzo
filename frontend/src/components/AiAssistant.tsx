@@ -172,7 +172,7 @@ export default function AiAssistant({ lots }: { lots: Lot[] }) {
               autoComplete="off"
               maxLength={300}
             />
-            <button type="submit" className="btn btn-yellow btn-sm" disabled={busy || !input.trim()}>
+            <button type="submit" className="btn btn-silver btn-sm" disabled={busy || !input.trim()}>
               Send
             </button>
           </form>
