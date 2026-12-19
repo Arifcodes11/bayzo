@@ -33,7 +33,7 @@ const STATUS_DOT: Record<SlotStatus, string> = {
   OCCUPIED: '#a9c6ee',
   MAINTENANCE: '#77746B',
 };
-const CAR_COLOURS = [0x8a8f96, 0x5b6b7a, 0x7a4a42, 0x4a5d50, 0xc8c2b4, 0x3c3f45, 0x97794f, 0x6b7a8a];
+const CAR_COLOURS = [0x9fb9d9, 0x33506e, 0x5d7d99, 0xc8d8ea, 0x243d5c, 0x476582, 0xdbe7f4, 0x6d8aa8];
 
 interface Layout {
   rows: number;
@@ -141,7 +141,7 @@ const wrapperStyle: CSSProperties = {
   height: '100%',
   overflow: 'hidden',
   borderRadius: 'inherit',
-  background: '#161614',
+  background: '#0a1424',
   fontFamily: 'inherit',
 };
 const chipStyle: CSSProperties = {
@@ -235,10 +235,10 @@ function buildDeck(
   registerSync: (sync: (slots: Slot[], selectedId: number | null) => void) => void,
 ): HostScene {
   const { scene, camera, canvas, reducedMotion } = env;
-  scene.fog = new THREE.Fog(0x131311, 95, 200);
+  scene.fog = new THREE.Fog(0x08101e, 95, 210);
 
-  scene.add(new THREE.HemisphereLight(0xbccbe0, 0x24211a, 0.85));
-  const sun = new THREE.DirectionalLight(0xffe9c0, 2.3);
+  scene.add(new THREE.HemisphereLight(0xcfe0f4, 0x101c2e, 1.05));
+  const sun = new THREE.DirectionalLight(0xeaf3ff, 2.7);
   sun.position.set(26, 40, 22);
   sun.castShadow = true;
   sun.shadow.mapSize.set(1024, 1024);
@@ -251,7 +251,7 @@ function buildDeck(
 
   const rand = mulberry32(987654);
   const groundTexture = makeCanvasTexture(256, 256, (ctx, w, h) => {
-    ctx.fillStyle = '#111110';
+    ctx.fillStyle = '#0a1220';
     ctx.fillRect(0, 0, w, h);
     for (let i = 0; i < 1800; i++) {
       ctx.fillStyle = rand() > 0.5 ? 'rgba(255,255,255,0.02)' : 'rgba(0,0,0,0.18)';
@@ -271,7 +271,7 @@ function buildDeck(
   // --- Shared assets (created once, reused across layout rebuilds) ----------
   const unitBox = new THREE.BoxGeometry(1, 1, 1);
   const slabTexture = makeCanvasTexture(256, 256, (ctx, w, h) => {
-    ctx.fillStyle = '#1A1A17';
+    ctx.fillStyle = '#101c2e';
     ctx.fillRect(0, 0, w, h);
     for (let i = 0; i < 2200; i++) {
       ctx.fillStyle = rand() > 0.5 ? 'rgba(255,255,255,0.028)' : 'rgba(0,0,0,0.16)';
@@ -280,17 +280,17 @@ function buildDeck(
   });
   slabTexture.repeat.set(9, 6);
   const slabMat = new THREE.MeshStandardMaterial({ map: slabTexture, roughness: 1 });
-  const concreteMat = new THREE.MeshStandardMaterial({ color: 0x2b2b27, roughness: 1 });
-  const pillarMat = new THREE.MeshStandardMaterial({ color: 0x3a3a36, roughness: 0.95 });
-  const trimMat = new THREE.MeshStandardMaterial({ color: 0x45453f, roughness: 0.9 });
-  const darkMat = new THREE.MeshStandardMaterial({ color: 0x1c1c1a, roughness: 0.9 });
+  const concreteMat = new THREE.MeshStandardMaterial({ color: 0x22344e, roughness: 1 });
+  const pillarMat = new THREE.MeshStandardMaterial({ color: 0x33506e, roughness: 0.95 });
+  const trimMat = new THREE.MeshStandardMaterial({ color: 0x476582, roughness: 0.9 });
+  const darkMat = new THREE.MeshStandardMaterial({ color: 0x101a2a, roughness: 0.9 });
   const silverMat = new THREE.MeshStandardMaterial({
     color: SILVER,
-    emissive: 0x6b5200,
+    emissive: 0x2a5a8a,
     emissiveIntensity: 0.45,
     roughness: 0.6,
   });
-  const lightBarMat = new THREE.MeshBasicMaterial({ color: 0xfff3d6 });
+  const lightBarMat = new THREE.MeshBasicMaterial({ color: 0xeaf3ff });
   const arrowMat = new THREE.MeshBasicMaterial({
     color: SILVER,
     transparent: true,
@@ -303,7 +303,7 @@ function buildDeck(
     opacity: 0.32,
     depthWrite: false,
   });
-  const bumperMat = new THREE.MeshStandardMaterial({ color: 0x3d3d38, roughness: 1 });
+  const bumperMat = new THREE.MeshStandardMaterial({ color: 0x33506e, roughness: 1 });
 
   const padGeo = new THREE.PlaneGeometry(BAY_W - 0.4, BAY_D - 0.55);
   padGeo.rotateX(-Math.PI / 2);
@@ -349,7 +349,7 @@ function buildDeck(
   arrowGeo.rotateX(-Math.PI / 2);
 
   const hatchTexture = makeCanvasTexture(128, 128, (ctx, w, h) => {
-    ctx.fillStyle = '#232320';
+    ctx.fillStyle = '#16283f';
     ctx.fillRect(0, 0, w, h);
     ctx.strokeStyle = 'rgba(127,176,232,0.32)';
     ctx.lineWidth = 11;
@@ -448,8 +448,8 @@ function buildDeck(
   const glassMat = new THREE.MeshStandardMaterial({ color: 0x14181d, roughness: 0.25, metalness: 0.2 });
   const tyreMat = new THREE.MeshStandardMaterial({ color: 0x161616, roughness: 1 });
   const headMat = new THREE.MeshStandardMaterial({
-    color: 0x443c22,
-    emissive: 0xffe9a8,
+    color: 0x33506e,
+    emissive: 0xcfe4ff,
     emissiveIntensity: 1.1,
   });
   const tailMat = new THREE.MeshStandardMaterial({
