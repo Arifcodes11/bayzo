@@ -261,6 +261,7 @@ export default function Home({ lots, isLive }: { lots: Lot[]; isLive: boolean })
               >
                 {isLive && cheapest ? <>from <b>{formatINR(cheapest.pricePerHour)}/hr</b></> : 'See prices'} <span aria-hidden="true">→</span>
               </button>
+              <span className="car-brand-badge" aria-hidden="true">BAYZO <i>•</i> LIVE DECKS</span>
             </figure>
           </div>
 
@@ -564,6 +565,7 @@ export default function Home({ lots, isLive }: { lots: Lot[]; isLive: boolean })
               <div className="lx-explorer-accent" aria-hidden="true">
                 <img src="/images/car-top.webp" alt="" loading="lazy" />
                 <span>{isLive ? `${lots.length} decks · ${totalBays} bays` : 'Live decks'}</span>
+                <span className="car-brand-badge car-brand-badge-sm">BAYZO <i>•</i> LIVE DECKS</span>
               </div>
               <div className="lx-explorer-rows">
                 {lots.map((lot) => {
@@ -854,7 +856,9 @@ export default function Home({ lots, isLive }: { lots: Lot[]; isLive: boolean })
               className="hm-cta-photo lx-cta-photo owner-car-photo"
               aria-hidden="true"
               style={{ backgroundImage: "url('/images/owner-car-rear.webp')" }}
-            />
+            >
+              <span className="car-brand-badge">BAYZO <i>•</i> LIVE DECKS</span>
+            </div>
           </div>
         </Reveal>
       </section>
