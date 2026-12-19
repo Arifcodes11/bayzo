@@ -151,7 +151,7 @@ export default function Gate() {
           <h3>Gate staff only</h3>
           <p>Log in with an owner or admin account to scan driver QR passes at entry and exit.</p>
           <p style={{ marginTop: '1.3rem' }}>
-            <button type="button" className="btn btn-yellow" onClick={() => navigate({ name: 'auth' })}>Go to login</button>
+            <button type="button" className="btn btn-silver" onClick={() => navigate({ name: 'auth' })}>Go to login</button>
           </p>
         </div>
       </div>
@@ -187,7 +187,7 @@ export default function Gate() {
                 <span className="gate-placeholder-qr">▦</span>
               </div>
               {detectorSupported ? (
-                <button type="button" className="btn btn-yellow booking-cta" onClick={() => void startCamera()}>
+                <button type="button" className="btn btn-silver booking-cta" onClick={() => void startCamera()}>
                   Start camera scanner
                 </button>
               ) : (

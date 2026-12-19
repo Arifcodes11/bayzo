@@ -3,14 +3,14 @@ import type { CSSProperties, ErrorInfo, ReactNode } from 'react';
 import { useCountUp, useInView } from '../hooks';
 
 /* ------------------------------------------------------------------ */
-/* Bayzo logo: rounded Bay Yellow tile + black location pin.           */
+/* Bayzo logo: rounded Bay Silver tile + black location pin.           */
 /* ------------------------------------------------------------------ */
 export function LogoMark({ size = 40 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 64 64" role="img" aria-label="Bayzo logo" style={{ flex: 'none', display: 'block' }}>
-      <rect width="64" height="64" rx="15" fill="#FFC700" />
+      <rect width="64" height="64" rx="15" fill="#c9d8f2" />
       <path d="M32 53s-15.5-12.4-15.5-24.2A15.5 15.5 0 1 1 47.5 28.8C47.5 40.6 32 53 32 53z" fill="#111111" />
-      <circle cx="32" cy="28.5" r="6.2" fill="#FFC700" />
+      <circle cx="32" cy="28.5" r="6.2" fill="#c9d8f2" />
     </svg>
   );
 }
@@ -93,7 +93,7 @@ export function BikeIcon({ color = '#128a43' }: { color?: string }) {
   );
 }
 
-export function BoltIcon({ color = '#ffc700' }: { color?: string }) {
+export function BoltIcon({ color = '#8fb4ff' }: { color?: string }) {
   return (
     <svg width="18" height="24" viewBox="0 0 18 24" aria-hidden="true">
       <path d="M11 1 L3 14 H8.5 L7 23 L15 9.5 H9.5 Z" fill={color} stroke="#111111" strokeWidth="1.2" strokeLinejoin="round" />
@@ -105,7 +105,7 @@ export function PinIcon() {
   return (
     <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true" style={{ flex: 'none', marginTop: 3 }}>
       <path d="M12 21.5s-7.2-5.8-7.2-11.3a7.2 7.2 0 1 1 14.4 0C19.2 15.7 12 21.5 12 21.5z" fill="#111111" />
-      <circle cx="12" cy="10.2" r="2.9" fill="#FFC700" />
+      <circle cx="12" cy="10.2" r="2.9" fill="#8fb4ff" />
     </svg>
   );
 }
@@ -170,7 +170,7 @@ export function ThreeLoading({ label = 'Loading 3D live map…' }: { label?: str
 
 /* ------------------------------------------------------------------ */
 /* Illustrated area / deck scene, in the Bayzo palette: asphalt        */
-/* buildings, concrete sky, Bay Yellow signs + cars, Free Bay green    */
+/* buildings, concrete sky, Bay Silver signs + cars, Free Bay green    */
 /* trees. Seeded per area so every tile looks like its own place.      */
 /* ------------------------------------------------------------------ */
 const SKIES = ['#f4f3ee', '#f1ecdc', '#e9efe2', '#f6f0dc', '#eceade', '#eef0e6'];
@@ -219,8 +219,8 @@ export function AreaArt({ area, seed = 0 }: { area: string; seed?: number }) {
     return cells;
   });
 
-  // Deck bays: free (white/green), held (yellow), booked (warm grey), yours (black).
-  const bayFills = ['#ffffff', '#ffc700', '#b9b7ae', '#ffffff', '#e7f8ec', '#b9b7ae'];
+  // Deck bays: free (white/green), held (silver), booked (warm grey), yours (black).
+  const bayFills = ['#ffffff', '#8fb4ff', '#b9b7ae', '#ffffff', '#e7f8ec', '#b9b7ae'];
   const bays = [0, 1, 2, 3].flatMap((col) =>
     [0, 1, 2].map((row) => ({
       col,
@@ -236,7 +236,7 @@ export function AreaArt({ area, seed = 0 }: { area: string; seed?: number }) {
     y: 188 + Math.floor(rand() * 10),
     shade: i % 2 === 0 ? green : '#1f9d4d',
   }));
-  const carColors = ['#ffc700', '#111111', '#2fd16b', '#ffffff'];
+  const carColors = ['#8fb4ff', '#111111', '#2fd16b', '#ffffff'];
   const car1 = carColors[Math.floor(rand() * carColors.length)];
   const car2 = carColors[Math.floor(rand() * carColors.length)];
 
@@ -246,8 +246,8 @@ export function AreaArt({ area, seed = 0 }: { area: string; seed?: number }) {
   return (
     <svg viewBox="0 -20 400 270" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
       <rect y="-20" width="400" height="270" fill={sky} />
-      <circle cx={sunX} cy={sunY} r="23" fill="#ffc700" />
-      <circle cx={sunX} cy={sunY} r="32" fill="#ffc700" opacity="0.22" />
+      <circle cx={sunX} cy={sunY} r="23" fill="#8fb4ff" />
+      <circle cx={sunX} cy={sunY} r="32" fill="#8fb4ff" opacity="0.22" />
       <g fill="#ffffff" opacity="0.85">
         <ellipse cx="66" cy="42" rx="34" ry="13" />
         <ellipse cx="92" cy="34" rx="22" ry="11" />
@@ -259,7 +259,7 @@ export function AreaArt({ area, seed = 0 }: { area: string; seed?: number }) {
         <rect key={i} x={t.x} y={t.y} width={t.w} height={t.h} rx="4" fill={t.shade} />
       ))}
       {windows.map((w) => (
-        <rect key={w.key} x={w.x} y={w.y} width="7" height="9" rx="1.5" fill={w.lit ? '#ffc700' : '#f4f3ee'} opacity={w.lit ? 0.95 : 0.55} />
+        <rect key={w.key} x={w.x} y={w.y} width="7" height="9" rx="1.5" fill={w.lit ? '#8fb4ff' : '#f4f3ee'} opacity={w.lit ? 0.95 : 0.55} />
       ))}
 
       {/* area landmark touches */}
@@ -272,7 +272,7 @@ export function AreaArt({ area, seed = 0 }: { area: string; seed?: number }) {
           <g>
             <rect x="150" y="92" width="104" height="26" rx="9" fill="#2fd16b" />
             <rect x="158" y="99" width="88" height="9" rx="4" fill="#111111" opacity="0.75" />
-            <rect x="150" y="112" width="104" height="6" fill="#ffc700" />
+            <rect x="150" y="112" width="104" height="6" fill="#8fb4ff" />
           </g>
         </g>
       )}
@@ -286,7 +286,7 @@ export function AreaArt({ area, seed = 0 }: { area: string; seed?: number }) {
       )}
       {area === 'Koramangala' && (
         <g>
-          <path d="M14 196 l30-14 30 14 z" fill="#ffc700" />
+          <path d="M14 196 l30-14 30 14 z" fill="#8fb4ff" />
           <rect x="20" y="196" width="48" height="18" fill="#111111" />
           <rect x="27" y="201" width="34" height="8" rx="2" fill="#f4f3ee" opacity="0.85" />
         </g>
@@ -312,9 +312,9 @@ export function AreaArt({ area, seed = 0 }: { area: string; seed?: number }) {
             opacity={yours ? 1 : 0.96}
           />
         ))}
-        <text x="227" y="148" textAnchor="middle" fontFamily="'Sora', sans-serif" fontWeight="700" fontSize="17" fill="#ffc700">P</text>
+        <text x="227" y="148" textAnchor="middle" fontFamily="'Sora', sans-serif" fontWeight="700" fontSize="17" fill="#8fb4ff">P</text>
         {/* roof sign, seated on the deck's top edge (clear of slice crop) */}
-        <rect x="178" y="38" width="44" height="36" rx="10" fill="#ffc700" stroke="#111111" strokeWidth="3" />
+        <rect x="178" y="38" width="44" height="36" rx="10" fill="#8fb4ff" stroke="#111111" strokeWidth="3" />
         <text x="200" y="64" textAnchor="middle" fontFamily="'Sora', sans-serif" fontWeight="700" fontSize="22" fill="#111111">P</text>
       </g>
 
@@ -327,9 +327,9 @@ export function AreaArt({ area, seed = 0 }: { area: string; seed?: number }) {
         </g>
       ))}
 
-      {/* asphalt road with yellow dashes */}
+      {/* asphalt road with silver dashes */}
       <rect x="0" y="214" width="400" height="36" fill="#111111" />
-      <line x1="0" y1="232" x2="400" y2="232" stroke="#ffc700" strokeWidth="4" strokeDasharray="28 22" />
+      <line x1="0" y1="232" x2="400" y2="232" stroke="#8fb4ff" strokeWidth="4" strokeDasharray="28 22" />
       {/* cars */}
       <g transform="translate(38 192)">
         <path d="M7 17 L14 6 Q15 3 20 3 L38 3 Q43 3 45 7 L50 17" fill={car1} stroke="#111111" strokeWidth="2.2" strokeLinejoin="round" />
@@ -354,7 +354,7 @@ export function AreaArt({ area, seed = 0 }: { area: string; seed?: number }) {
 /* ------------------------------------------------------------------ */
 /* Branded confirmation dialog (replaces the native confirm prompt,  */
 /* not surface reliably in embedded/automated browsers). Black card,  */
-/* Bay Yellow accent, blurred backdrop. Escape + backdrop dismiss,    */
+/* Bay Silver accent, blurred backdrop. Escape + backdrop dismiss,    */
 /* focus starts on the safe (cancel) action for destructive prompts,  */
 /* Tab is trapped inside, and focus returns to the opener on close.   */
 /* Reusable for any destructive action (booking cancel, admin, ...).  */
@@ -464,7 +464,7 @@ export function ConfirmDialog({
           <button
             ref={confirmRef}
             type="button"
-            className={`btn modal-btn ${danger ? 'btn-danger' : 'btn-yellow'}`}
+            className={`btn modal-btn ${danger ? 'btn-danger' : 'btn-silver'}`}
             disabled={busy}
             onClick={onConfirm}
           >

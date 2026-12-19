@@ -128,7 +128,7 @@ export function ListSpace() {
           <h3>List your space on Bayzo</h3>
           <p>Create a free owner account, add your deck, and fill empty bays with drivers who already know where they&rsquo;re going.</p>
           <p style={{ marginTop: '1.3rem' }}>
-            <button type="button" className="btn btn-yellow" onClick={() => navigate({ name: 'auth' })}>
+            <button type="button" className="btn btn-silver" onClick={() => navigate({ name: 'auth' })}>
               Sign up as an owner
             </button>
           </p>
@@ -147,7 +147,7 @@ export function ListSpace() {
             sign up with the Owner role (demo: owner@bayzo.app) and come back here.
           </p>
           <p style={{ marginTop: '1.3rem' }}>
-            <button type="button" className="btn btn-yellow" onClick={() => navigate({ name: 'auth' })}>
+            <button type="button" className="btn btn-silver" onClick={() => navigate({ name: 'auth' })}>
               Switch account
             </button>
           </p>
@@ -171,7 +171,7 @@ export function ListSpace() {
             <span>{submitted.area} · {formatINR(submitted.pricePerHour)}/hr · {submitted.totalBays ?? submitted.totalSlots} bays</span>
           </p>
           <p style={{ marginTop: '1.4rem', display: 'flex', gap: '.7rem', justifyContent: 'center', flexWrap: 'wrap' }}>
-            <button type="button" className="btn btn-yellow" onClick={() => navigate({ name: 'owner' })}>
+            <button type="button" className="btn btn-silver" onClick={() => navigate({ name: 'owner' })}>
               Go to owner dashboard
             </button>
             <button type="button" className="btn btn-outline" onClick={() => setSubmitted(null)}>
@@ -278,7 +278,7 @@ export function ListSpace() {
             <p className="hint">Leave blank and Bayzo uses a {form.area} deck photo.</p>
           </div>
 
-          <button type="submit" className="btn btn-yellow booking-cta" disabled={busy}>
+          <button type="submit" className="btn btn-silver booking-cta" disabled={busy}>
             {busy ? <><span className="spinner spinner-dark" /> Submitting…</> : 'Submit deck for approval'}
           </button>
         </form>
@@ -358,7 +358,7 @@ export function OwnerDashboard() {
           <h3>Owners only beyond this barrier</h3>
           <p>Log in with an owner account (demo: owner@bayzo.app / Owner@123) to see your decks, bookings and revenue.</p>
           <p style={{ marginTop: '1.3rem' }}>
-            <button type="button" className="btn btn-yellow" onClick={() => navigate({ name: 'auth' })}>Go to login</button>
+            <button type="button" className="btn btn-silver" onClick={() => navigate({ name: 'auth' })}>Go to login</button>
           </p>
         </div>
       </div>
@@ -380,7 +380,7 @@ export function OwnerDashboard() {
         </div>
         <span style={{ display: 'flex', gap: '.6rem', flexWrap: 'wrap' }}>
           <button type="button" className="btn btn-outline" onClick={() => void load()}>↻ Refresh</button>
-          <button type="button" className="btn btn-yellow" onClick={() => navigate({ name: 'list-space' })}>
+          <button type="button" className="btn btn-silver" onClick={() => navigate({ name: 'list-space' })}>
             + List a deck
           </button>
           <button type="button" className="btn btn-black" onClick={() => navigate({ name: 'gate' })}>
@@ -391,7 +391,7 @@ export function OwnerDashboard() {
 
       <div className="stat-grid">
         <Reveal delay={0}>
-          <div className="stat-card stat-card-yellow">
+          <div className="stat-card stat-card-silver">
             <p className="stat-label">Revenue</p>
             <p className="stat-value">{formatINR(totalRevenue)}</p>
             <p className="stat-note">from paid bookings</p>
@@ -431,7 +431,7 @@ export function OwnerDashboard() {
           <h3>{error ? 'Decks couldn’t load' : 'No decks yet'}</h3>
           <p>{error || 'List your first parking deck and start filling empty bays.'}</p>
           <p style={{ marginTop: '1.3rem' }}>
-            <button type="button" className="btn btn-yellow"
+            <button type="button" className="btn btn-silver"
               onClick={() => (error ? void load() : navigate({ name: 'list-space' }))}>
               {error ? 'Retry' : 'List your space'}
             </button>
