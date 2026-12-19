@@ -6,7 +6,11 @@ import com.parkpulse.domain.SlotStatus;
 import com.parkpulse.domain.SlotType;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.DecimalMax;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -80,10 +84,13 @@ public final class LotDtos {
             @NotBlank(message = "address is required") String address,
             @NotNull(message = "pricePerHour is required")
             @DecimalMin(value = "0", inclusive = false, message = "pricePerHour must be positive")
+            @DecimalMax(value = "100000", message = "pricePerHour is too high")
             BigDecimal pricePerHour,
-            List<String> amenities,
-            Double rating,
-            String openHours) {
+            @Size(max = 12, message = "too many amenities")
+            List<@Size(max = 40, message = "amenity is too long") String> amenities,
+            @Min(value = 0, message = "rating must be at least 0")
+            @Max(value = 5, message = "rating must be at most 5") Double rating,
+            @Size(max = 40, message = "openHours is too long") String openHours) {
     }
 
     public record CreateSlotRequest(

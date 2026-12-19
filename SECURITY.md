@@ -39,3 +39,25 @@ the release notes if you wish.
   with anyone — Bayzo will never ask for it.
 
 Thank you for helping keep Bayzo drivers and deck owners safe.
+
+## Security controls in place
+
+- **Authentication:** BCrypt (cost 12), password policy (8–72 chars,
+  letter + number), JWT with issuer/audience claims and ≤24h expiry,
+  per-account failed-login lockout and per-IP rate limiting on
+  login/signup/gate/payment endpoints.
+- **Authorization:** role checks (driver/owner/admin) plus per-resource
+  ownership checks; ADMIN can never be self-registered.
+- **Integrity:** pessimistic row locks around booking creation, payment
+  confirmation and gate scans; duplicate-UTR rejection; idempotent
+  payment confirmation; strict gate-QR payload validation with a
+  check-in time window.
+- **Headers/CORS:** CSP, frame denial, `nosniff`, referrer/permissions
+  policies and HSTS on frontend (Vercel) and API; CORS restricted to
+  Bayzo origins, no credentialed CORS.
+- **Production posture:** Swagger/API docs disabled in the prod profile,
+  error responses never include stack traces, secrets only via hosting
+  environment variables, prod fails fast without a strong JWT secret.
+- **Known limitation:** UPI payment confirmation is UTR-based (no PSP
+  webhook verification yet) and demo accounts are public for portfolio
+  review; both must change before real-money partnerships.

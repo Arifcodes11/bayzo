@@ -2,6 +2,7 @@ package com.parkpulse.dto;
 
 import com.parkpulse.domain.BookingStatus;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 
 import java.math.BigDecimal;
 
@@ -11,7 +12,8 @@ public final class GateDtos {
     }
 
     public record ScanRequest(
-            @NotBlank(message = "qrPayload is required") String qrPayload) {
+            @NotBlank(message = "qrPayload is required")
+            @Size(max = 200, message = "qrPayload is too long") String qrPayload) {
     }
 
     /**

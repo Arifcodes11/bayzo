@@ -133,7 +133,7 @@ export default function Auth() {
               <input id="auth-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" autoComplete="email" />
             </div>
             <div className="field">
-              <label htmlFor="auth-password">Password</label>
+              <label htmlFor="auth-password">Password{mode === 'signup' ? ' (8+ chars, letter + number)' : ''}</label>
               <input
                 id="auth-password"
                 type="password"
@@ -141,6 +141,8 @@ export default function Auth() {
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
                 autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+                minLength={mode === 'signup' ? 8 : undefined}
+                maxLength={72}
               />
             </div>
             <button type="submit" className="btn btn-yellow auth-submit" disabled={busy}>

@@ -5,7 +5,10 @@ import com.parkpulse.domain.BookingStatus;
 import com.parkpulse.dto.PaymentDtos.PaymentInfo;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.DecimalMax;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.Size;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -24,14 +27,18 @@ public final class BookingDtos {
 
     public record CreateBookingRequest(
             @NotNull(message = "slotId is required") Long slotId,
-            @NotBlank(message = "vehicleNumber is required") String vehicleNumber,
+            @NotBlank(message = "vehicleNumber is required")
+            @Size(max = 20, message = "vehicleNumber is too long")
+            @Pattern(regexp = "^[A-Za-z0-9 -]+$", message = "vehicleNumber is invalid")
+            String vehicleNumber,
             @NotNull(message = "startTime is required") Instant startTime,
             @NotNull(message = "endTime is required") Instant endTime) {
     }
 
     public record ExtendBookingRequest(
             @NotNull(message = "extraHours is required")
-            @Positive(message = "extraHours must be positive") Double extraHours) {
+            @Positive(message = "extraHours must be positive")
+            @DecimalMax(value = "24", message = "extraHours must be at most 24") Double extraHours) {
     }
 
     /**

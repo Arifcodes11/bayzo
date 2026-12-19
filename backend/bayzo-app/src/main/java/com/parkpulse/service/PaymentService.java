@@ -118,7 +118,7 @@ public class PaymentService {
      */
     @Transactional
     public BookingResponse confirm(User user, Long bookingId, String utr) {
-        Booking booking = bookingRepository.findById(bookingId)
+        Booking booking = bookingRepository.findByIdForUpdate(bookingId)
                 .orElseThrow(() -> ApiException.notFound("Booking not found"));
         boolean isOwner = booking.getUser().getId().equals(user.getId());
         if (!isOwner && user.getRole() != Role.ADMIN) {

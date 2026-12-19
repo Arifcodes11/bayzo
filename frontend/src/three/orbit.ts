@@ -120,6 +120,11 @@ export class OrbitRig {
     if (snap) this.curRadius = this.radius;
   }
 
+  /** Programmatic azimuth goal (scroll-driven camera fly-in); damping smooths it. */
+  setAzimuth(azimuth: number): void {
+    this.azimuth = azimuth;
+  }
+
   setRadiusLimits(min: number, max: number): void {
     this.opts.minRadius = min;
     this.opts.maxRadius = max;

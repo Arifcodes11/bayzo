@@ -19,13 +19,20 @@ public class JwtService {
 
     public JwtService(@Value("${parkpulse.jwt-secret}") String secret,
                       @Value("${parkpulse.jwt-expiration-ms:86400000}") long expirationMs) {
+        if (secret == null || secret.getBytes(StandardCharsets.UTF_8).length < 32) {
+            throw new IllegalStateException(
+                    "JWT secret must be at least 32 bytes; set a strong JWT_SECRET");
+        }
         this.key = Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
-        this.expirationMs = expirationMs;
+        this.expirationMs = Math.min(expirationMs, 24 * 60 * 60 * 1000L);
     }
 
     public String generateToken(User user) {
         Date now = new Date();
         return Jwts.builder()
+                .issuer("bayzo-api")
+                .audience().add("bayzo-web").and()
+                .id(java.util.UUID.randomUUID().toString())
                 .subject(user.getEmail())
                 .claim("userId", user.getId())
                 .claim("role", user.getRole().name())
@@ -37,6 +44,7 @@ public class JwtService {
 
     public String extractEmail(String token) {
         Claims claims = Jwts.parser()
+                .requireIssuer("bayzo-api")
                 .verifyWith(key)
                 .build()
                 .parseSignedClaims(token)

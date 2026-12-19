@@ -2,6 +2,7 @@ package com.parkpulse.dto;
 
 import com.parkpulse.domain.Payment;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -12,7 +13,8 @@ public final class PaymentDtos {
     }
 
     public record ConfirmPaymentRequest(
-            @NotBlank(message = "utr is required") String utr) {
+            @NotBlank(message = "utr is required")
+            @Pattern(regexp = "^\\d{12}$", message = "UTR must be exactly 12 digits") String utr) {
     }
 
     /**
