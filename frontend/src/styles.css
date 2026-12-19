@@ -3483,3 +3483,18 @@ html:not([data-theme='dark']) .hm-bg-concrete{background:linear-gradient(180deg,
 .owner-car-photo{background-size:auto 138%;background-position:center 28%}
 @media(max-width:900px){.why-lock-foot{grid-template-columns:1fr}.why-x .why-car-strip{max-width:540px;margin-inline:auto}}
 @media(max-width:860px){.owner-car-photo{background-size:cover;background-position:center 30%}}
+
+/* clean wider car angles: explorer top, why front, owner rear — full car visible */
+.lx-explorer-accent{min-height:190px;background:#070b14}
+.lx-explorer-accent img{width:100%;height:190px;object-fit:cover;object-position:center 52%}
+.why-lock-foot{grid-template-columns:minmax(0,620px) minmax(240px,1fr)}
+.why-x .why-car-strip{max-width:620px;width:100%}
+.why-x .why-car-strip img{width:100%;aspect-ratio:16/9;object-fit:cover;object-position:center}
+.owner-car-photo{background-size:cover;background-position:center}
+@media(max-width:900px){.why-lock-foot{grid-template-columns:1fr}.why-x .why-car-strip{max-width:620px;margin-inline:auto}}
+@media(max-width:640px){.lx-explorer-accent{min-height:160px}.lx-explorer-accent img{height:160px}}
+.lx-explorer-accent img{object-fit:contain;object-position:center;background:#070b14}
+.owner-car-photo{background-size:contain;background-repeat:no-repeat;background-position:center;background-color:#05080f}
+@media(max-width:860px){.owner-car-photo{background-size:contain;background-position:center}}
+.owner-car-photo{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 10%,#000 100%);mask-image:linear-gradient(90deg,transparent 0,#000 10%,#000 100%)}
+.owner-car-photo::before{background:linear-gradient(90deg,#05080f 0%,rgba(5,8,15,.45) 12%,transparent 34%),linear-gradient(0deg,rgba(7,11,20,.35),transparent 26%)}
