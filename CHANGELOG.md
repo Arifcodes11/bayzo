@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+- Hardening pass: security headers + strict CSP (Vercel + API), auth
+  rate limiting and failed-login lockout, stronger password policy,
+  JWT issuer/audience claims, CORS locked to Bayzo origins, Swagger
+  disabled in production, pessimistic row locks against double-booking
+  / payment / gate races, stricter input validation everywhere, and
+  the live link updated to https://bayzo.vercel.app.
+
 ### Added
 
 - Professional development structure: contributing guide, code of conduct,
@@ -39,6 +48,3 @@ First public release — Bayzo live at https://bayzo.vercel.app
   Sora/Manrope typography, installable app shell.
 - **Deployment:** Vercel (frontend), Render (backend), Neon Postgres,
   Upstash Redis, Aiven Kafka — $0/month, no card.
-
-[Unreleased]: https://github.com/Arifcodes11/bayzo/compare/v1.0.0...HEAD
-[1.0.0]: https://github.com/Arifcodes11/bayzo/releases/tag/v1.0.0

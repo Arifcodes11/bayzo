@@ -46,22 +46,21 @@ public class GateService {
     @Transactional
     public ScanResponse scan(User scanner, String qrPayload) {
         String[] parts = qrPayload == null ? new String[0] : qrPayload.trim().split("\\|", -1);
-        if (parts.length < 1 || parts[0].isBlank()) {
+        if (parts.length != 3 || parts[0].isBlank()
+                || parts[1].isBlank() || parts[2].isBlank()) {
             throw ApiException.badRequest(
                     "Invalid QR payload. Expected bookingCode|vehicleNumber|slotCode.");
         }
         String bookingCode = parts[0].trim();
-        Booking booking = bookingRepository.findByBookingCodeIgnoreCase(bookingCode)
+        Booking booking = bookingRepository.findByBookingCodeIgnoreCaseForUpdate(bookingCode)
                 .orElseThrow(() -> ApiException.notFound(
                         "No booking found for code " + bookingCode));
 
-        if (parts.length >= 2 && !parts[1].isBlank()
-                && !booking.getVehicleNumber().equalsIgnoreCase(parts[1].trim())) {
+        if (!booking.getVehicleNumber().equalsIgnoreCase(parts[1].trim())) {
             throw ApiException.badRequest(
                     "Vehicle number on QR does not match booking " + bookingCode);
         }
-        if (parts.length >= 3 && !parts[2].isBlank()
-                && !booking.getSlot().getCode().equalsIgnoreCase(parts[2].trim())) {
+        if (!booking.getSlot().getCode().equalsIgnoreCase(parts[2].trim())) {
             throw ApiException.badRequest(
                     "Bay on QR does not match booking " + bookingCode);
         }
@@ -92,6 +91,15 @@ public class GateService {
     }
 
     private ScanResponse checkIn(Booking booking) {
+        Instant now = Instant.now();
+        if (now.isBefore(booking.getStartTime().minus(java.time.Duration.ofHours(1)))) {
+            throw ApiException.badRequest(
+                    "Too early: check-in opens 1 hour before the booking start time");
+        }
+        if (now.isAfter(booking.getEndTime())) {
+            throw ApiException.badRequest(
+                    "This booking has already ended; it can no longer be checked in");
+        }
         booking.setStatus(BookingStatus.CHECKED_IN);
         booking.setCheckedInAt(Instant.now());
         booking.getSlot().setStatus(SlotStatus.OCCUPIED);

@@ -24,6 +24,10 @@ spring:
 
 server:
   port: ${PORT:8080}
+  error:
+    include-message: never
+    include-stacktrace: never
+    include-binding-errors: never
   tomcat:
     threads:
       max: 50
@@ -47,7 +51,7 @@ springdoc:
 parkpulse:
   jwt-secret: ${JWT_SECRET:parkpulse-dev-secret-change-me-in-production-0123456789}
   jwt-expiration-ms: ${JWT_EXPIRATION_MS:86400000}
-  cors-origins: ${CORS_ORIGINS:http://localhost:5173,https://*.vercel.app}
+  cors-origins: ${CORS_ORIGINS:http://localhost:5173,https://bayzo.vercel.app,https://bayzo-seven.vercel.app}
   redis-url: ${REDIS_URL:}
   kafka-bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:}
   kafka-username: ${KAFKA_USERNAME:}
@@ -94,3 +98,9 @@ spring:
 parkpulse:
   # No default in prod: fail fast if JWT_SECRET is not set (see docs/PRINCIPLES.md).
   jwt-secret: ${JWT_SECRET}
+
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false

@@ -110,6 +110,12 @@ public class BookingService {
         if (start.isBefore(now.minus(Duration.ofMinutes(5)))) {
             throw ApiException.badRequest("startTime cannot be in the past");
         }
+        if (start.isAfter(now.plus(Duration.ofDays(30)))) {
+            throw ApiException.badRequest("Bookings open at most 30 days ahead");
+        }
+        if (Duration.between(start, end).compareTo(Duration.ofDays(7)) > 0) {
+            throw ApiException.badRequest("A booking can be at most 7 days long");
+        }
         if (slot.getStatus() == SlotStatus.MAINTENANCE) {
             throw ApiException.conflict("This slot is under maintenance");
         }
@@ -205,6 +211,7 @@ public class BookingService {
     @Transactional
     public BookingResponse extend(User user, Long bookingId, ExtendBookingRequest request) {
         Booking booking = getBooking(bookingId);
+        getSlot(booking.getSlot().getId()); // lock bay row against racing creates
         assertOwnerOrAdmin(user, booking);
         if (booking.getStatus() != BookingStatus.CONFIRMED
                 && booking.getStatus() != BookingStatus.ACTIVE
@@ -320,7 +327,9 @@ public class BookingService {
     // ---------------------------------------------------------------- helpers
 
     private ParkingSlot getSlot(Long slotId) {
-        return slotRepository.findById(slotId)
+        // Pessimistic row lock: concurrent creates for the same bay
+        // serialise here, so the overlap check below cannot race.
+        return slotRepository.findByIdForUpdate(slotId)
                 .orElseThrow(() -> ApiException.notFound("Parking slot not found"));
     }
 

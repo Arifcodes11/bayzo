@@ -7,6 +7,8 @@ import { OrbitRig } from './orbit';
 
 export interface CityMap3DProps {
   lots: Lot[];
+  /** Home scroll-scene progress (0..1 for the "city" scene), if driven. */
+  scrollProgressRef?: { current: Record<string, number> };
   onSelectLot: (lotId: number) => void;
   onUnavailable?: () => void;
 }
@@ -765,6 +767,7 @@ function buildCity(
   let viewAspect = 1.08;
   let viewFov = 46;
   let rigRef: OrbitRig | null = null;
+  let baseFit = 58;
 
   const setPinColour = (marker: Marker, free: number) => {
     if (free > 0) {
@@ -964,6 +967,7 @@ function buildCity(
     z: m.group.position.z,
   }));
   const initialFit = fitCityDistance(initialAnchors, viewAspect, viewFov);
+  baseFit = initialFit;
   const rig = new OrbitRig(camera, {
     target: CITY_TARGET.clone(),
     radius: initialFit,
@@ -1002,6 +1006,16 @@ function buildCity(
 
   return {
     update: (dt, elapsed) => {
+      // Scroll scene 4: as the section enters, the camera flies across
+      // the city (azimuth sweep + dolly-in) and pins light one by one.
+      // Any user drag takes over permanently (hasInteracted).
+      const intro = getProps().scrollProgressRef?.current.city;
+      const introP = typeof intro === 'number' ? Math.min(1, Math.max(0, intro)) : 1;
+      if (!rig.hasInteracted && !reducedMotion && introP < 0.999) {
+        const e = 1 - Math.pow(1 - introP, 3); // easeOutCubic
+        rig.setAzimuth(-0.62 + e * 0.94); // lands on the resting 0.32
+        rig.setRadius(baseFit * (1.38 - 0.38 * e));
+      }
       rig.update(dt);
       // Edge clamp: shift any label sprite inward (via its anchor) just
       // enough to stay inside the canvas, instead of clipping at the
@@ -1040,7 +1054,14 @@ function buildCity(
         }
         marker.label.sprite.center.set(clamp(centerX, 0.08, 0.92), clamp(centerY, 0.08, 0.92));
       }
+      let pinIndex = 0;
       for (const marker of markers.values()) {
+        // Pins light sequentially with scroll progress (all lit at rest).
+        const lit = reducedMotion
+          ? 1
+          : Math.min(1, Math.max(0, introP * (markers.size + 1) - pinIndex));
+        pinIndex += 1;
+        marker.pinMat.emissiveIntensity = 0.12 + lit * 0.55;
         const target = marker.lotId === hoveredId ? 1 : 0;
         marker.hoverT += (target - marker.hoverT) * Math.min(1, dt * 10);
         marker.pin.scale.setScalar(1 + marker.hoverT * 0.16);
@@ -1049,16 +1070,16 @@ function buildCity(
         if (reducedMotion) {
           marker.pin.position.y = 4.5 + marker.hoverT * 0.45;
           marker.badge.sprite.position.y = 5.24 + marker.hoverT * 0.45;
-          marker.ringMat.opacity = 0.35 + marker.hoverT * 0.3;
+          marker.ringMat.opacity = (0.35 + marker.hoverT * 0.3) * (0.25 + lit * 0.75);
           marker.ring.scale.setScalar(1);
-          marker.beamMat.opacity = 0.13;
+          marker.beamMat.opacity = 0.13 * (0.25 + lit * 0.75);
         } else {
           marker.pin.position.y = 4.5 + Math.sin(elapsed * 1.7 + marker.phase) * 0.28 + marker.hoverT * 0.45;
           marker.badge.sprite.position.y = 5.24 + Math.sin(elapsed * 1.7 + marker.phase) * 0.28 + marker.hoverT * 0.45;
           const pulse = (elapsed * 0.45 + marker.phase * 0.23) % 1;
           marker.ring.scale.setScalar(1 + pulse * 0.45);
-          marker.ringMat.opacity = (1 - pulse) * 0.55 + marker.hoverT * 0.25;
-          marker.beamMat.opacity = 0.11 + Math.sin(elapsed * 2 + marker.phase) * 0.04;
+          marker.ringMat.opacity = ((1 - pulse) * 0.55 + marker.hoverT * 0.25) * (0.2 + lit * 0.8);
+          marker.beamMat.opacity = (0.11 + Math.sin(elapsed * 2 + marker.phase) * 0.04) * (0.2 + lit * 0.8);
         }
       }
     },
@@ -1074,6 +1095,7 @@ function buildCity(
           z: m.group.position.z,
         }));
         const fit = fitCityDistance(anchors, aspect, viewFov);
+        baseFit = fit;
         rig.setRadiusLimits(26, Math.max(84, fit * 1.45));
         rig.setRadius(fit);
       }

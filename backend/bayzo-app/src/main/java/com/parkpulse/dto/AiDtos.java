@@ -1,6 +1,7 @@
 package com.parkpulse.dto;
 
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -12,7 +13,8 @@ public final class AiDtos {
     }
 
     public record ChatRequest(
-            @NotBlank(message = "message is required") String message) {
+            @NotBlank(message = "message is required")
+            @Size(max = 500, message = "message is too long") String message) {
     }
 
     /** @param source "gemini" or "fallback" */

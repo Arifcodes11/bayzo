@@ -15,7 +15,11 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.http.HttpStatus;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 @Service
 public class AuthService {
@@ -24,6 +28,11 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final AuthenticationManager authenticationManager;
     private final JwtService jwtService;
+
+    /** Failed-login lockout: 5 failures locks the account for 15 minutes. */
+    private static final int MAX_FAILED_LOGINS = 5;
+    private static final long LOCKOUT_MS = 15 * 60_000L;
+    private final Map<String, long[]> loginFailures = new ConcurrentHashMap<>();
 
     public AuthService(UserRepository userRepository,
                        PasswordEncoder passwordEncoder,
@@ -74,12 +83,28 @@ public class AuthService {
     @Transactional(readOnly = true)
     public AuthResponse login(LoginRequest request) {
         String email = request.email().trim().toLowerCase();
+        long[] failures = loginFailures.get(email);
+        if (failures != null && failures[0] >= MAX_FAILED_LOGINS
+                && System.currentTimeMillis() - failures[1] < LOCKOUT_MS) {
+            throw new ApiException(HttpStatus.TOO_MANY_REQUESTS,
+                    "Too many failed login attempts. Please try again in 15 minutes.");
+        }
         try {
             authenticationManager.authenticate(
                     new UsernamePasswordAuthenticationToken(email, request.password()));
         } catch (BadCredentialsException e) {
+            loginFailures.compute(email, (k, existing) -> {
+                long now = System.currentTimeMillis();
+                if (existing == null || now - existing[1] >= LOCKOUT_MS) {
+                    return new long[]{1, now};
+                }
+                existing[0]++;
+                existing[1] = now;
+                return existing;
+            });
             throw ApiException.unauthorized("Invalid email or password");
         }
+        loginFailures.remove(email);
         User user = userRepository.findByEmailIgnoreCase(email)
                 .orElseThrow(() -> ApiException.unauthorized("Invalid email or password"));
         return new AuthResponse(jwtService.generateToken(user), UserResponse.from(user));

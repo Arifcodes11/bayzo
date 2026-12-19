@@ -18,8 +18,6 @@
   <br/><i>No circling. No double-booking. No paper tickets.</i>
 </p>
 
-<p><b>Live demo:</b> <a href="https://bayzo.vercel.app">bayzo.vercel.app</a></p>
-
 <p>
   <a href="https://bayzo.vercel.app"><img src="https://img.shields.io/badge/%F0%9F%9A%80_Live_Demo-bayzo.vercel.app-FFC700?style=for-the-badge&logo=vercel&logoColor=111111" alt="Live demo"/></a>
   <a href="https://bayzo-api.onrender.com/swagger-ui.html"><img src="https://img.shields.io/badge/%F0%9F%93%96_API_Docs-Swagger-111111?style=for-the-badge&logo=swagger&logoColor=FFC700" alt="API docs"/></a>
@@ -337,6 +335,27 @@ pull requests and CI on every change.
 
 ---
 
+## 🔐 Security
+
+Bayzo is hardened end to end — see [SECURITY.md](SECURITY.md) for reporting
+and [docs/PRINCIPLES.md](docs/PRINCIPLES.md) for the full model.
+
+| Layer | Protection |
+|---|---|
+| **Auth** | BCrypt (cost 12) passwords, 8+ char letter+number policy, JWT (issuer/audience, ≤24h), failed-login lockout (5 tries → 15 min), per-IP rate limits on auth/gate/payment endpoints |
+| **Authorization** | Role-based access (driver / owner / admin) + ownership checks on every booking, payment, notification and gate scan; admins can never self-register |
+| **Booking integrity** | Pessimistic row locks serialise bay booking, payment confirmation and gate scans — no double-booking race, duplicate-UTR protection, idempotent payment confirm |
+| **Gate QR** | Strict `code\|vehicle\|bay` payload validation, owner-only decks, check-in window (1h before start → end time) |
+| **Transport & headers** | HTTPS everywhere, strict CSP, `X-Frame-Options: DENY`, `nosniff`, Referrer/Permissions policies, HSTS (frontend + API), CORS locked to Bayzo origins |
+| **Input** | Bean Validation size/range/pattern limits on every request, parameterised JPA queries (no SQL injection), React escaping + CSP (no XSS sinks), AI chat rate-limited and length-capped |
+| **Secrets** | Environment variables only — never in the repo; production fails fast without a strong JWT secret; Swagger/API docs disabled in production |
+
+> Demo accounts above are public by design for portfolio review. Before real
+> deck partnerships, demo seeding must be disabled and demo passwords rotated
+> (tracked in [docs/PRINCIPLES.md](docs/PRINCIPLES.md)).
+
+---
+
 ## 🤝 Contributors
 
 <div align="center">
@@ -372,7 +391,3 @@ Built with ☕ Java and 🟡 by **[Mohammed Arif](https://github.com/Arifcodes11
 <img src="https://capsule-render.vercel.app/api?type=waving&height=110&color=0:FFC700,55:1a1a12,100:111111&section=footer&animation=fadeIn" width="100%" alt="Bayzo footer wave"/>
 
 </div>
-
----
-
-© 2026 Mohammed Arif. All rights reserved.
