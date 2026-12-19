@@ -85,7 +85,7 @@ export default function App() {
   const themeMounted = useRef(false);
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#8fb4ff');
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#FFC700');
     // Only persist an explicit toggle, not the OS-derived first paint.
     if (!themeMounted.current) { themeMounted.current = true; return; }
     try { localStorage.setItem('parkpulse_theme', theme); } catch { /* ignore */ }
@@ -232,7 +232,7 @@ export default function App() {
           </nav>
 
           <div className="nav-actions">
-            <InstallButton className="btn btn-silver btn-sm nav-install" />
+            <InstallButton className="btn btn-yellow btn-sm nav-install" />
             {user && <NotificationsBell />}
             {user ? (
               <>
@@ -247,7 +247,7 @@ export default function App() {
             ) : (
               <>
                 <button type="button" className={`nav-link${view.name === 'auth' ? ' active' : ''}`} onClick={() => navigate({ name: 'auth' })}>Log in</button>
-                <button type="button" className="btn btn-silver btn-sm nav-signup" onClick={() => navigate({ name: 'auth' })}>Sign up</button>
+                <button type="button" className="btn btn-yellow btn-sm nav-signup" onClick={() => navigate({ name: 'auth' })}>Sign up</button>
               </>
             )}
             <button
