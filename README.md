@@ -1,8 +1,16 @@
 <div align="center">
 
-# 🅿️ Bayzo
+<img src="https://capsule-render.vercel.app/api?type=waving&height=180&color=0:070b14,55:173a6e,100:6ea8ff&text=BAYZO&fontSize=72&fontColor=dbeafe&fontAlignY=38&desc=Park%20before%20you%20arrive.&descAlignY=58&descSize=20&animation=fadeIn" width="100%" alt="Bayzo header wave"/>
 
-### Park before you arrive.
+<a href="https://bayzo.vercel.app">
+  <img src="docs/assets/hero.png" width="920" alt="Bayzo — clean blue car in a premium parking deck, Find it. Book it. Park it."/>
+</a>
+
+<br/>
+
+<a href="https://bayzo.vercel.app">
+  <img src="https://readme-typing-svg.demolab.com?font=Sora&weight=700&size=26&duration=2600&pause=900&color=6ea8ff&center=true&vCenter=true&width=760&lines=Find+it.+Book+it.+Park+it.;Live+bays+across+Bengaluru;Pay+by+UPI.+Scan+QR.+Roll+in.;AI+picks+the+best+deck+for+you" alt="Find it. Book it. Park it."/>
+</a>
 
 <p>
   <b>Bayzo</b> is a smart parking reservation platform for Bengaluru — see live bays in the deck explorer
@@ -11,20 +19,31 @@
 </p>
 
 <p>
-  <a href="https://bayzo.vercel.app">Live demo</a>
-  <a href="https://bayzo-api.onrender.com/swagger-ui.html">API docs</a>
-  <a href="https://bayzo-api.onrender.com/api/health">API health</a>
-  <a href="https://github.com/Arifcodes11/bayzo/stargazers">GitHub stars</a>
+  <a href="https://bayzo.vercel.app"><img src="https://img.shields.io/badge/%F0%9F%9A%80_Live_Demo-bayzo.vercel.app-173a6e?style=for-the-badge&logo=vercel&logoColor=111111" alt="Live demo"/></a>
+  <a href="https://bayzo-api.onrender.com/swagger-ui.html"><img src="https://img.shields.io/badge/%F0%9F%93%96_API_Docs-Swagger-111111?style=for-the-badge&logo=swagger&logoColor=6ea8ff" alt="API docs"/></a>
+  <a href="https://bayzo-api.onrender.com/api/health"><img src="https://img.shields.io/badge/%E2%9A%99%EF%B8%8F_API_Health-bayzo--api.onrender.com-2FD16B?style=for-the-badge&logo=render&logoColor=white" alt="API health"/></a>
+  <a href="https://github.com/Arifcodes11/bayzo/stargazers"><img src="https://img.shields.io/github/stars/Arifcodes11/bayzo?style=for-the-badge&logo=github&color=6ea8ff&labelColor=111111" alt="GitHub stars"/></a>
 </p>
 
 <p>
-  Java 8, 11 and 17 · Spring Boot 3.3 · React and TypeScript · Apache Kafka · Redis holds · PostgreSQL on Neon · Gemini AI · UPI QR payments · Installable PWA · Zero-cost free-tier hosting · Live status
+  <img src="https://img.shields.io/badge/Java-8_%7C_11_%7C_17-ED8B00?style=flat-square&logo=openjdk&logoColor=white" alt="Java 8, 11 and 17"/>
+  <img src="https://img.shields.io/badge/Spring_Boot-3.3-6DB33F?style=flat-square&logo=springboot&logoColor=white" alt="Spring Boot 3.3"/>
+  <img src="https://img.shields.io/badge/React-TypeScript-61DAFB?style=flat-square&logo=react&logoColor=111111" alt="React and TypeScript"/>
+  <img src="https://img.shields.io/badge/Apache_Kafka-Events-231F20?style=flat-square&logo=apachekafka&logoColor=white" alt="Apache Kafka"/>
+  <img src="https://img.shields.io/badge/Redis-5--min_Holds-DC382D?style=flat-square&logo=redis&logoColor=white" alt="Redis holds"/>
+  <img src="https://img.shields.io/badge/PostgreSQL-Neon-4169E1?style=flat-square&logo=postgresql&logoColor=white" alt="PostgreSQL on Neon"/>
+  <img src="https://img.shields.io/badge/Gemini_AI-3.5_Flash--Lite-8E75B2?style=flat-square&logo=googlegemini&logoColor=white" alt="Gemini AI"/>
+  <img src="https://img.shields.io/badge/UPI-QR_Payments-097939?style=flat-square&logo=googlepay&logoColor=white" alt="UPI QR payments"/>
+  <img src="https://img.shields.io/badge/PWA-Installable-5A0FC8?style=flat-square&logo=pwa&logoColor=white" alt="Installable PWA"/>
+  <img src="https://img.shields.io/badge/Hosting-%240_Free_Tier-111111?style=flat-square&logo=render&logoColor=6ea8ff" alt="Zero-cost free-tier hosting"/>
+  <img src="https://img.shields.io/badge/Status-Live-2FD16B?style=flat-square&logo=statuspage&logoColor=white" alt="Live status"/>
 </p>
 
 <p>
   <a href="#-features">Features</a> ·
   <a href="#-how-it-works">How it works</a> ·
   <a href="#%EF%B8%8F-architecture">Architecture</a> ·
+  <a href="#-screenshots">Screenshots</a> ·
   <a href="#-demo-accounts">Demo accounts</a> ·
   <a href="#-run-locally">Run locally</a> ·
   <a href="#-roadmap">Roadmap</a>
@@ -145,6 +164,38 @@ Bytecode targets 52 / 55 / 61 are verified in the build, so each module genuinel
 and runs at its own language level inside one deployable JAR.
 
 </details>
+
+---
+
+## 📸 Screenshots
+
+<div align="center">
+
+<img src="docs/assets/hero.png" width="920" alt="Bayzo home — clean blue car hero, Find it. Book it. Park it."/>
+
+<br/><br/>
+
+<img src="docs/assets/explorer.png" width="49%" alt="Bayzo live deck explorer — real map with pulsing pins and glass deck list"/>
+<img src="docs/assets/why.png" width="49%" alt="Why Bayzo — Live Bay Lock, your bay held only for you"/>
+
+<br/><br/>
+
+<img src="frontend/public/images/hero-bengaluru.jpg" width="920" alt="Bengaluru — Bayzo's home city"/>
+
+<br/><br/>
+
+<img src="frontend/public/images/deck-koramangala.jpg" width="49%" alt="Koramangala deck"/>
+<img src="frontend/public/images/deck-mg-road.jpg" width="49%" alt="MG Road deck"/>
+
+<img src="frontend/public/images/deck-indiranagar.jpg" width="49%" alt="Indiranagar deck"/>
+<img src="frontend/public/images/deck-whitefield.jpg" width="49%" alt="Whitefield deck"/>
+
+<img src="frontend/public/images/area-hsr-layout.jpg" width="49%" alt="HSR Layout"/>
+<img src="frontend/public/images/deck-electronic-city.jpg" width="49%" alt="Electronic City deck"/>
+
+<sub>Deck and area imagery: AI-generated + Pexels free-license photos — see <a href="frontend/public/images/CREDITS.md">image credits</a>.</sub>
+
+</div>
 
 ---
 
@@ -318,6 +369,9 @@ and [docs/PRINCIPLES.md](docs/PRINCIPLES.md) for the full model.
 
 <div align="center">
 
+<a href="https://github.com/Arifcodes11"><img src="https://github.com/Arifcodes11.png" width="90" alt="Mohammed Arif"/></a>
+&nbsp;&nbsp;&nbsp;
+<a href="https://github.com/rehan474"><img src="https://github.com/rehan474.png" width="90" alt="Mohammad Rehan"/></a>
 
 **[Mohammed Arif](https://github.com/Arifcodes11)** · Creator &nbsp;|&nbsp; **[Mohammad Rehan](https://github.com/rehan474)** · Collaborator
 
@@ -327,17 +381,22 @@ and [docs/PRINCIPLES.md](docs/PRINCIPLES.md) for the full model.
 
 <div align="center">
 
+<a href="https://github.com/Arifcodes11/bayzo">
+  <img src="https://github-readme-stats.vercel.app/api/pin/?username=Arifcodes11&repo=bayzo&theme=dark&bg_color=070b14&title_color=6ea8ff&text_color=ffffff&icon_color=6ea8ff&border_color=6ea8ff&hide_border=false" alt="Bayzo repository card"/>
+</a>
+
 ### ⭐ Enjoying Bayzo? Star the repo — it helps more drivers find a bay.
 
 Built with ☕ Java and 🟡 by **[Mohammed Arif](https://github.com/Arifcodes11)** — Java Backend Developer, Bengaluru
 
 <p>
-  <a href="https://github.com/Arifcodes11">GitHub</a>
-  <a href="https://www.linkedin.com/in/mohammed-arif-codes11/">LinkedIn</a>
-  <a href="https://bayzo.vercel.app">Try Bayzo live</a>
+  <a href="https://github.com/Arifcodes11"><img src="https://img.shields.io/badge/GitHub-Arifcodes11-111111?style=for-the-badge&logo=github&logoColor=6ea8ff" alt="GitHub"/></a>
+  <a href="https://www.linkedin.com/in/mohammed-arif-codes11/"><img src="https://img.shields.io/badge/LinkedIn-Mohammed_Arif-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white" alt="LinkedIn"/></a>
+  <a href="https://bayzo.vercel.app"><img src="https://img.shields.io/badge/Try_Bayzo-Live-173a6e?style=for-the-badge&logo=vercel&logoColor=111111" alt="Try Bayzo live"/></a>
 </p>
 
 <sub>Bayzo · Park before you arrive. · Bengaluru, India</sub>
 
+<img src="https://capsule-render.vercel.app/api?type=waving&height=110&color=0:6ea8ff,55:173a6e,100:070b14&section=footer&animation=fadeIn" width="100%" alt="Bayzo footer wave"/>
 
 </div>
