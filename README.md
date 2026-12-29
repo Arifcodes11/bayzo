@@ -354,7 +354,7 @@ and [docs/PRINCIPLES.md](docs/PRINCIPLES.md) for the full model.
 
 ### ⭐ Enjoying Bayzo? Star the repo — it helps more drivers find a bay.
 
-Built with ☕ Java and 🟡 by **[Mohammed Arif](https://github.com/Arifcodes11)** — Java Backend Developer, Bengaluru
+Built with ☕ Java and 🟡 by **[Mohammed Arif](https://github.com/Arifcodes11)** — Software Engineer, Bengaluru
 
 <p>
   <a href="https://github.com/Arifcodes11"><img src="https://img.shields.io/badge/GitHub-Arifcodes11-111111?style=for-the-badge&logo=github&logoColor=6ea8ff" alt="GitHub"/></a>
