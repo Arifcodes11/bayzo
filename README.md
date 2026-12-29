@@ -43,7 +43,6 @@
   <a href="#-features">Features</a> ·
   <a href="#-how-it-works">How it works</a> ·
   <a href="#%EF%B8%8F-architecture">Architecture</a> ·
-  <a href="#-screenshots">Screenshots</a> ·
   <a href="#-demo-accounts">Demo accounts</a> ·
   <a href="#-run-locally">Run locally</a> ·
   <a href="#-roadmap">Roadmap</a>
@@ -164,38 +163,6 @@ Bytecode targets 52 / 55 / 61 are verified in the build, so each module genuinel
 and runs at its own language level inside one deployable JAR.
 
 </details>
-
----
-
-## 📸 Screenshots
-
-<div align="center">
-
-<img src="docs/assets/hero.png" width="920" alt="Bayzo home — clean blue car hero, Find it. Book it. Park it."/>
-
-<br/><br/>
-
-<img src="docs/assets/explorer.png" width="49%" alt="Bayzo live deck explorer — real map with pulsing pins and glass deck list"/>
-<img src="docs/assets/why.png" width="49%" alt="Why Bayzo — Live Bay Lock, your bay held only for you"/>
-
-<br/><br/>
-
-<img src="frontend/public/images/hero-bengaluru.jpg" width="920" alt="Bengaluru — Bayzo's home city"/>
-
-<br/><br/>
-
-<img src="frontend/public/images/deck-koramangala.jpg" width="49%" alt="Koramangala deck"/>
-<img src="frontend/public/images/deck-mg-road.jpg" width="49%" alt="MG Road deck"/>
-
-<img src="frontend/public/images/deck-indiranagar.jpg" width="49%" alt="Indiranagar deck"/>
-<img src="frontend/public/images/deck-whitefield.jpg" width="49%" alt="Whitefield deck"/>
-
-<img src="frontend/public/images/area-hsr-layout.jpg" width="49%" alt="HSR Layout"/>
-<img src="frontend/public/images/deck-electronic-city.jpg" width="49%" alt="Electronic City deck"/>
-
-<sub>Deck and area imagery: AI-generated + Pexels free-license photos — see <a href="frontend/public/images/CREDITS.md">image credits</a>.</sub>
-
-</div>
 
 ---
 
