@@ -2,7 +2,7 @@
 
 Bayzo — park before you arrive. Smart parking reservation for Bengaluru:
 live bay maps, 5-minute holds, QR parking passes. Built by Mohammed Arif
-(Java Backend Developer) as the frontend for a Java 17 + Spring Boot backend.
+(Software Engineer) as the frontend for a Java 17 + Spring Boot backend.
 
 Design: the Bayzo brand system — Bay Yellow `#FFC700`, Asphalt `#111111`,
 Concrete `#F4F3EE`, Free Bay green `#2FD16B`; Space Grotesk headlines,
